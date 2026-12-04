@@ -1,0 +1,129 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowLeft, Crown, Wallet } from "lucide-react";
+import { notFound, redirect } from "next/navigation";
+import { Badge } from "@/components/ui/badge";
+import { ProofForm } from "./components/proof-form";
+import { getDictionary } from "@/i18n/dictionaries";
+import { isLocale } from "@/i18n/config";
+import { localePath } from "@/i18n/paths";
+import { createClient } from "@/lib/supabase/server";
+import { formatMoney } from "@/lib/format";
+import {
+  getActivePlanById,
+  getPendingSubscription,
+} from "@/lib/premium-data";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; planId: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const dict = await getDictionary(locale);
+  return { title: dict.checkout.title };
+}
+
+export default async function CheckoutPage({
+  params,
+}: {
+  params: Promise<{ locale: string; planId: string }>;
+}) {
+  const { locale, planId } = await params;
+  if (!isLocale(locale)) notFound();
+
+  const dict = await getDictionary(locale);
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect(localePath(locale, "/entrar"));
+
+  const plan = await getActivePlanById(supabase, planId);
+  if (!plan) notFound();
+
+  const pendingSub = await getPendingSubscription(supabase, user.id, plan.id);
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-10 md:px-8">
+      <Link
+        href={localePath(locale, "/premium")}
+        className="inline-flex items-center gap-2 text-sm text-mist-400 transition-colors hover:text-white"
+      >
+        <ArrowLeft size={16} aria-hidden="true" />
+        {dict.common.back}
+      </Link>
+
+      <div className="mt-6 flex items-center gap-3">
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-500/15 text-brand-400">
+          <Crown size={20} aria-hidden="true" />
+        </span>
+        <div>
+          <h1 className="text-2xl font-black tracking-tight text-white">
+            {dict.checkout.title}
+          </h1>
+          <p className="text-sm text-mist-400">{plan.name}</p>
+        </div>
+      </div>
+
+      <div className="mt-8 grid gap-6 md:grid-cols-[1fr_1.2fr]">
+        <aside className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-ink-900/60 p-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-mist-500">
+              {dict.checkout.plan}
+            </p>
+            <p className="mt-1 text-base font-semibold text-white">{plan.name}</p>
+          </div>
+
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-mist-500">
+              {dict.checkout.amount}
+            </p>
+            <p className="mt-1 text-2xl font-black text-white">
+              {formatMoney(plan.price, plan.currency)}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-mist-500">
+              {dict.premium.duration}
+            </p>
+            <p className="mt-1 text-sm text-mist-300">
+              {plan.duration_days} {dict.premium.days}
+            </p>
+          </div>
+
+          <div className="border-t border-white/5 pt-4">
+            <p className="flex items-center gap-2 text-sm font-semibold text-white">
+              <Wallet size={15} aria-hidden="true" />
+              {dict.premium.payWith}
+            </p>
+            <ul className="mt-2 flex flex-col gap-1 text-sm text-mist-400">
+              <li>{dict.checkout.methodTransfer}</li>
+              <li>{dict.checkout.methodMulticaixa}</li>
+            </ul>
+            <p className="mt-3 text-sm leading-relaxed text-mist-400">
+              {dict.premium.instructions}
+            </p>
+          </div>
+
+          {pendingSub && (
+            <div className="rounded-xl border border-gold-400/30 bg-gold-400/10 p-3">
+              <Badge tone="warning">{dict.premium.pending}</Badge>
+              <p className="mt-2 text-sm text-mist-300">
+                {dict.checkout.pendingInfo}
+              </p>
+            </div>
+          )}
+        </aside>
+
+        <ProofForm
+          planId={plan.id}
+          subscriptionId={pendingSub?.id ?? null}
+          userId={user.id}
+        />
+      </div>
+    </div>
+  );
+}
