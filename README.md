@@ -45,12 +45,19 @@ copy .env.example .env.local   # Windows
 # 3. Schema da base de dados
 # Supabase Dashboard → SQL Editor → colar conteúdo de supabase/schema.sql → Run
 
-# 4. Conta admin (após o primeiro registo na app)
+# 4. Seed de conteúdo (após schema)
+# Preencher supabase/seed.sql com dados REAIS (planos, catálogo, contactos)
+# SQL Editor → colar seed.sql → Run
+
+# 5. Dados de pagamento na app
+# Editar src/lib/company.ts (IBAN/Multicaixa, email, telefone — valores reais)
+
+# 6. Conta admin (após o primeiro registo na app)
 # SQL Editor:
 # update profiles set role = 'admin'
 # where id = (select id from auth.users order by created_at limit 1);
 
-# 5. Desenvolvimento
+# 7. Desenvolvimento
 npm run dev
 # abrir http://localhost:3000/pt
 ```
@@ -70,11 +77,12 @@ npm run dev
 ```
 faria-film/
 ├── supabase/schema.sql      # Schema + RLS + triggers
+├── supabase/seed.sql        # Seed com placeholders (preencher dados reais)
 ├── src/
 │   ├── app/[locale]/        # Rotas (pt/en): filmes, series, livros, premium, admin...
 │   ├── components/          # UI partilhada (media, ui, layout)
 │   ├── i18n/                # Locale, paths, dicionários
-│   ├── lib/                 # Queries, actions, format, supabase clients
+│   ├── lib/                 # Queries, actions, format, company, supabase clients
 │   ├── messages/            # pt.json / en.json
 │   └── types/               # Tipos partilhados
 └── tests/                   # Testes unitários puros

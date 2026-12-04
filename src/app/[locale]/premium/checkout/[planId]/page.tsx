@@ -13,6 +13,7 @@ import {
   getActivePlanById,
   getPendingSubscription,
 } from "@/lib/premium-data";
+import { activePaymentAccounts, company } from "@/lib/company";
 
 export async function generateMetadata({
   params,
@@ -44,6 +45,8 @@ export default async function CheckoutPage({
   if (!plan) notFound();
 
   const pendingSub = await getPendingSubscription(supabase, user.id, plan.id);
+  const paymentAccounts = activePaymentAccounts();
+  const supportEmail = company.supportEmail;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 md:px-8">
@@ -103,9 +106,51 @@ export default async function CheckoutPage({
               <li>{dict.checkout.methodTransfer}</li>
               <li>{dict.checkout.methodMulticaixa}</li>
             </ul>
-            <p className="mt-3 text-sm leading-relaxed text-mist-400">
-              {dict.premium.instructions}
-            </p>
+
+            {paymentAccounts.length > 0 ? (
+              <div className="mt-4 flex flex-col gap-3">
+                {paymentAccounts.map(({ currency, account }) => (
+                  <div
+                    key={currency}
+                    className="rounded-xl border border-white/10 bg-ink-800/70 p-3"
+                  >
+                    <p className="text-xs font-semibold uppercase tracking-wider text-mist-500">
+                      {currency === "AOA" ? dict.premium.kz : dict.premium.usd}
+                      {account.label ? ` · ${account.label}` : ""}
+                    </p>
+                    <p className="mt-1 break-all font-mono text-sm font-semibold text-white">
+                      {account.account}
+                    </p>
+                    {account.holder && (
+                      <p className="mt-1 text-sm text-mist-300">
+                        {account.holder}
+                      </p>
+                    )}
+                    {account.note && (
+                      <p className="mt-1 text-xs leading-relaxed text-mist-400">
+                        {account.note}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-3 text-sm leading-relaxed text-mist-400">
+                {dict.premium.instructions}
+              </p>
+            )}
+
+            {supportEmail && (
+              <p className="mt-3 text-sm text-mist-400">
+                {dict.checkout.support}:{" "}
+                <a
+                  href={`mailto:${supportEmail}`}
+                  className="text-brand-400 underline-offset-2 hover:underline"
+                >
+                  {supportEmail}
+                </a>
+              </p>
+            )}
           </div>
 
           {pendingSub && (

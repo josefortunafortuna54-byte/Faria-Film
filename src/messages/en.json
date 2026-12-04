@@ -177,7 +177,8 @@
     "invalidFile": "Invalid file. Use JPG, PNG or PDF up to 5 MB.",
     "uploading": "Uploading...",
     "referencePlaceholder": "e.g. transaction number",
-    "pendingInfo": "You already have a pending subscription for this plan. Submit the proof to activate it."
+    "pendingInfo": "You already have a pending subscription for this plan. Submit the proof to activate it.",
+    "support": "Support"
   },
   "streaming": {
     "movies": "Movies",

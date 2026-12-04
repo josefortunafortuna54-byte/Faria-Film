@@ -177,7 +177,8 @@
     "invalidFile": "Ficheiro inválido. Usa JPG, PNG ou PDF até 5 MB.",
     "uploading": "A enviar...",
     "referencePlaceholder": "Ex.: número da operação",
-    "pendingInfo": "Tens uma subscrição pendente para este plano. Envia o comprovativo para a ativar."
+    "pendingInfo": "Tens uma subscrição pendente para este plano. Envia o comprovativo para a ativar.",
+    "support": "Suporte"
   },
   "streaming": {
     "movies": "Filmes",
