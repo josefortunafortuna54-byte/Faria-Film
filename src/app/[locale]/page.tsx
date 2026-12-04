@@ -16,8 +16,8 @@ import {
   getLatestMovies,
   getLatestSeries,
   getReadingProgress,
-  getWatchHistory,
 } from "@/lib/queries";
+import { getWatchHistoryResolved } from "@/lib/streaming-data";
 import { formatMinutes } from "@/lib/format";
 import { notFound } from "next/navigation";
 
@@ -59,7 +59,9 @@ export default async function HomePage({
         getLatestMovies(supabase, 12),
         getLatestSeries(supabase, 12),
         getLatestBooks(supabase, 12),
-        user ? getWatchHistory(supabase, user.id) : Promise.resolve([]),
+        user
+          ? getWatchHistoryResolved(supabase, user.id, locale)
+          : Promise.resolve([]),
         user ? getReadingProgress(supabase, user.id) : Promise.resolve([]),
       ]);
 
@@ -86,23 +88,37 @@ export default async function HomePage({
     books = booksData;
 
     continueItems = [
-      ...history
-        .filter((h) => h.title_snapshot)
-        .slice(0, 3)
-        .map((h) => ({
-          id: h.id,
-          title: h.title_snapshot ?? "",
-          subtitle:
-            h.content_type === "episode"
-              ? `${dict.common.episode} · ${formatMinutes(Math.round(h.duration_seconds / 60))}`
-              : formatMinutes(Math.round(h.duration_seconds / 60)),
-          imageUrl: publicCoverUrl(h.image_snapshot),
+      ...history.slice(0, 3).map((item) => {
+        const durationLabel = formatMinutes(
+          Math.round(item.durationSeconds / 60),
+        );
+        const subtitle =
+          item.kind === "episode"
+            ? [
+                item.seasonNumber !== null
+                  ? `${dict.common.season} ${item.seasonNumber}`
+                  : "",
+                item.episodeNumber !== null
+                  ? `${dict.common.episode} ${item.episodeNumber}`
+                  : "",
+                durationLabel,
+              ]
+                .filter(Boolean)
+                .join(" · ")
+            : durationLabel;
+
+        return {
+          id: item.id,
+          title: item.title,
+          subtitle,
+          imageUrl: publicCoverUrl(item.imagePath),
           progress:
-            h.duration_seconds > 0
-              ? (h.progress_seconds / h.duration_seconds) * 100
+            item.durationSeconds > 0
+              ? (item.progressSeconds / item.durationSeconds) * 100
               : 0,
-          href: "#",
-        })),
+          href: item.href,
+        };
+      }),
       ...reading
         .filter((r) => r.books)
         .slice(0, 3)
