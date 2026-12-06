@@ -182,7 +182,7 @@ export default async function BooksPage({ params, searchParams }: Props) {
                   rating={book.rating}
                   aspect="book"
                   priority={index < 4}
-                  subtitleIcon={BookOpen}
+                  subtitleIcon="book"
                 />
               </li>
             ))}

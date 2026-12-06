@@ -2,8 +2,16 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Calendar, Play, Star, type LucideIcon } from "lucide-react";
+import { BookOpen, Calendar, Clock, Play, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+export type SubtitleIconKey = "calendar" | "clock" | "book";
+
+const subtitleIcons: Record<SubtitleIconKey, typeof Calendar> = {
+  calendar: Calendar,
+  clock: Clock,
+  book: BookOpen,
+};
 
 type Props = {
   href: string;
@@ -15,7 +23,7 @@ type Props = {
   progress?: number | null;
   aspect?: "portrait" | "landscape" | "book";
   priority?: boolean;
-  subtitleIcon?: LucideIcon;
+  subtitleIcon?: SubtitleIconKey;
 };
 
 const aspects = {
@@ -33,9 +41,9 @@ export function MediaCard({
   progress,
   aspect = "portrait",
   priority = false,
-  subtitleIcon = Calendar,
+  subtitleIcon = "calendar",
 }: Props) {
-  const Icon = subtitleIcon;
+  const Icon = subtitleIcons[subtitleIcon];
 
   return (
     <Link

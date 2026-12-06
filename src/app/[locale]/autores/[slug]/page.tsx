@@ -114,7 +114,7 @@ export default async function AuthorPage({ params }: Props) {
                   rating={book.rating}
                   aspect="book"
                   priority={index < 4}
-                  subtitleIcon={BookOpen}
+                  subtitleIcon="book"
                 />
               </li>
             ))}

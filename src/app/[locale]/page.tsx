@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, Sparkles, Crown, Film } from "lucide-react";
+import { Sparkles, Crown, Film } from "lucide-react";
 import { Hero, type HeroItem } from "@/components/media/hero";
 import { CardSlot, RowSection } from "@/components/media/row";
 import { MediaCard } from "@/components/media/media-card";
@@ -246,7 +246,7 @@ export default async function HomePage({
                   imageUrl={publicCoverUrl(book.cover_path)}
                   access={book.access}
                   rating={book.rating}
-                  subtitleIcon={BookOpen}
+                  subtitleIcon="book"
                 />
               </CardSlot>
             ))}
