@@ -30,6 +30,7 @@ export type Movie = {
   poster_path: string | null;
   backdrop_path: string | null;
   youtube_url: string | null;
+  trailer_url: string | null;
   rating: number;
   access: Access;
   status: PublishStatus;

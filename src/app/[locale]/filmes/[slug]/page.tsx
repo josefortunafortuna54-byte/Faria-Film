@@ -216,6 +216,13 @@ export default async function MovieDetailPage({ params }: Props) {
           )}
         </div>
 
+        {movie.trailer_url && (
+          <section aria-label={dict.streaming.trailer} className="max-w-5xl">
+            <SectionHeader title={dict.streaming.trailer} />
+            <YoutubePlayer url={movie.trailer_url} title={`${movie.title} — ${dict.streaming.trailer}`} />
+          </section>
+        )}
+
         <section aria-label={dict.streaming.synopsis}>
           <div className="flex flex-col gap-6 md:flex-row md:gap-8">
             {poster && (

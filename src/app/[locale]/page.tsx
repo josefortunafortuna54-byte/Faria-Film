@@ -1,9 +1,14 @@
 import Link from "next/link";
-import { Sparkles, Crown, Film } from "lucide-react";
+import { BookOpen, Sparkles, Crown, Film } from "lucide-react";
 import { Hero, type HeroItem } from "@/components/media/hero";
-import { CardSlot, Row, SectionHeader } from "@/components/media/row";
+import { CardSlot, RowSection } from "@/components/media/row";
 import { MediaCard } from "@/components/media/media-card";
-import { ContinueWatching } from "@/components/media/continue-watching";
+import { MoreWatching, type MoreWatchingItem } from "@/components/media/more-watching";
+import {
+  BrowseSections,
+  type BrowseItem,
+  type GenreOption,
+} from "@/components/media/genre-filter";
 import { EmptyState } from "@/components/ui/state";
 import { localePath } from "@/i18n/paths";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
@@ -12,6 +17,7 @@ import { createClient } from "@/lib/supabase/server";
 import { publicCoverUrl } from "@/lib/storage";
 import {
   getFeaturedTitles,
+  getGenres,
   getLatestBooks,
   getLatestMovies,
   getLatestSeries,
@@ -36,28 +42,21 @@ export default async function HomePage({
   let movies: Awaited<ReturnType<typeof getLatestMovies>> = [];
   let series: Awaited<ReturnType<typeof getLatestSeries>> = [];
   let books: Awaited<ReturnType<typeof getLatestBooks>> = [];
-  let continueItems: {
-    id: string;
-    title: string;
-    subtitle: string;
-    imageUrl: string | null;
-    progress: number;
-    href: string;
-  }[] = [];
-  let hasUser = false;
+  let genres: GenreOption[] = [];
+  let genreLinks = new Map<string, string[]>();
+  let continueItems: MoreWatchingItem[] = [];
 
   try {
     const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    hasUser = Boolean(user);
 
     const [featuredData, moviesData, seriesData, booksData, history, reading] =
       await Promise.all([
         getFeaturedTitles(supabase),
-        getLatestMovies(supabase, 12),
-        getLatestSeries(supabase, 12),
+        getLatestMovies(supabase, 24),
+        getLatestSeries(supabase, 24),
         getLatestBooks(supabase, 12),
         user
           ? getWatchHistoryResolved(supabase, user.id, locale)
@@ -65,22 +64,56 @@ export default async function HomePage({
         user ? getReadingProgress(supabase, user.id) : Promise.resolve([]),
       ]);
 
+    const movieIds = moviesData.map((m) => m.id);
+    const seriesIds = seriesData.map((s) => s.id);
+
+    const [movieGenreRows, seriesGenreRows, genreList] = await Promise.all([
+      movieIds.length > 0
+        ? supabase
+            .from("movie_genres")
+            .select("movie_id, genre_id")
+            .in("movie_id", movieIds)
+        : Promise.resolve({ data: null, error: null }),
+      seriesIds.length > 0
+        ? supabase
+            .from("series_genres")
+            .select("series_id, genre_id")
+            .in("series_id", seriesIds)
+        : Promise.resolve({ data: null, error: null }),
+      getGenres(supabase),
+    ]);
+
+    genreLinks = new Map();
+    for (const row of (movieGenreRows.data ?? []) as {
+      movie_id: string;
+      genre_id: string;
+    }[]) {
+      const key = `movie-${row.movie_id}`;
+      genreLinks.set(key, [...(genreLinks.get(key) ?? []), row.genre_id]);
+    }
+    for (const row of (seriesGenreRows.data ?? []) as {
+      series_id: string;
+      genre_id: string;
+    }[]) {
+      const key = `series-${row.series_id}`;
+      genreLinks.set(key, [...(genreLinks.get(key) ?? []), row.genre_id]);
+    }
+    genres = genreList.map((g) => ({ id: g.id, name: g.name, slug: g.slug }));
+
     featured = featuredData.map((item) => ({
       id: `${item.kind}-${item.id}`,
       title: item.title,
-      description: item.synopsis,
       imageUrl: publicCoverUrl(item.backdrop_path ?? item.poster_path),
-      href: href(item.kind === "movie" ? `/filmes/${item.slug}` : `/series/${item.slug}`),
-      meta: [
-        item.release_year ? String(item.release_year) : "",
+      href: href(
+        item.kind === "movie" ? `/filmes/${item.slug}` : `/series/${item.slug}`,
+      ),
+      year: item.release_year ? String(item.release_year) : null,
+      rating: item.rating,
+      duration:
         "duration_minutes" in item && item.duration_minutes
           ? formatMinutes(item.duration_minutes)
-          : "",
-        item.age_rating ?? "",
-      ].filter(Boolean),
-      access: item.access,
-      watchLabel: dict.home.watchNow,
-      infoLabel: dict.home.moreInfo,
+          : null,
+      ageRating: item.age_rating,
     }));
 
     movies = moviesData;
@@ -112,11 +145,12 @@ export default async function HomePage({
           title: item.title,
           subtitle,
           imageUrl: publicCoverUrl(item.imagePath),
+          href: item.href,
+          kind: "video" as const,
           progress:
             item.durationSeconds > 0
               ? (item.progressSeconds / item.durationSeconds) * 100
               : 0,
-          href: item.href,
         };
       }),
       ...reading
@@ -127,8 +161,9 @@ export default async function HomePage({
           title: r.books!.title,
           subtitle: `${dict.books.progress}: ${Math.round(r.progress)}%`,
           imageUrl: publicCoverUrl(r.books!.cover_path),
-          progress: r.progress,
           href: href(`/livros/${r.books!.slug}/ler`),
+          kind: "book" as const,
+          progress: r.progress,
         })),
     ].slice(0, 3);
   } catch {
@@ -140,111 +175,114 @@ export default async function HomePage({
     ...series.map((s) => ({ item: s, kind: "series" as const })),
   ].sort((a, b) => b.item.created_at.localeCompare(a.item.created_at));
 
+  const browseItems: BrowseItem[] = trending.map(({ item, kind }) => ({
+    key: `${kind}-${item.id}`,
+    href: href(
+      kind === "movie" ? `/filmes/${item.slug}` : `/series/${item.slug}`,
+    ),
+    title: item.title,
+    subtitle: item.release_year ? String(item.release_year) : null,
+    imageUrl: publicCoverUrl(item.poster_path),
+    rating: item.rating,
+    genreIds: genreLinks.get(`${kind}-${item.id}`) ?? [],
+  }));
+
+  const hasContinue = continueItems.some((i) => i.title && i.href !== "#");
+  const sideItems =
+    continueItems.length > 0
+      ? continueItems
+      : browseItems.slice(0, 3).map((item) => ({
+          id: item.key,
+          title: item.title,
+          subtitle: item.subtitle ?? "",
+          imageUrl: item.imageUrl,
+          href: item.href,
+          kind: "meta" as const,
+          progress: null,
+        }));
+  const sideTitle =
+    continueItems.length > 0
+      ? hasContinue
+        ? dict.home.continueWatching
+        : dict.home.continueReading
+      : dict.home.trending;
+
   return (
     <div className="pb-8">
-      {featured.length > 0 ? (
-        <Hero items={featured} />
-      ) : (
-        <WelcomeHero dict={dict} href={href} />
-      )}
-
-      <div className="mx-auto flex max-w-[1600px] flex-col gap-12 px-4 pt-10 md:px-8 md:pt-12">
-        <ContinueWatching
-          items={continueItems}
-          title={
-            continueItems.some((i) => i.title && i.href !== "#")
-              ? dict.home.continueWatching
-              : dict.home.continueReading
-          }
-          seeAllLabel={dict.home.seeAll}
-          href={href(hasUser ? "/historico" : "/entrar")}
-        />
-
-        {trending.length > 0 && (
-          <section aria-label={dict.home.featured}>
-            <SectionHeader
-              title={dict.home.featured}
-              href={href("/filmes")}
-              linkLabel={dict.common.seeMore}
-            />
-            <Row label={dict.home.featured}>
-              {trending.map(({ item, kind }) => (
-                <CardSlot key={`${kind}-${item.id}`}>
-                  <MediaCard
-                    href={href(
-                      kind === "movie" ? `/filmes/${item.slug}` : `/series/${item.slug}`,
-                    )}
-                    title={item.title}
-                    subtitle={
-                      "release_year" in item && item.release_year
-                        ? String(item.release_year)
-                        : null
-                    }
-                    imageUrl={publicCoverUrl(item.poster_path)}
-                    access={item.access}
-                    rating={item.rating}
-                  />
-                </CardSlot>
-              ))}
-            </Row>
-          </section>
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-10 px-4 pt-5 md:px-8 md:pt-6">
+        {featured.length > 0 ? (
+          <Hero
+            items={featured}
+            aside={
+              sideItems.length > 0 ? (
+                <MoreWatching items={sideItems} title={sideTitle} />
+              ) : undefined
+            }
+          />
+        ) : (
+          <WelcomeHero dict={dict} href={href} />
         )}
 
-        <section aria-label={dict.home.digitalLibrary}>
-          <SectionHeader
-            title={dict.home.digitalLibrary}
-            href={href("/livros")}
-            linkLabel={dict.home.exploreBooks}
+        <BrowseSections
+          items={browseItems}
+          genres={genres}
+          labels={{
+            filterByGenre: dict.common.filterByGenre,
+            trending: dict.home.trending,
+            filter: dict.home.filter,
+            emptyTitle: dict.common.empty,
+            emptyDescription: dict.common.emptyDescription,
+          }}
+        />
+
+        {books.length > 0 ? (
+          <RowSection title={dict.home.digitalLibrary}>
+            {books.map((book) => (
+              <CardSlot key={book.id}>
+                <MediaCard
+                  href={href(`/livros/${book.slug}`)}
+                  title={book.title}
+                  subtitle={book.authors?.name ?? null}
+                  imageUrl={publicCoverUrl(book.cover_path)}
+                  access={book.access}
+                  rating={book.rating}
+                  subtitleIcon={BookOpen}
+                />
+              </CardSlot>
+            ))}
+          </RowSection>
+        ) : (
+          <EmptyState
+            title={dict.common.empty}
+            description={dict.common.emptyDescription}
+            icon={<Sparkles size={26} aria-hidden="true" />}
           />
-          {books.length > 0 ? (
-            <Row label={dict.home.digitalLibrary}>
-              {books.map((book) => (
-                <CardSlot key={book.id}>
-                  <MediaCard
-                    href={href(`/livros/${book.slug}`)}
-                    title={book.title}
-                    subtitle={book.authors?.name ?? null}
-                    imageUrl={publicCoverUrl(book.cover_path)}
-                    access={book.access}
-                    rating={book.rating}
-                  />
-                </CardSlot>
-              ))}
-            </Row>
-          ) : (
-            <EmptyState
-              title={dict.common.empty}
-              description={dict.common.emptyDescription}
-              icon={<Sparkles size={26} aria-hidden="true" />}
-            />
-          )}
-        </section>
+        )}
 
         {trending.length > 0 && (
-          <section aria-label={dict.home.recommended}>
-            <SectionHeader
-              title={dict.home.recommended}
-              href={href("/series")}
-              linkLabel={dict.common.seeMore}
-            />
-            <Row label={dict.home.recommended}>
-              {trending.map(({ item, kind }) => (
-                <CardSlot key={`rec-${kind}-${item.id}`}>
-                  <MediaCard
-                    href={href(
-                      kind === "movie" ? `/filmes/${item.slug}` : `/series/${item.slug}`,
-                    )}
-                    title={item.title}
-                    subtitle={item.age_rating ?? null}
-                    imageUrl={publicCoverUrl(item.backdrop_path ?? item.poster_path)}
-                    access={item.access}
-                    rating={item.rating}
-                    aspect="landscape"
-                  />
-                </CardSlot>
-              ))}
-            </Row>
-          </section>
+          <RowSection title={dict.home.recommended}>
+            {trending.map(({ item, kind }) => (
+              <CardSlot key={`rec-${kind}-${item.id}`}>
+                <MediaCard
+                  href={href(
+                    kind === "movie"
+                      ? `/filmes/${item.slug}`
+                      : `/series/${item.slug}`,
+                  )}
+                  title={item.title}
+                  subtitle={
+                    item.release_year ? String(item.release_year) : null
+                  }
+                  imageUrl={publicCoverUrl(
+                    item.backdrop_path ?? item.poster_path,
+                  )}
+                  access={item.access}
+                  rating={item.rating}
+                  aspect="landscape"
+                />
+              </CardSlot>
+            ))}
+          </RowSection>
         )}
 
         {trending.length === 0 && books.length === 0 && (
@@ -276,42 +314,42 @@ function WelcomeHero({
   href: (path: string) => string;
 }) {
   return (
-    <section className="relative isolate overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(30,58,120,0.55),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(225,29,46,0.18),transparent_50%),linear-gradient(180deg,#0a0f1e,#05070f)]" />
+    <section className="relative isolate overflow-hidden rounded-3xl ring-1 ring-white/5">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(30,58,120,0.55),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(225,29,46,0.22),transparent_50%),linear-gradient(180deg,#000,#05070f)]" />
       <div
         className="absolute inset-0 opacity-[0.35]"
         style={{
           backgroundImage:
-            "radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 60% 70%, #fff, transparent), radial-gradient(1.5px 1.5px at 80% 20%, #fff, transparent), radial-gradient(1px 1px at 40% 80%, #fff, transparent), radial-gradient(1px 1px at 90% 55%, #fff, transparent)",
+            "radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 60% 70%, #fff, transparent), radial-gradient(1.5px 1.5px at 80% 20%, #fff, transparent), radial-gradient(1px 1px at 40% 80%, #fff, transparent), radial-gradient(1.5px 1.5px at 90% 55%, #fff, transparent)",
           backgroundSize: "100% 100%",
         }}
         aria-hidden="true"
       />
-      <div className="relative mx-auto flex min-h-[60vh] max-w-[1600px] flex-col justify-center px-4 py-20 md:px-8">
-        <div className="max-w-2xl animate-fade-in-up">
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-mist-300">
+      <div className="relative flex min-h-[420px] flex-col justify-center px-6 py-20 sm:px-10 lg:min-h-[460px] lg:px-14">
+        <div className="max-w-2xl animate-hero-in">
+          <p className="mb-5 inline-flex items-center gap-2 rounded-sm border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-mist-300">
             <Sparkles size={14} aria-hidden="true" />
             Luar Company
           </p>
-          <h1 className="text-4xl font-black leading-[1.05] tracking-tight text-white md:text-6xl">
+          <h1 className="text-4xl font-black leading-[1.02] tracking-tight text-white md:text-6xl lg:text-7xl">
             {dict.footer.tagline}
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-mist-300">
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-mist-300 md:text-lg">
             {dict.meta.description}
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-10 flex flex-wrap gap-3">
             <Link
               href={href("/filmes")}
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-brand-500 px-7 text-sm font-bold text-white shadow-[0_10px_30px_-10px_rgba(225,29,46,0.8)] transition hover:bg-brand-600"
+              className="inline-flex h-13 items-center gap-2.5 rounded-sm bg-white px-9 text-sm font-bold text-black transition hover:bg-white/85 md:h-14 md:px-11 md:text-base"
             >
-              <Film size={17} aria-hidden="true" />
+              <Film size={18} aria-hidden="true" />
               {dict.nav.movies}
             </Link>
             <Link
               href={href("/premium")}
-              className="inline-flex h-12 items-center gap-2 rounded-full border border-white/25 bg-black/20 px-6 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/10"
+              className="inline-flex h-13 items-center gap-2.5 rounded-sm bg-white/20 px-8 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/30 md:h-14 md:px-10 md:text-base"
             >
-              <Crown size={17} aria-hidden="true" />
+              <Crown size={18} aria-hidden="true" />
               {dict.premium.subtitle}
             </Link>
           </div>

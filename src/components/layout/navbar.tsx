@@ -6,14 +6,17 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   ChevronDown,
+  Clapperboard,
   Clock,
   Crown,
   Heart,
   Home,
+  Library,
   LogOut,
   Menu,
   Search,
   Shield,
+  Tv,
   User,
   X,
 } from "lucide-react";
@@ -39,9 +42,19 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [scrolled, setScrolled] = useState(false);
 
   const menuRef = useRef<HTMLDivElement>(null);
   const bellRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function onScroll() {
+      setScrolled(window.scrollY > 12);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const [prevPathname, setPrevPathname] = useState(pathname);
   if (pathname !== prevPathname) {
@@ -77,9 +90,9 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
 
   const links = [
     { href: "/", label: dict.nav.home, icon: Home },
-    { href: "/filmes", label: dict.nav.movies, icon: null },
-    { href: "/series", label: dict.nav.series, icon: null },
-    { href: "/livros", label: dict.nav.books, icon: null },
+    { href: "/filmes", label: dict.nav.movies, icon: Clapperboard },
+    { href: "/series", label: dict.nav.series, icon: Tv },
+    { href: "/livros", label: dict.nav.books, icon: Library },
     { href: "/premium", label: dict.nav.premium, icon: Crown },
   ];
 
@@ -102,7 +115,14 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/5 bg-ink-950/85 backdrop-blur-xl">
+    <header
+      className={cn(
+        "sticky top-0 z-50 transition-all duration-300",
+        scrolled || mobileOpen
+          ? "border-b border-white/5 bg-black/95 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.6)]"
+          : "border-b border-transparent bg-gradient-to-b from-black/80 via-black/40 to-transparent",
+      )}
+    >
       <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-3 px-4 md:h-[72px] md:gap-6 md:px-8">
         <Link
           href={localePath(locale, "/")}
@@ -113,7 +133,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
         </Link>
 
         <nav
-          aria-label="Principal"
+          aria-label={dict.nav.mainNav}
           className="hidden items-center gap-1 lg:flex"
         >
           {links.map((link) => (
@@ -122,14 +142,20 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
               href={localePath(locale, link.href)}
               aria-current={isActive(link.href) ? "page" : undefined}
               className={cn(
-                "flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                "relative flex items-center gap-2 px-3 py-2 text-sm font-medium transition-colors duration-200",
                 isActive(link.href)
-                  ? "bg-brand-500 text-white"
-                  : "text-mist-300 hover:bg-white/10 hover:text-white",
+                  ? "text-white"
+                  : "text-mist-300 hover:text-white",
               )}
             >
               {link.icon && <link.icon size={16} aria-hidden="true" />}
               {link.label}
+              {isActive(link.href) && (
+                <span
+                  className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-brand-500"
+                  aria-hidden="true"
+                />
+              )}
             </Link>
           ))}
         </nav>
@@ -140,18 +166,18 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
           className="ml-auto hidden max-w-xs flex-1 md:flex"
         >
           <div className="relative w-full">
-            <Search
-              size={16}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-mist-500"
-              aria-hidden="true"
-            />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={dict.nav.search}
               aria-label={dict.nav.searchLabel}
-              className="h-10 w-full rounded-full border border-white/10 bg-ink-800/80 pl-10 pr-4 text-sm text-white placeholder:text-mist-500 focus:border-brand-500 focus:outline-none"
+              className="h-10 w-full rounded-full border border-white/10 bg-black/60 py-2 pl-4 pr-11 text-sm text-white placeholder:text-mist-500 transition-colors focus:border-white/40 focus:bg-black/80 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+            />
+            <Search
+              size={16}
+              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-mist-500"
+              aria-hidden="true"
             />
           </div>
         </form>
@@ -176,7 +202,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
             aria-label={dict.nav.language}
             className="flex h-10 items-center gap-1 rounded-full border border-white/10 px-3 text-xs font-bold uppercase text-mist-300 hover:border-white/30 hover:text-white"
           >
-            {locale}
+            {locale === "pt" ? "EN" : "PT"}
           </button>
 
           {user && (
@@ -196,9 +222,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
                     {dict.nav.notifications}
                   </p>
                   <p className="mt-2 text-sm text-mist-400">
-                    {locale === "pt"
-                      ? "Sem notificações de momento."
-                      : "No notifications right now."}
+                    {dict.nav.noNotifications}
                   </p>
                 </div>
               )}
@@ -216,6 +240,14 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
               >
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-500 text-xs font-bold text-white">
                   {user.name.charAt(0).toUpperCase()}
+                </span>
+                <span className="hidden flex-col items-start leading-tight lg:flex">
+                  <span className="max-w-[120px] truncate text-sm font-semibold text-white">
+                    {user.name}
+                  </span>
+                  <span className="max-w-[120px] truncate text-[11px] text-mist-400">
+                    {user.email}
+                  </span>
                 </span>
                 <ChevronDown size={14} className="text-mist-400" aria-hidden="true" />
               </button>
@@ -285,17 +317,17 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
               />
             </div>
           </form>
-          <nav aria-label="Principal (móvel)" className="flex flex-col gap-1">
+          <nav aria-label={dict.nav.mainNavMobile} className="flex flex-col gap-1">
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={localePath(locale, link.href)}
-                className={cn(
-                  "flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium",
-                  isActive(link.href)
-                    ? "bg-brand-500 text-white"
-                    : "text-mist-300 hover:bg-white/10 hover:text-white",
-                )}
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors",
+                isActive(link.href)
+                  ? "bg-white/10 text-white"
+                  : "text-mist-300 hover:bg-white/5 hover:text-white",
+              )}
               >
                 {link.icon && <link.icon size={17} aria-hidden="true" />}
                 {link.label}

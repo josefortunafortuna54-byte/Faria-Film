@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Search } from "lucide-react";
+import { BookOpen, Search } from "lucide-react";
 import { MediaCard } from "@/components/media/media-card";
 import { SectionHeader } from "@/components/media/row";
 import { Button } from "@/components/ui/button";
@@ -176,6 +176,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
                         access={book.access}
                         rating={book.rating}
                         aspect="book"
+                        subtitleIcon={BookOpen}
                       />
                     </li>
                   ))}

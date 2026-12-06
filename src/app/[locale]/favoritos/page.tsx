@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Heart } from "lucide-react";
+import { BookOpen, Heart } from "lucide-react";
 import { MediaCard } from "@/components/media/media-card";
 import { SectionHeader } from "@/components/media/row";
 import { EmptyState, ErrorState } from "@/components/ui/state";
@@ -151,6 +151,7 @@ export default async function FavoritesPage({ params }: Props) {
                         access={book.access}
                         rating={book.rating}
                         aspect="book"
+                        subtitleIcon={BookOpen}
                       />
                     </li>
                   ))}

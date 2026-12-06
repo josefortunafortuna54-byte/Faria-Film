@@ -32,6 +32,7 @@ export type MoviePayload = {
   duration_minutes: number | null;
   age_rating: string | null;
   youtube_url: string | null;
+  trailer_url: string | null;
   rating: number;
   access: Access;
   status: PublishStatus;

@@ -29,6 +29,7 @@ const movieFormSchema = z.object({
   duration: z.string().refine((v) => v === "" || (/^\d+$/.test(v) && +v >= 1)),
   ageRating: z.string().max(20),
   youtubeUrl: z.string().max(500),
+  trailerUrl: z.string().max(500),
   rating: z
     .string()
     .refine((v) => v !== "" && !Number.isNaN(+v) && +v >= 0 && +v <= 10),
@@ -46,6 +47,7 @@ type FormState = {
   duration: string;
   ageRating: string;
   youtubeUrl: string;
+  trailerUrl: string;
   rating: string;
   access: "free" | "premium";
   status: "published" | "draft";
@@ -64,6 +66,7 @@ function initialState(movie: AdminMovie | null): FormState {
     duration: movie?.duration_minutes ? String(movie.duration_minutes) : "",
     ageRating: movie?.age_rating ?? "",
     youtubeUrl: movie?.youtube_url ?? "",
+    trailerUrl: movie?.trailer_url ?? "",
     rating: movie ? String(movie.rating) : "0",
     access: movie?.access ?? "free",
     status: movie?.status ?? "draft",
@@ -118,6 +121,7 @@ export function MovieForm({
       duration: form.duration,
       ageRating: form.ageRating,
       youtubeUrl: form.youtubeUrl,
+      trailerUrl: form.trailerUrl,
       rating: form.rating,
       access: form.access,
       status: form.status,
@@ -138,6 +142,7 @@ export function MovieForm({
       duration_minutes: parsed.data.duration ? Number(parsed.data.duration) : null,
       age_rating: parsed.data.ageRating.trim() || null,
       youtube_url: parsed.data.youtubeUrl.trim() || null,
+      trailer_url: parsed.data.trailerUrl.trim() || null,
       rating: Number(parsed.data.rating),
       access: parsed.data.access,
       status: parsed.data.status,
@@ -259,6 +264,17 @@ export function MovieForm({
               placeholder="https://youtube.com/watch?v=..."
               value={form.youtubeUrl}
               onChange={(e) => update("youtubeUrl", e.target.value)}
+            />
+          </Field>
+          <Field label={dict.admin.trailerUrl} htmlFor="trailer_url">
+            <Input
+              id="trailer_url"
+              name="trailer_url"
+              type="url"
+              maxLength={500}
+              placeholder="https://youtube.com/watch?v=..."
+              value={form.trailerUrl}
+              onChange={(e) => update("trailerUrl", e.target.value)}
             />
           </Field>
           <Field label={dict.admin.accessLevel} htmlFor="access">

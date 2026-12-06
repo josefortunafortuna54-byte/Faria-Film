@@ -61,7 +61,7 @@ on conflict do nothing;
 
 insert into public.movies
   (title, slug, synopsis, release_year, duration_minutes, age_rating,
-   poster_path, backdrop_path, youtube_url, rating, access, status, is_featured)
+   poster_path, backdrop_path, youtube_url, trailer_url, rating, access, status, is_featured)
 values
   (
     'A virgem princesa Africana e o homem mais romântico do mundo',
@@ -71,6 +71,7 @@ values
     'https://i.ytimg.com/vi/XBH68apaA4k/hqdefault.jpg',
     null,
     'https://www.youtube.com/watch?v=XBH68apaA4k',
+    null,
     0, 'free', 'published', true
   ),
   (
@@ -81,6 +82,7 @@ values
     'https://i.ytimg.com/vi/-8dllCqyWnk/hqdefault.jpg',
     null,
     'https://www.youtube.com/watch?v=-8dllCqyWnk',
+    null,
     0, 'free', 'published', false
   ),
   (
@@ -91,6 +93,7 @@ values
     'https://i.ytimg.com/vi/918IEB-QCkw/hqdefault.jpg',
     null,
     'https://www.youtube.com/watch?v=918IEB-QCkw',
+    null,
     0, 'free', 'published', false
   ),
   (
@@ -101,6 +104,7 @@ values
     'https://i.ytimg.com/vi/5g3eBQl99vc/hqdefault.jpg',
     null,
     'https://www.youtube.com/watch?v=5g3eBQl99vc',
+    'https://www.youtube.com/watch?v=F6ZkmX8LsQU',
     0, 'free', 'published', false
   ),
   (
@@ -111,6 +115,7 @@ values
     'https://i.ytimg.com/vi/8uyprZeRsG0/hqdefault.jpg',
     null,
     'https://www.youtube.com/watch?v=8uyprZeRsG0',
+    null,
     0, 'free', 'published', false
   ),
   (
@@ -121,9 +126,21 @@ values
     'https://i.ytimg.com/vi/Arp3YIcOJGk/hqdefault.jpg',
     null,
     'https://www.youtube.com/watch?v=Arp3YIcOJGk',
+    'https://www.youtube.com/watch?v=w_3MPvWjRH8',
     0, 'free', 'published', false
   )
 on conflict (slug) do nothing;
+
+-- Trailers (os inserts acima usam ON CONFLICT DO NOTHING — atualiza filmes já existentes)
+update public.movies
+set trailer_url = 'https://www.youtube.com/watch?v=F6ZkmX8LsQU'
+where slug = 'romance-na-sanzala'
+  and trailer_url is distinct from 'https://www.youtube.com/watch?v=F6ZkmX8LsQU';
+
+update public.movies
+set trailer_url = 'https://www.youtube.com/watch?v=w_3MPvWjRH8'
+where slug = 'somos-todos-criancas-para-sempre'
+  and trailer_url is distinct from 'https://www.youtube.com/watch?v=w_3MPvWjRH8';
 
 -- Géneros dos filmes
 insert into public.movie_genres (movie_id, genre_id)

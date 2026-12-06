@@ -22,7 +22,10 @@
     "closeMenu": "Close menu",
     "language": "Language",
     "notifications": "Notifications",
-    "account": "Account"
+    "noNotifications": "No notifications right now.",
+    "account": "Account",
+    "mainNav": "Main navigation",
+    "mainNavMobile": "Main navigation (mobile)"
   },
   "home": {
     "continueWatching": "Continue watching",
@@ -33,6 +36,7 @@
     "exploreBooks": "Explore books",
     "recommended": "Recommended for you",
     "trending": "Trending",
+    "filter": "Filter",
     "newReleases": "New releases",
     "watchNow": "Watch now",
     "moreInfo": "More information",
@@ -301,6 +305,7 @@
     "uploadFile": "Upload file",
     "coverPreview": "Cover preview",
     "youtubeUrl": "YouTube URL",
+    "trailerUrl": "Trailer URL",
     "synopsis": "Synopsis",
     "titleField": "Title",
     "slug": "Slug",

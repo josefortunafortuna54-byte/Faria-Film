@@ -22,7 +22,10 @@
     "closeMenu": "Fechar menu",
     "language": "Idioma",
     "notifications": "Notificações",
-    "account": "Conta"
+    "noNotifications": "Sem notificações de momento.",
+    "account": "Conta",
+    "mainNav": "Navegação principal",
+    "mainNavMobile": "Navegação principal (móvel)"
   },
   "home": {
     "continueWatching": "Continuar a ver",
@@ -33,6 +36,7 @@
     "exploreBooks": "Explorar livros",
     "recommended": "Recomendados para si",
     "trending": "Em alta",
+    "filter": "Filtrados",
     "newReleases": "Novidades",
     "watchNow": "Ver agora",
     "moreInfo": "Mais informações",
@@ -301,6 +305,7 @@
     "uploadFile": "Carregar ficheiro",
     "coverPreview": "Pré-visualização da capa",
     "youtubeUrl": "URL do YouTube",
+    "trailerUrl": "URL do trailer",
     "synopsis": "Sinopse",
     "titleField": "Título",
     "slug": "Slug",

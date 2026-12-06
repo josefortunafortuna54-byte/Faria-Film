@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Star } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Calendar, Play, Star, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -16,6 +15,7 @@ type Props = {
   progress?: number | null;
   aspect?: "portrait" | "landscape" | "book";
   priority?: boolean;
+  subtitleIcon?: LucideIcon;
 };
 
 const aspects = {
@@ -29,12 +29,14 @@ export function MediaCard({
   title,
   subtitle,
   imageUrl,
-  access,
   rating,
   progress,
   aspect = "portrait",
   priority = false,
+  subtitleIcon = Calendar,
 }: Props) {
+  const Icon = subtitleIcon;
+
   return (
     <Link
       href={href}
@@ -42,7 +44,7 @@ export function MediaCard({
     >
       <div
         className={cn(
-          "relative overflow-hidden rounded-xl bg-ink-800 ring-1 ring-white/5 transition duration-300 group-hover:ring-brand-500/60 group-hover:-translate-y-0.5",
+          "relative overflow-hidden rounded-xl bg-ink-800 shadow-lg shadow-black/40 ring-1 ring-white/10 transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-[0_16px_40px_-8px_rgba(0,0,0,0.8)] group-hover:ring-white/25 group-focus-visible:-translate-y-1",
           aspects[aspect],
         )}
       >
@@ -53,7 +55,7 @@ export function MediaCard({
             fill
             priority={priority}
             sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 16vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            className="object-cover transition-transform duration-500 group-hover:scale-110"
           />
         ) : (
           <div
@@ -65,34 +67,15 @@ export function MediaCard({
             </span>
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent opacity-90" />
 
-        {access && (
-          <div className="absolute left-2 top-2">
-            <Badge tone={access === "premium" ? "premium" : "free"}>
-              {access === "premium" ? "Premium" : "Grátis"}
-            </Badge>
-          </div>
-        )}
-
-        {typeof rating === "number" && rating > 0 && (
-          <div className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/70 px-2 py-1 text-[11px] font-bold text-gold-400 backdrop-blur">
-            <Star size={11} fill="currentColor" aria-hidden="true" />
-            {rating.toFixed(1)}
-          </div>
-        )}
-
-        <div className="absolute inset-x-0 bottom-0 p-3">
-          <p className="line-clamp-2 text-sm font-semibold leading-tight text-white">
-            {title}
-          </p>
-          {subtitle && (
-            <p className="mt-0.5 line-clamp-1 text-xs text-mist-400">{subtitle}</p>
-          )}
+        <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-black shadow-xl transition-transform duration-300 group-hover:scale-110">
+            <Play size={20} fill="currentColor" aria-hidden="true" />
+          </span>
         </div>
 
         {typeof progress === "number" && progress > 0 && (
-          <div className="absolute inset-x-0 bottom-0 h-1 bg-white/20">
+          <div className="absolute inset-x-0 bottom-0 z-20 h-1 bg-white/20">
             <div
               className="h-full bg-brand-500"
               style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
@@ -100,6 +83,25 @@ export function MediaCard({
           </div>
         )}
       </div>
+
+      <div className="mt-2.5 flex items-center gap-2.5 text-xs text-mist-400">
+        {subtitle && (
+          <span className="flex min-w-0 items-center gap-1 truncate">
+            <Icon size={12} className="shrink-0" aria-hidden="true" />
+            {subtitle}
+          </span>
+        )}
+        {typeof rating === "number" && rating > 0 && (
+          <span className="flex shrink-0 items-center gap-1 text-gold-400">
+            <Star size={11} fill="currentColor" aria-hidden="true" />
+            {rating.toFixed(1)}
+          </span>
+        )}
+      </div>
+
+      <p className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-white transition-colors group-hover:text-mist-100">
+        {title}
+      </p>
     </Link>
   );
 }

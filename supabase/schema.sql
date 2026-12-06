@@ -174,6 +174,7 @@ create table if not exists public.movies (
   poster_path text,
   backdrop_path text,
   youtube_url text,
+  trailer_url text,
   rating numeric(2, 1) not null default 0 check (rating between 0 and 10),
   access text not null default 'free' check (access in ('free', 'premium')),
   status text not null default 'draft' check (status in ('published', 'draft')),
@@ -181,6 +182,9 @@ create table if not exists public.movies (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Migração para bases de dados já criadas sem a coluna de trailer.
+alter table public.movies add column if not exists trailer_url text;
 
 alter table public.movies enable row level security;
 

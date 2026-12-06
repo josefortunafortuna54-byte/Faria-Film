@@ -293,6 +293,7 @@ export default async function BookDetailPage({ params }: Props) {
                     access={item.access}
                     rating={item.rating}
                     aspect="book"
+                    subtitleIcon={BookOpen}
                   />
                 </li>
               ))}
