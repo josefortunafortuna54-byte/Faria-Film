@@ -23,8 +23,8 @@ export type CompanyInfo = {
 
 export const company: CompanyInfo = {
   name: "Luar Company",
-  supportEmail: "",
-  phone: "",
+  supportEmail: "filmesamc@gmail.com",
+  phone: "+244 973 984 035",
   address: "",
 };
 
@@ -39,10 +39,10 @@ export const paymentAccounts: {
     note: "",
   },
   USD: {
-    label: "",
-    account: "",
+    label: "PayPal",
+    account: "africandreaminvestments@gmail.com",
     holder: "",
-    note: "",
+    note: "Pagamento via PayPal (USD).",
   },
 };
 

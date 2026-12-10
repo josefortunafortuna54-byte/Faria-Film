@@ -25,6 +25,7 @@ import {
 } from "@/lib/queries";
 import { getWatchHistoryResolved } from "@/lib/streaming-data";
 import { formatMinutes } from "@/lib/format";
+import type { Movie } from "@/types/database";
 import { notFound } from "next/navigation";
 
 export default async function HomePage({
@@ -40,6 +41,8 @@ export default async function HomePage({
 
   let featured: HeroItem[] = [];
   let movies: Awaited<ReturnType<typeof getLatestMovies>> = [];
+  let documentaries: Movie[] = [];
+  let shorts: Movie[] = [];
   let series: Awaited<ReturnType<typeof getLatestSeries>> = [];
   let books: Awaited<ReturnType<typeof getLatestBooks>> = [];
   let genres: GenreOption[] = [];
@@ -63,6 +66,11 @@ export default async function HomePage({
           : Promise.resolve([]),
         user ? getReadingProgress(supabase, user.id) : Promise.resolve([]),
       ]);
+
+    const [documentaryData, shortData] = await Promise.all([
+      getLatestMovies(supabase, 12, "documentary"),
+      getLatestMovies(supabase, 12, "short"),
+    ]);
 
     const movieIds = moviesData.map((m) => m.id);
     const seriesIds = seriesData.map((s) => s.id);
@@ -117,6 +125,8 @@ export default async function HomePage({
     }));
 
     movies = moviesData;
+    documentaries = documentaryData;
+    shorts = shortData;
     series = seriesData;
     books = booksData;
 
@@ -257,6 +267,40 @@ export default async function HomePage({
             description={dict.common.emptyDescription}
             icon={<Sparkles size={26} aria-hidden="true" />}
           />
+        )}
+
+        {documentaries.length > 0 && (
+          <RowSection title={dict.home.documentaries}>
+            {documentaries.map((movie) => (
+              <CardSlot key={`doc-${movie.id}`}>
+                <MediaCard
+                  href={href(`/filmes/${movie.slug}`)}
+                  title={movie.title}
+                  subtitle={movie.release_year ? String(movie.release_year) : null}
+                  imageUrl={publicCoverUrl(movie.poster_path)}
+                  access={movie.access}
+                  rating={movie.rating}
+                />
+              </CardSlot>
+            ))}
+          </RowSection>
+        )}
+
+        {shorts.length > 0 && (
+          <RowSection title={dict.home.shorts}>
+            {shorts.map((movie) => (
+              <CardSlot key={`short-${movie.id}`}>
+                <MediaCard
+                  href={href(`/filmes/${movie.slug}`)}
+                  title={movie.title}
+                  subtitle={movie.release_year ? String(movie.release_year) : null}
+                  imageUrl={publicCoverUrl(movie.poster_path)}
+                  access={movie.access}
+                  rating={movie.rating}
+                />
+              </CardSlot>
+            ))}
+          </RowSection>
         )}
 
         {trending.length > 0 && (

@@ -1,4 +1,4 @@
-import type { Access, Currency, PublishStatus } from "@/types/database";
+import type { Access, Currency, MovieKind, PublishStatus } from "@/types/database";
 
 export type ActionCode =
   | "unauthorized"
@@ -27,6 +27,7 @@ export type MoviePayload = {
   id?: string;
   title: string;
   slug: string;
+  kind?: MovieKind;
   synopsis: string | null;
   release_year: number | null;
   duration_minutes: number | null;

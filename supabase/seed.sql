@@ -1,25 +1,40 @@
 -- ============================================================================
--- FARIA FILM — Seed com conteúdo REAL (fornecido pela equipa)
+-- FARIA FILM — Seed com conteúdo REAL (conversa WhatsApp "Fidel Vado")
 -- ============================================================================
 -- Correr NO SUPABASE DEPOIS de schema.sql:
 --   SQL Editor → New query → colar este ficheiro → Run
 --
--- Fontes:
---   - WhatsApp (Sama) — links YouTube e livros
---   - Cartaz: A virgem princesa Africana…
---   - Livros: d2de8322-….pdf e Fidelino-CompleteBook-….docx
+-- INVENTÁRIO (tudo da conversa — sem repetições):
+--   Filmes ......... 8 (6 já existentes + 2 novos)  ·  4 trailers associados
+--   Livros ......... 11 (2 já existentes + 9 novos)
+--   Autores ........ 3  ·  Géneros ... 13
+--   Contactos ...... preenchidos em src/lib/company.ts (telefone, email, PayPal)
+--   Capas .......... 3 + logótipo  ·  Ficheiros de livros ... 11
 --
--- ANTES DE CORRER — uploads manuais no Supabase Storage:
---   1. Bucket "covers" (público):
---        filmes/a-virgem-princesa-africana/poster.jpg
---        (opional: capas dos outros filmes; sem capa usa thumbnail YouTube)
---   2. Bucket "media" (privado) — ficheiros dos livros:
---        livros/threesome-god-husband-and-wife/livro.pdf
---        livros/god-against-mankind-against-machine/livro.pdf
---   Se ainda não carregaste, mantém os paths e carrega depois — a app
---   mostra fallback sem imagem.
+-- ANTES DE CORRER — uploads manuais no Supabase Storage
+-- (os ficheiros já estão preparados em supabase/storage/ com os paths abaixo):
+--   1. Bucket "covers" (público) ← supabase/storage/covers/**
+--        filmes/a-virgem-princesa-africana/poster.jpg      (cartaz PT)
+--        filmes/a-virgem-princesa-africana/backdrop.jpg    (cartaz EN)
+--        livros/threesome-god-husband-and-wife/cover.jpg   (capa «Relacionamento a três»)
+--        marca/angola-mbanza-congo-filmes.jpg              (logótipo — sem tabela, guardar)
+--   2. Bucket "media" (privado) ← supabase/storage/media/**
+--        livros/<slug>/livro.pdf  para os 7 livros com PDF
+--        livros/<slug>/livro-original.docx  para os 4 livros em DOCX
+--        pendente/video_1456.mp4  (vídeo enviado na conversa, por identificar)
 --
--- Re-executar: inserts de filmes/livros usam ON CONFLICT (slug) DO NOTHING.
+--   LIVROS SÓ EM DOCX (file_path = null até converterem para PDF):
+--     threesome-god-husband-and-wife · fixing-women · wedding-day-of-the-most-romantic-man
+--     (last-virgin-of-the-world já tem DOCX + PDF — file_path aponta ao PDF)
+--     → converter DOCX → PDF, carregar para media/livros/<slug>/livro.pdf e
+--       repor file_path neste ficheiro.
+--
+--   NÃO É CONTEÚDO DO SITE (mantidos apenas no arquivo FilmesConteudo):
+--     imagens/001_image.jpg (screenshot de outra conversa)
+--     imagens/003_image.jpg (comprovativo de transferência bancária)
+--
+-- Re-executar: inserts usam ON CONFLICT (slug) DO NOTHING e os updates são
+-- idempotentes (WHERE ... IS DISTINCT FROM / NOT LIKE) — nunca duplica.
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
@@ -56,8 +71,8 @@ on conflict do nothing;
 -- ----------------------------------------------------------------------------
 -- 3. FILMES — catálogo real (canal: amor a Jesus e ao proximo / Turma dos bonecos)
 -- ----------------------------------------------------------------------------
---poster: URL YouTube thumbnail enquanto não houver capa no bucket "covers".
--- Sinopses baseadas nos dados fornecidos (sem inventar enredos).
+-- posters: thumbnail YouTube enquanto não houver capa no bucket "covers".
+-- títulos confirmados nos títulos reais dos vídeos (YouTube oEmbed).
 
 insert into public.movies
   (title, slug, synopsis, release_year, duration_minutes, age_rating,
@@ -66,12 +81,12 @@ values
   (
     'A virgem princesa Africana e o homem mais romântico do mundo',
     'a-virgem-princesa-africana',
-    'A virgem princesa Africana e o homem mais romântico do mundo. Disponível com versão de legendas em kimbundu.',
+    'A virgem princesa Africana e o homem mais romântico do mundo. Inspirado na história bíblica da Rainha Ester, o filme acompanha a Princesa Osanda, que deixa o conforto e a proteção do seu reino para vivenciar a vida no mundo exterior. Na sua jornada chega a uma cidade agitada, onde cruza o caminho de um homem conhecido como o mais romântico do mundo. Baseado no livro «O Casamento do Homem Mais Romântico que Já Existiu e a Princesa Bantu Africana e o Camponês». Estrelando Valdemiro de Faria, Tiago Costa, Sara Valente e muitos outros. Disponível com legendas em kimbundu. EN: The virgin African princess and the most romantic man in the world — synopsis in the English version of the film.',
     null, null, null,
-    'https://i.ytimg.com/vi/XBH68apaA4k/hqdefault.jpg',
-    null,
+    'filmes/a-virgem-princesa-africana/poster.jpg',
+    'filmes/a-virgem-princesa-africana/backdrop.jpg',
     'https://www.youtube.com/watch?v=XBH68apaA4k',
-    null,
+    'https://www.youtube.com/watch?v=PuQt-dOqD00',
     0, 'free', 'published', true
   ),
   (
@@ -115,7 +130,7 @@ values
     'https://i.ytimg.com/vi/8uyprZeRsG0/hqdefault.jpg',
     null,
     'https://www.youtube.com/watch?v=8uyprZeRsG0',
-    null,
+    'https://www.youtube.com/watch?v=9MWqFDYnK80',
     0, 'free', 'published', false
   ),
   (
@@ -128,19 +143,45 @@ values
     'https://www.youtube.com/watch?v=Arp3YIcOJGk',
     'https://www.youtube.com/watch?v=w_3MPvWjRH8',
     0, 'free', 'published', false
+  ),
+  (
+    'Caravana da Alegria — Dança para Jesus, Quero Ser Criança de Novo',
+    'caravana-da-alegria',
+    'Vídeo enviado na conversa (12:39) com o título original «novo trailer — caravana da alegria, dança para Jesus, quero ser criança de novo». Primeiro vídeo partilhado do projeto.',
+    null, null, null,
+    'https://i.ytimg.com/vi/w_qGpHorXJQ/hqdefault.jpg',
+    null,
+    'https://www.youtube.com/watch?v=w_qGpHorXJQ',
+    null,
+    0, 'free', 'published', false
+  ),
+  (
+    'Um Filme — Final Edits 1 (Português)',
+    'um-filme-final-edits-1',
+    '«Um Filme De Vídeo Final Edits 1 — Português, final entrega». Vídeo partilhado na conversa (17:19).',
+    null, null, null,
+    'https://i.ytimg.com/vi/s93BFKmv3cQ/hqdefault.jpg',
+    null,
+    'https://www.youtube.com/watch?v=s93BFKmv3cQ',
+    null,
+    0, 'free', 'published', false
   )
 on conflict (slug) do nothing;
 
--- Trailers (os inserts acima usam ON CONFLICT DO NOTHING — atualiza filmes já existentes)
+-- Atualizações idempotentes de filmes já existentes (capa, backdrop, trailer)
 update public.movies
-set trailer_url = 'https://www.youtube.com/watch?v=F6ZkmX8LsQU'
-where slug = 'romance-na-sanzala'
-  and trailer_url is distinct from 'https://www.youtube.com/watch?v=F6ZkmX8LsQU';
+set poster_path = 'filmes/a-virgem-princesa-africana/poster.jpg',
+    backdrop_path = 'filmes/a-virgem-princesa-africana/backdrop.jpg',
+    trailer_url = 'https://www.youtube.com/watch?v=PuQt-dOqD00'
+where slug = 'a-virgem-princesa-africana'
+  and (poster_path is distinct from 'filmes/a-virgem-princesa-africana/poster.jpg'
+    or backdrop_path is distinct from 'filmes/a-virgem-princesa-africana/backdrop.jpg'
+    or trailer_url is distinct from 'https://www.youtube.com/watch?v=PuQt-dOqD00');
 
 update public.movies
-set trailer_url = 'https://www.youtube.com/watch?v=w_3MPvWjRH8'
-where slug = 'somos-todos-criancas-para-sempre'
-  and trailer_url is distinct from 'https://www.youtube.com/watch?v=w_3MPvWjRH8';
+set trailer_url = 'https://www.youtube.com/watch?v=9MWqFDYnK80'
+where slug = 'filme-angola-completo'
+  and trailer_url is distinct from 'https://www.youtube.com/watch?v=9MWqFDYnK80';
 
 -- Géneros dos filmes
 insert into public.movie_genres (movie_id, genre_id)
@@ -169,13 +210,27 @@ join public.genres g on g.slug in ('romance', 'drama')
 where m.slug = 'romance-na-sanzala'
 on conflict do nothing;
 
+insert into public.movie_genres (movie_id, genre_id)
+select m.id, g.id
+from public.movies m
+join public.genres g on g.slug in ('religioso', 'familia')
+where m.slug = 'caravana-da-alegria'
+on conflict do nothing;
+
+insert into public.movie_genres (movie_id, genre_id)
+select m.id, g.id
+from public.movies m
+join public.genres g on g.slug in ('drama')
+where m.slug = 'um-filme-final-edits-1'
+on conflict do nothing;
+
 -- ----------------------------------------------------------------------------
 -- 4. SÉRIES / TEMPORADAS / EPISÓDIOS (ainda sem dados reais)
 -- ----------------------------------------------------------------------------
 -- insert into public.series (title, slug, synopsis, ...) values (...) on conflict (slug) do nothing;
 
 -- ----------------------------------------------------------------------------
--- 5. AUTORES / LIVROS — catálogo real
+-- 5. AUTORES / LIVROS — catálogo real (11 livros numerados na conversa)
 -- ----------------------------------------------------------------------------
 
 insert into public.authors (name, slug, bio, photo_path)
@@ -189,72 +244,237 @@ values
   (
     'Yeshua Nzambi',
     'yeshua-nzambi',
-    'Co-autor de «Threesome: God, Husband, and Wife».',
+    'Autor de «Threesome: God, Husband, and Wife», «Jesus: Manual de Vida — Família Unida» e «Marry Virgin in Your 20s».',
     null
   ),
   (
     'A.D.I. Books',
     'adi-books',
-    'Editora/autor de «God Against Mankind Against Machine» (Mungu Dhidi Ya Wanadamu / God on Trial). Obras em inglês e suaíli, com foco em fé e tecnologia.',
+    'Editora/autor de «God Against Mankind Against Machine» (Mungu Dhidi Ya Wanadamu / God on Trial) e «Last Virgin of the World». Obras em inglês e suaíli, com foco em fé e tecnologia.',
     null
   )
 on conflict (slug) do nothing;
 
+-- 5.1 LIVROS (insert completo — em bases já existentes só entram os 9 novos)
 insert into public.books
   (title, slug, synopsis, author_id, cover_path, file_path, format,
    pages, language, publisher, published_at, rating, access, status, is_featured)
-select
-  'Threesome: God, Husband, and Wife — Love Over Career and Money',
-  'threesome-god-husband-and-wife',
-  'O livro aborda relacionamentos entre casais e conselhos para uma vida de oração no lar, incluindo orações e uma história de romance. Bilingue: português e inglês. (Também referido como «Threesome: God Wife and Husband».)',
-  a.id,
-  null,
-  'livros/threesome-god-husband-and-wife/livro.pdf',
-  'pdf',
-  null,
-  'pt',
-  null,
-  '2025-01-01',
-  0,
-  'free',
-  'published',
-  true
-from public.authors a
-where a.slug = 'faria-f-valdemir'
+values
+  (
+    'God Against Mankind Against Machine (Mungu Dhidi Ya Wanadamu / God on Trial)',
+    'god-against-mankind-against-machine',
+    'Contraste causa-efeito entre tecnologia e a fé em Jesus, e o equilíbrio de poderes. Títulos alternativos: Mungu Dhidi Ya Wanadamu, God on Trial. De African Dream Ideas (A.D.I.), em inglês e suaíli — «on the edge writer of many classics and best sellers, introspective writing for the brilliant mind». 140 páginas, Blue Rose Publishers (2024), ISBN 978-9357410335. Compra: https://www.amazon.sg/Against-Mankind-Mungu-Dhidi-Wanadamu/dp/9357410333',
+    (select id from public.authors where slug = 'adi-books'),
+    null,
+    'livros/god-against-mankind-against-machine/livro.pdf',
+    'pdf',
+    140,
+    'en',
+    'Blue Rose Publishers',
+    '2024-03-07',
+    0,
+    'free',
+    'published',
+    true
+  ),
+  (
+    'Threesome: God, Husband, and Wife — Love Over Career and Money',
+    'threesome-god-husband-and-wife',
+    'O livro aborda relacionamentos entre casais e conselhos para uma vida de oração no lar, incluindo orações e uma história de romance. Também publicado como «Threesome: God Wife and Husband» e «Relacionamento a Três — Deus, Marido e Mulher: amor acima de carreira e dinheiro». Bilingue: português e inglês. Autores: Faria F. Valdemiro e Yeshua Nzambi. Compra: https://blueroseone.com/store/product/threesome-god-wife-and-husband-rosl7',
+    (select id from public.authors where slug = 'faria-f-valdemir'),
+    'livros/threesome-god-husband-and-wife/cover.jpg',
+    null,
+    'pdf',
+    null,
+    'pt',
+    null,
+    '2025-01-01',
+    0,
+    'free',
+    'published',
+    true
+  ),
+  (
+    'The Ultimate Shortcut to Heaven (English Edition)',
+    'the-ultimate-shortcut-to-heaven',
+    '«The Holy Spirit wrote this book with a sense of urgency to try and prevent further unnecessary misfortunes and suffering currently and to stop people from flooding to hell after death of the body.» Inglês, 112 páginas, Xulon Press (2020), ISBN 978-1631297557. Livro indicado na conversa como «livro 3». Compra: https://www.amazon.com.br/dp/B08FCSYK54',
+    (select id from public.authors where slug = 'faria-f-valdemir'),
+    null,
+    'livros/the-ultimate-shortcut-to-heaven/livro.pdf',
+    'pdf',
+    112,
+    'en',
+    'Xulon Press',
+    '2020-08-05',
+    0,
+    'free',
+    'published',
+    false
+  ),
+  (
+    'Fixing Women (part 1)',
+    'fixing-women',
+    '«The worth of 1 rich man to 20 single women, career, money or traditional love. Includes 20 prayers and a love story. Women are not men, men are not women (part 1) — Fixing broken hearts with a love story, women, and men''s prayers.» Enviado na conversa como «livro 4 — Relacionamento a 3». Em português e inglês. Ficheiro DOCX (a converter para PDF). Autor por confirmar.',
+    null,
+    null,
+    null,
+    'pdf',
+    null,
+    'pt',
+    null,
+    null,
+    0,
+    'free',
+    'published',
+    false
+  ),
+  (
+    'Wedding Day of the Most Romantic Man That Ever Lived (Multilingual Edition)',
+    'wedding-day-of-the-most-romantic-man',
+    '«The masterpiece copy is on sale for 55 million dollars making it the most expensive book ever, you can get it here almost for free, another bestseller classic, as God the creator of love allowed in here stories of romance from John Kennedy to mystical ones of love between Giants.» 256 páginas, multilingue, Blue Rose Publishers (2022-06-24), ISBN 978-9354725333. Autores: Faria F. Valdemiro e A.D.I. Conversation Books. Livro indicado na conversa como «livro 5». Ficheiro DOCX (a converter para PDF). Compra: https://www.amazon.com/dp/9354725333',
+    (select id from public.authors where slug = 'faria-f-valdemir'),
+    null,
+    null,
+    'pdf',
+    256,
+    'multi',
+    'Blue Rose Publishers',
+    '2022-06-24',
+    0,
+    'free',
+    'published',
+    false
+  ),
+  (
+    'Last Virgin of the World (Dating Doesn''t Exist)',
+    'last-virgin-of-the-world',
+    '«La última virgen del mundo» / «La dernière vierge du monde». Um livro que defende a abstinência sexual até ao casamento, aborda as implicações espirituais do sexo pré-marital e mostra que o conceito de namoro (dating) não existe na Bíblia. 308 páginas, inglês, Blue Rose Publishers (2020-10-16), ISBN 978-9390396030. Autor: A.D.I. Books. Edições em espanhol e francês (ficheiro DOCX alternativo na pasta do livro). Livro indicado na conversa como «livro 6». Compra: https://www.amazon.co.uk/Last-Virgin-World-D-I/dp/9390396034',
+    (select id from public.authors where slug = 'adi-books'),
+    null,
+    'livros/last-virgin-of-the-world/livro.pdf',
+    'pdf',
+    308,
+    'en',
+    'Blue Rose Publishers',
+    '2020-10-16',
+    0,
+    'free',
+    'published',
+    false
+  ),
+  (
+    'Marry Virgin in Your 20s, Have Babies — Holy Family Tree',
+    'marry-virgin-in-your-twenties',
+    '«Case-se virgem aos 20 anos, tenha filhos» — «Premarital sex is considered a sinful and unholy act, while the sanctity of virginity is often seen as a sacred commitment… explores the spiritual importance of purity and the benefits of following a path of moral and righteous living.» 240 páginas, inglês, Blue Rose Publishers (2025-11-04), ISBN 978-9371398244. Autor: Yeshua Nzambi. 4 idiomas: português, inglês, francês e espanhol. Livro indicado na conversa como «livro 7». Sem ficheiro na conversa. Compra: https://www.amazon.com.br/dp/9371398248',
+    (select id from public.authors where slug = 'yeshua-nzambi'),
+    null,
+    null,
+    'pdf',
+    240,
+    'en',
+    'Blue Rose Publishers',
+    '2025-11-04',
+    0,
+    'free',
+    'published',
+    false
+  ),
+  (
+    'Osanda: A Princesa Bantu Africana e o Camponês (The African Bantu Princess and the Peasant)',
+    'osanda-a-princesa-bantu-africana',
+    '«Osanda: A Princesa Bantu Africana e o Camponês» é um conto belamente escrito sobre amor, humildade e destino. Ambientada num reino africano de forte dimensão espiritual, a história acompanha a princesa Mpenda Osanda, uma nobre sábia e compassiva que decide viver entre os aldeões disfarçada. À medida que ela cresce em graça e coragem, encontra um poeta mendigo com um coração tão nobre quanto o seu. A jornada de fé, autodescoberta e romance inesperado desenrola-se por uma narrativa lírica, rica em elementos culturais e fundamentada em valores cristãos. Autores: Yeshua Nzambi e Faria F. Valdemiro. Livro infantil indicado na conversa como «livro 8», com 5 idiomas no mesmo exemplar (inglês, português, lingala, umbundu…). 140 páginas, Blue Rose Publishers (2025-07-18), ISBN 978-9370185098. Compra: https://www.amazon.com.br/dp/9370185097',
+    (select id from public.authors where slug = 'yeshua-nzambi'),
+    null,
+    'livros/osanda-a-princesa-bantu-africana/livro.pdf',
+    'pdf',
+    140,
+    'multi',
+    'Blue Rose Publishers',
+    '2025-07-18',
+    0,
+    'free',
+    'published',
+    false
+  ),
+  (
+    'Learn ABC with Names, Countries and Bible Sentences for Smart Children',
+    'learn-abc-countries-and-bible-sentences',
+    'Título em português: «Aprenda o alfabeto com nomes de países e frases bíblicas, para crianças inteligentes». Escrito por Faria F. Valdemiro e Ixi Yetu Mandume em várias línguas: kimbundu, inglês, espanhol, suaíli, holandês, português, árabe, hindi, alemão, russo, japonês, chinês e italiano (12 idiomas dentro). 104 páginas, Blue Rose Publishers (2023-11-09), ISBN 978-9357410076. Livro indicado na conversa como «livro 9». Compra: https://www.amazon.com/dp/9357410074',
+    (select id from public.authors where slug = 'faria-f-valdemir'),
+    null,
+    'livros/learn-abc-countries-and-bible-sentences/livro.pdf',
+    'pdf',
+    104,
+    'multi',
+    'Blue Rose Publishers',
+    '2023-11-09',
+    0,
+    'free',
+    'published',
+    false
+  ),
+  (
+    'Let''s Have a Baby — Children Special',
+    'lets-have-a-baby-children-special',
+    'Novela sobre um pai que deixa um diário para o filho que vai nascer na sua ausência («let''s make a baby — father and mother''s day diary from the womb»). 3 idiomas: inglês, português e francês. Livro indicado na conversa como «livro 10». Ficheiro PDF disponível. Autor por confirmar.',
+    null,
+    null,
+    'livros/lets-have-a-baby-children-special/livro.pdf',
+    'pdf',
+    null,
+    'multi',
+    null,
+    null,
+    0,
+    'free',
+    'published',
+    false
+  ),
+  (
+    'Jesus: Manual de Vida — Família Unida (Jesus Manual of Life - Family Unite)',
+    'jesus-manual-of-life-family-unite',
+    '«Jesus: Manual de Vida — Família Unida» (também «Gesù manuale di vita famiglia unita» / «Manual de vida de Jesús: Familia unida»). Obra de Yeshua Nzambi com Faria F. Valdemiro, publicada pela Blue Rose Publishers a 2025-05-01 (430 páginas, ISBN-13: 978-9370187375). Abordagem prática para os desafios do dia a dia — emocionais, espirituais, psicológicos e materiais — escrita de forma acessível, inclusive para leitores que não seguem uma religião. 4 idiomas: inglês, português, italiano e espanhol. Livro indicado na conversa como «livro 11». Compra: https://www.abebooks.com/Jesus-Manual-Life--Family-Unite-Ges%C3%B9/32344930019/bd',
+    (select id from public.authors where slug = 'yeshua-nzambi'),
+    null,
+    'livros/jesus-manual-of-life-family-unite/livro.pdf',
+    'pdf',
+    430,
+    'multi',
+    'Blue Rose Publishers',
+    '2025-05-01',
+    0,
+    'free',
+    'published',
+    false
+  )
 on conflict (slug) do nothing;
 
--- Co-autor (ligação secundária: usar o autor principal acima; remover se preferires um só)
--- Nota: schema guarda um author_id — ficamos com Faria F. Valdemir como principal.
+-- Atualizações idempotentes dos 2 livros já existentes (capa + sinopse com compra)
+update public.books
+set cover_path = 'livros/threesome-god-husband-and-wife/cover.jpg',
+    synopsis = 'O livro aborda relacionamentos entre casais e conselhos para uma vida de oração no lar, incluindo orações e uma história de romance. Também publicado como «Threesome: God Wife and Husband» e «Relacionamento a Três — Deus, Marido e Mulher: amor acima de carreira e dinheiro». Bilingue: português e inglês. Autores: Faria F. Valdemiro e Yeshua Nzambi. Compra: https://blueroseone.com/store/product/threesome-god-wife-and-husband-rosl7'
+where slug = 'threesome-god-husband-and-wife'
+  and (cover_path is distinct from 'livros/threesome-god-husband-and-wife/cover.jpg'
+    or synopsis not like '%blueroseone.com%');
 
-insert into public.books
-  (title, slug, synopsis, author_id, cover_path, file_path, format,
-   pages, language, publisher, published_at, rating, access, status, is_featured)
-select
-  'God Against Mankind Against Machine (Mungu Dhidi Ya Wanadamu / God on Trial)',
-  'god-against-mankind-against-machine',
-  'Contraste causa-efeito entre tecnologia e a fé em Jesus, e o equilíbrio de poderes. Títulos alternativos: Mungu Dhidi Ya Wanadamu, God on Trial. Disponível em inglês e suaíli. Conteúdo: Deus vs humano vs máquina, IA vs Deus, sociedade e fé.',
-  a.id,
-  null,
-  'livros/god-against-mankind-against-machine/livro.pdf',
-  'pdf',
-  121,
-  'en',
-  null,
-  null,
-  0,
-  'free',
-  'published',
-  true
-from public.authors a
-where a.slug = 'adi-books'
-on conflict (slug) do nothing;
+update public.books
+set synopsis = 'Contraste causa-efeito entre tecnologia e a fé em Jesus, e o equilíbrio de poderes. Títulos alternativos: Mungu Dhidi Ya Wanadamu, God on Trial. De African Dream Ideas (A.D.I.), em inglês e suaíli — «on the edge writer of many classics and best sellers, introspective writing for the brilliant mind». 140 páginas, Blue Rose Publishers (2024), ISBN 978-9357410335. Compra: https://www.amazon.sg/Against-Mankind-Mungu-Dhidi-Wanadamu/dp/9357410333',
+    pages = 140,
+    publisher = 'Blue Rose Publishers',
+    published_at = '2024-03-07'
+where slug = 'god-against-mankind-against-machine'
+  and synopsis not like '%amazon.sg%';
 
 -- Géneros dos livros
 insert into public.book_genres (book_id, genre_id)
 select b.id, g.id
 from public.books b
 join public.genres g on g.slug in ('religioso', 'romance')
-where b.slug = 'threesome-god-husband-and-wife'
+where b.slug in (
+  'threesome-god-husband-and-wife',
+  'fixing-women',
+  'marry-virgin-in-your-twenties'
+)
 on conflict do nothing;
 
 insert into public.book_genres (book_id, genre_id)
@@ -264,11 +484,56 @@ join public.genres g on g.slug in ('religioso', 'ficcao-cientifica')
 where b.slug = 'god-against-mankind-against-machine'
 on conflict do nothing;
 
+insert into public.book_genres (book_id, genre_id)
+select b.id, g.id
+from public.books b
+join public.genres g on g.slug in ('religioso')
+where b.slug in (
+  'the-ultimate-shortcut-to-heaven',
+  'last-virgin-of-the-world',
+  'jesus-manual-of-life-family-unite'
+)
+on conflict do nothing;
+
+insert into public.book_genres (book_id, genre_id)
+select b.id, g.id
+from public.books b
+join public.genres g on g.slug in ('romance')
+where b.slug in (
+  'wedding-day-of-the-most-romantic-man',
+  'osanda-a-princesa-bantu-africana'
+)
+on conflict do nothing;
+
+insert into public.book_genres (book_id, genre_id)
+select b.id, g.id
+from public.books b
+join public.genres g on g.slug in ('infantil', 'religioso')
+where b.slug = 'learn-abc-countries-and-bible-sentences'
+on conflict do nothing;
+
+insert into public.book_genres (book_id, genre_id)
+select b.id, g.id
+from public.books b
+join public.genres g on g.slug in ('infantil')
+where b.slug = 'osanda-a-princesa-bantu-africana'
+on conflict do nothing;
+
+insert into public.book_genres (book_id, genre_id)
+select b.id, g.id
+from public.books b
+join public.genres g on g.slug in ('romance', 'familia')
+where b.slug = 'lets-have-a-baby-children-special'
+on conflict do nothing;
+
 -- ----------------------------------------------------------------------------
 -- 6. INFO EMPRESA / PAGAMENTOS (app — ficheiro de config)
 -- ----------------------------------------------------------------------------
--- Preencher em: src/lib/company.ts  (mostrado no checkout)
--- Contas com "account" vazio ficam ocultas na UI.
+-- Preenchido em: src/lib/company.ts
+--   supportEmail .... filmesamc@gmail.com
+--   phone ........... +244 973 984 035
+--   conta USD ....... PayPal — africandreaminvestments@gmail.com
+--   conta AOA ....... por confirmar (contas com "account" vaziam ficam ocultas)
 
 -- ----------------------------------------------------------------------------
 -- 7. VERIFICAÇÃO RÁPIDA
@@ -279,5 +544,12 @@ on conflict do nothing;
 -- union all select 'authors', count(*) from public.authors
 -- union all select 'books', count(*) from public.books;
 --
--- select title, slug, status, access, is_featured, youtube_url from public.movies order by created_at;
--- select title, slug, status, file_path from public.books order by created_at;
+-- select title, slug, status, access, is_featured, youtube_url, trailer_url
+-- from public.movies order by created_at;
+--
+-- select title, slug, status, file_path, cover_path, pages, publisher
+-- from public.books order by created_at;
+--
+-- livros sem ficheiro (esperados: threesome…, fixing-women, wedding-day…,
+-- marry-virgin-in-your-twenties):
+-- select title, slug from public.books where file_path is null;

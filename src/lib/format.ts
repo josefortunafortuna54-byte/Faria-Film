@@ -1,3 +1,5 @@
+import type { MovieKind } from "@/types/database";
+
 export function formatKz(amount: number): string {
   return new Intl.NumberFormat("pt-AO", {
     style: "currency",
@@ -42,6 +44,16 @@ export function formatDate(iso: string, locale: string = "pt"): string {
 export function daysUntil(iso: string): number {
   const diff = new Date(iso).getTime() - Date.now();
   return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+}
+
+const MOVIE_KINDS = ["film", "documentary", "short"] as const;
+
+/** Lê o parâmetro `tipo` da URL e devolve um MovieKind válido, se for o caso. */
+export function parseMovieKind(
+  value: string | string[] | undefined,
+): MovieKind | undefined {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return MOVIE_KINDS.find((kind) => kind === raw);
 }
 
 export function slugify(value: string): string {

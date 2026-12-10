@@ -6,7 +6,7 @@ import { Save } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import type { AdminMovie } from "@/lib/admin-data";
-import type { Genre } from "@/types/database";
+import type { Genre, MovieKind } from "@/types/database";
 import type { MoviePayload } from "@/lib/actions/admin/types";
 import { saveMovie } from "@/lib/actions/admin/catalog";
 import { useDict, useLocale, localePath } from "@/i18n/LocaleProvider";
@@ -22,6 +22,7 @@ import { ImageUploadField } from "@/components/admin/image-upload";
 const movieFormSchema = z.object({
   title: z.string().trim().min(1).max(300),
   slug: z.string().max(300),
+  kind: z.enum(["film", "documentary", "short"]),
   synopsis: z.string().max(20000),
   releaseYear: z
     .string()
@@ -42,6 +43,7 @@ const movieFormSchema = z.object({
 type FormState = {
   title: string;
   slug: string;
+  kind: MovieKind;
   synopsis: string;
   releaseYear: string;
   duration: string;
@@ -57,10 +59,11 @@ type FormState = {
   genreIds: string[];
 };
 
-function initialState(movie: AdminMovie | null): FormState {
+function initialState(movie: AdminMovie | null, defaultKind?: MovieKind): FormState {
   return {
     title: movie?.title ?? "",
     slug: movie?.slug ?? "",
+    kind: movie?.kind ?? defaultKind ?? "film",
     synopsis: movie?.synopsis ?? "",
     releaseYear: movie?.release_year ? String(movie.release_year) : "",
     duration: movie?.duration_minutes ? String(movie.duration_minutes) : "",
@@ -80,15 +83,19 @@ function initialState(movie: AdminMovie | null): FormState {
 export function MovieForm({
   movie,
   genres,
+  defaultKind,
 }: {
   movie: AdminMovie | null;
   genres: Genre[];
+  defaultKind?: MovieKind;
 }) {
   const dict = useDict();
   const locale = useLocale();
   const router = useRouter();
 
-  const [form, setForm] = useState<FormState>(() => initialState(movie));
+  const [form, setForm] = useState<FormState>(() =>
+    initialState(movie, defaultKind),
+  );
   const [slugEdited, setSlugEdited] = useState(Boolean(movie));
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -116,6 +123,7 @@ export function MovieForm({
     const parsed = movieFormSchema.safeParse({
       title: form.title,
       slug: form.slug,
+      kind: form.kind,
       synopsis: form.synopsis,
       releaseYear: form.releaseYear,
       duration: form.duration,
@@ -137,6 +145,7 @@ export function MovieForm({
       id: movie?.id,
       title: parsed.data.title,
       slug: parsed.data.slug || slugify(parsed.data.title),
+      kind: parsed.data.kind,
       synopsis: parsed.data.synopsis.trim() || null,
       release_year: parsed.data.releaseYear ? Number(parsed.data.releaseYear) : null,
       duration_minutes: parsed.data.duration ? Number(parsed.data.duration) : null,
@@ -231,6 +240,18 @@ export function MovieForm({
               value={form.duration}
               onChange={(e) => update("duration", e.target.value)}
             />
+          </Field>
+          <Field label={dict.admin.kind} htmlFor="kind">
+            <Select
+              id="kind"
+              name="kind"
+              value={form.kind}
+              onChange={(e) => update("kind", e.target.value as MovieKind)}
+            >
+              <option value="film">{dict.admin.kindFilm}</option>
+              <option value="documentary">{dict.admin.kindDocumentary}</option>
+              <option value="short">{dict.admin.kindShort}</option>
+            </Select>
           </Field>
           <Field label={dict.admin.ageRating} htmlFor="age_rating">
             <Input

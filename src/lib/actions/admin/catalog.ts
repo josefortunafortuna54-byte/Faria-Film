@@ -34,6 +34,7 @@ const movieSchema = z.object({
   id: z.string().min(1).optional(),
   title: text.max(300),
   slug: z.string().max(300),
+  kind: z.enum(["film", "documentary", "short"]).default("film"),
   synopsis: z.string().max(20000).nullable(),
   release_year: z.number().int().min(1900).max(2100).nullable(),
   duration_minutes: z.number().int().min(1).max(10000).nullable(),
@@ -161,6 +162,7 @@ export async function saveMovie(input: MoviePayload): Promise<ActionResult> {
   const row = {
     title: data.title,
     slug,
+    kind: data.kind,
     synopsis: data.synopsis,
     release_year: data.release_year,
     duration_minutes: data.duration_minutes,

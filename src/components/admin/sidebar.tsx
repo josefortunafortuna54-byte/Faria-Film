@@ -4,6 +4,7 @@ import {
   BookOpen,
   CreditCard,
   Film,
+  Inbox,
   Layers,
   LayoutDashboard,
   PenLine,
@@ -24,6 +25,7 @@ type NavKey =
   | "books"
   | "authors"
   | "genres"
+  | "submissions"
   | "users"
   | "payments"
   | "subscriptions"
@@ -42,6 +44,7 @@ const items: NavItem[] = [
   { key: "books", path: "/admin/livros", Icon: BookOpen },
   { key: "authors", path: "/admin/autores", Icon: PenLine },
   { key: "genres", path: "/admin/generos", Icon: Tags },
+  { key: "submissions", path: "/admin/submissoes", Icon: Inbox },
   { key: "users", path: "/admin/utilizadores", Icon: Users },
   { key: "payments", path: "/admin/pagamentos", Icon: Receipt },
   { key: "subscriptions", path: "/admin/subscricoes", Icon: CreditCard },

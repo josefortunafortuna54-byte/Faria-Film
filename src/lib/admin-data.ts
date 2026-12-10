@@ -6,6 +6,7 @@ import type {
   Episode,
   Genre,
   Movie,
+  MovieKind,
   PaymentProof,
   Plan,
   Profile,
@@ -54,6 +55,7 @@ export type AdminStats = {
   plans: number;
   pendingPayments: number;
   activeSubscriptions: number;
+  pendingSubmissions: number;
 };
 
 export type AdminMovie = Movie & { movie_genres: { genre_id: string }[] };
@@ -67,6 +69,7 @@ export type AdminSubscription = Subscription & {
 export type ListOptions = {
   q?: string;
   status?: string;
+  kind?: MovieKind;
   limit?: number;
 };
 
@@ -87,6 +90,7 @@ export async function getAdminStats(supabase: SupabaseClient): Promise<AdminStat
     plans,
     pendingProofs,
     activeSubs,
+    pendingSubs,
   ] = await Promise.all([
     countRows(supabase, "profiles"),
     countRows(supabase, "movies"),
@@ -110,6 +114,13 @@ export async function getAdminStats(supabase: SupabaseClient): Promise<AdminStat
         .gt("expires_at", new Date().toISOString())
         .limit(1000),
     ),
+    list<{ id: string }>(
+      supabase
+        .from("content_submissions")
+        .select("id")
+        .eq("status", "pending")
+        .limit(1000),
+    ),
   ]);
 
   return {
@@ -122,6 +133,7 @@ export async function getAdminStats(supabase: SupabaseClient): Promise<AdminStat
     plans,
     pendingPayments: pendingProofs.length,
     activeSubscriptions: activeSubs.length,
+    pendingSubmissions: pendingSubs.length,
   };
 }
 
@@ -141,6 +153,7 @@ export async function listAdminMovies(
 
   if (options.q) query = query.ilike("title", `%${escapeLikeValue(options.q)}%`);
   if (options.status) query = query.eq("status", options.status);
+  if (options.kind) query = query.eq("kind", options.kind);
 
   return list<AdminMovie>(query);
 }

@@ -1,5 +1,6 @@
 export type Access = "free" | "premium";
 export type PublishStatus = "published" | "draft";
+export type MovieKind = "film" | "documentary" | "short";
 export type Currency = "AOA" | "USD";
 export type UserRole = "admin" | "user";
 
@@ -23,6 +24,7 @@ export type Movie = {
   id: string;
   title: string;
   slug: string;
+  kind: MovieKind;
   synopsis: string | null;
   release_year: number | null;
   duration_minutes: number | null;
@@ -165,6 +167,71 @@ export type PaymentProof = {
   updated_at: string;
   plans?: Pick<Plan, "name" | "duration_days"> | null;
   profiles?: Pick<Profile, "display_name" | "role"> & { id: string } | null;
+};
+
+export type SubmissionType = "movie" | "series" | "book" | "author";
+export type SubmissionStatus = "pending" | "approved" | "rejected";
+
+export type MovieSubmissionPayload = {
+  title: string;
+  kind?: MovieKind;
+  synopsis?: string | null;
+  release_year?: number | null;
+  duration_minutes?: number | null;
+  age_rating?: string | null;
+  youtube_url?: string | null;
+  poster_path?: string | null;
+  genre_ids?: string[];
+};
+
+export type SeriesSubmissionPayload = {
+  title: string;
+  synopsis?: string | null;
+  release_year?: number | null;
+  age_rating?: string | null;
+  poster_path?: string | null;
+  genre_ids?: string[];
+};
+
+export type BookSubmissionPayload = {
+  title: string;
+  synopsis?: string | null;
+  author_id?: string | null;
+  author_name?: string | null;
+  cover_path?: string | null;
+  file_path?: string | null;
+  format?: "pdf" | "epub";
+  pages?: number | null;
+  language?: string | null;
+  publisher?: string | null;
+  published_at?: string | null;
+  genre_ids?: string[];
+};
+
+export type AuthorSubmissionPayload = {
+  name: string;
+  bio?: string | null;
+  photo_path?: string | null;
+};
+
+export type SubmissionPayload =
+  | MovieSubmissionPayload
+  | SeriesSubmissionPayload
+  | BookSubmissionPayload
+  | AuthorSubmissionPayload;
+
+export type ContentSubmission = {
+  id: string;
+  user_id: string;
+  content_type: SubmissionType;
+  payload: SubmissionPayload;
+  status: SubmissionStatus;
+  review_note: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+  profiles?: (Pick<Profile, "display_name" | "role"> & { id: string }) | null;
 };
 
 export type WatchHistory = {

@@ -44,3 +44,8 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# local working material / supabase CLI artifacts
+/FilmesConteudo/
+/supabase/.temp/
+/supabase/storage/

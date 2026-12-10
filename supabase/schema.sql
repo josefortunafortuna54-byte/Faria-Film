@@ -12,40 +12,6 @@ create extension if not exists "pgcrypto";
 -- FUNÇÕES AUXILIARES
 -- ----------------------------------------------------------------------------
 
--- Retorna true se o utilizador autenticado é o administrador principal.
--- SECURITY DEFINER para evitar recursão de RLS em profiles.
-create or replace function public.is_admin()
-returns boolean
-language sql
-security definer
-set search_path = public
-stable
-as $$
-  select exists (
-    select 1
-    from profiles
-    where id = auth.uid()
-      and role = 'admin'
-  );
-$$;
-
--- Retorna true se o utilizador tem subscrição ativa e não expirada.
-create or replace function public.is_premium()
-returns boolean
-language sql
-security definer
-set search_path = public
-stable
-as $$
-  select exists (
-    select 1
-    from subscriptions
-    where user_id = auth.uid()
-      and status = 'active'
-      and expires_at > now()
-  );
-$$;
-
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
@@ -69,6 +35,24 @@ create table if not exists public.profiles (
 );
 
 alter table public.profiles enable row level security;
+
+-- Retorna true se o utilizador autenticado é o administrador principal.
+-- SECURITY DEFINER para evitar recursão de RLS em profiles.
+-- Criada depois da tabela profiles (em bancos novos a referência tem de existir).
+create or replace function public.is_admin()
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select exists (
+    select 1
+    from profiles
+    where id = auth.uid()
+      and role = 'admin'
+  );
+$$;
 
 drop trigger if exists profiles_set_updated_at on public.profiles;
 create trigger profiles_set_updated_at
@@ -185,6 +169,17 @@ create table if not exists public.movies (
 
 -- Migração para bases de dados já criadas sem a coluna de trailer.
 alter table public.movies add column if not exists trailer_url text;
+
+-- Migração: tipo de conteúdo — longa (film), documentário, curta-metragem.
+alter table public.movies add column if not exists kind text not null default 'film';
+
+do $$
+begin
+  alter table public.movies
+    add constraint movies_kind_check check (kind in ('film', 'documentary', 'short'));
+exception
+  when duplicate_object then null;
+end $$;
 
 alter table public.movies enable row level security;
 
@@ -550,6 +545,24 @@ create table if not exists public.subscriptions (
 
 alter table public.subscriptions enable row level security;
 
+-- Retorna true se o utilizador tem subscrição ativa e não expirada.
+-- Criada depois da tabela subscriptions (em bancos novos a referência tem de existir).
+create or replace function public.is_premium()
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select exists (
+    select 1
+    from subscriptions
+    where user_id = auth.uid()
+      and status = 'active'
+      and expires_at > now()
+  );
+$$;
+
 drop trigger if exists subscriptions_set_updated_at on public.subscriptions;
 create trigger subscriptions_set_updated_at
   before update on public.subscriptions
@@ -619,10 +632,64 @@ create policy "payment_proofs_admin_update"
   with check (public.is_admin());
 
 -- ----------------------------------------------------------------------------
+-- SUBMISSÕES DE CONTEÚDO (utilizadores enviam, admin aprova/rejeita)
+-- ----------------------------------------------------------------------------
+create table if not exists public.content_submissions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  content_type text not null
+    check (content_type in ('movie', 'series', 'book', 'author')),
+  payload jsonb not null default '{}'::jsonb,
+  status text not null default 'pending'
+    check (status in ('pending', 'approved', 'rejected')),
+  review_note text,
+  reviewed_by uuid references public.profiles (id),
+  reviewed_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.content_submissions enable row level security;
+
+drop trigger if exists content_submissions_set_updated_at on public.content_submissions;
+create trigger content_submissions_set_updated_at
+  before update on public.content_submissions
+  for each row execute function public.set_updated_at();
+
+-- O utilizador vê as suas; o admin vê todas.
+drop policy if exists "content_submissions_select_own_or_admin" on public.content_submissions;
+create policy "content_submissions_select_own_or_admin"
+  on public.content_submissions for select
+  using (user_id = auth.uid() or public.is_admin());
+
+-- Só é possível criar como pendente e sempre no próprio nome.
+drop policy if exists "content_submissions_insert_own_pending" on public.content_submissions;
+create policy "content_submissions_insert_own_pending"
+  on public.content_submissions for insert
+  with check (user_id = auth.uid() and status = 'pending');
+
+-- Aprovar/rejeitar é exclusivo do admin.
+drop policy if exists "content_submissions_admin_update" on public.content_submissions;
+create policy "content_submissions_admin_update"
+  on public.content_submissions for update
+  using (public.is_admin())
+  with check (public.is_admin());
+
+-- Retirar (o próprio, enquanto não aprovada) ou apagar (admin).
+drop policy if exists "content_submissions_delete" on public.content_submissions;
+create policy "content_submissions_delete"
+  on public.content_submissions for delete
+  using (
+    public.is_admin()
+    or (user_id = auth.uid() and status in ('pending', 'rejected'))
+  );
+
+-- ----------------------------------------------------------------------------
 -- ÍNDICES
 -- ----------------------------------------------------------------------------
 create index if not exists idx_movies_status_featured on public.movies (status, is_featured);
 create index if not exists idx_movies_access on public.movies (access);
+create index if not exists idx_movies_kind on public.movies (kind);
 create index if not exists idx_series_status_featured on public.series (status, is_featured);
 create index if not exists idx_series_access on public.series (access);
 create index if not exists idx_seasons_series on public.seasons (series_id);
@@ -631,6 +698,8 @@ create index if not exists idx_books_status_featured on public.books (status, is
 create index if not exists idx_books_author on public.books (author_id);
 create index if not exists idx_subscriptions_user on public.subscriptions (user_id, status);
 create index if not exists idx_payment_proofs_status on public.payment_proofs (status);
+create index if not exists idx_content_submissions_status on public.content_submissions (status, created_at desc);
+create index if not exists idx_content_submissions_user on public.content_submissions (user_id, created_at desc);
 create index if not exists idx_watch_history_user on public.watch_history (user_id, updated_at desc);
 create index if not exists idx_reading_progress_user on public.reading_progress (user_id, updated_at desc);
 
@@ -641,7 +710,8 @@ insert into storage.buckets (id, name, public)
 values
   ('covers', 'covers', true),
   ('media', 'media', false),
-  ('proofs', 'proofs', false)
+  ('proofs', 'proofs', false),
+  ('submissions', 'submissions', true)
 on conflict (id) do nothing;
 
 -- Capas: leitura pública, escrita apenas admin
@@ -702,6 +772,51 @@ drop policy if exists "proofs_admin_delete" on storage.objects;
 create policy "proofs_admin_delete"
   on storage.objects for delete
   using (bucket_id = 'proofs' and public.is_admin());
+
+-- Submissões de conteúdo: leitura pública (pré-visualização), escrita apenas
+-- na pasta do próprio utilizador, apagar pelo dono ou admin.
+drop policy if exists "submissions_public_read" on storage.objects;
+create policy "submissions_public_read"
+  on storage.objects for select
+  using (bucket_id = 'submissions');
+
+drop policy if exists "submissions_insert_own" on storage.objects;
+create policy "submissions_insert_own"
+  on storage.objects for insert
+  with check (
+    bucket_id = 'submissions'
+    and auth.uid()::text = (storage.foldername(name))[1]
+  );
+
+drop policy if exists "submissions_delete_own_or_admin" on storage.objects;
+create policy "submissions_delete_own_or_admin"
+  on storage.objects for delete
+  using (
+    bucket_id = 'submissions'
+    and (auth.uid()::text = (storage.foldername(name))[1] or public.is_admin())
+  );
+
+-- ----------------------------------------------------------------------------
+-- PRIVILÉGIOS (GRANTs)
+-- Em projetos novos as roles do API podem não ter acesso às tabelas criadas
+-- ("permission denied for table ..."). Garante os acesso e aplica-os também
+-- a tabelas criadas no futuro.
+-- ----------------------------------------------------------------------------
+do $$
+declare r text;
+begin
+  foreach r in array array['anon', 'authenticated', 'service_role'] loop
+    if exists (select 1 from pg_roles where rolname = r) then
+      execute format('grant usage on schema public to %I', r);
+      execute format('grant all on all tables in schema public to %I', r);
+      execute format('grant all on all sequences in schema public to %I', r);
+      execute format('grant execute on all functions in schema public to %I', r);
+      execute format('alter default privileges in schema public grant all on tables to %I', r);
+      execute format('alter default privileges in schema public grant all on sequences to %I', r);
+      execute format('alter default privileges in schema public grant execute on functions to %I', r);
+    end if;
+  end loop;
+end $$;
 
 -- ----------------------------------------------------------------------------
 -- NOTA: tornar-te ADMIN

@@ -1,6 +1,12 @@
 import { Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import type { Access, PaymentProofStatus, PublishStatus, SubscriptionStatus } from "@/types/database";
+import type {
+  Access,
+  MovieKind,
+  PaymentProofStatus,
+  PublishStatus,
+  SubscriptionStatus,
+} from "@/types/database";
 
 export function AccessBadge({ access, labels }: { access: Access; labels: { free: string; premium: string } }) {
   return <Badge tone={access === "premium" ? "premium" : "free"}>{access === "premium" ? labels.premium : labels.free}</Badge>;
@@ -28,6 +34,22 @@ export function FeaturedBadge({ featured, label }: { featured: boolean; label: s
       <span className="text-xs font-semibold">{label}</span>
     </span>
   );
+}
+
+const kindTone: Record<MovieKind, "neutral" | "warning" | "premium"> = {
+  film: "neutral",
+  documentary: "warning",
+  short: "premium",
+};
+
+export function MovieKindBadge({
+  kind,
+  labels,
+}: {
+  kind: MovieKind;
+  labels: Record<MovieKind, string>;
+}) {
+  return <Badge tone={kindTone[kind]}>{labels[kind]}</Badge>;
 }
 
 export function PaymentStatusBadge({

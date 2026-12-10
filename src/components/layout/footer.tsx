@@ -24,6 +24,7 @@ export function Footer() {
         { label: dict.nav.favorites, href: "/favoritos" },
         { label: dict.nav.history, href: "/historico" },
         { label: dict.premium.title, href: "/premium" },
+        { label: dict.submit.footerLink, href: "/submeter" },
       ],
     },
     {

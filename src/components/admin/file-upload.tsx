@@ -15,12 +15,14 @@ export function FileUploadField({
   onChange,
   buildPath,
   accept = ".pdf,.epub,application/pdf,application/epub+zip",
+  upload = uploadToMedia,
 }: {
   label: string;
   value: string | null;
   onChange: (path: string | null) => void;
   buildPath: (file: File, extension: string) => string;
   accept?: string;
+  upload?: (path: string, file: File) => Promise<string>;
 }) {
   const dict = useDict();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -36,7 +38,7 @@ export function FileUploadField({
 
     setUploading(true);
     try {
-      const stored = await uploadToMedia(buildPath(file, ext), file);
+      const stored = await upload(buildPath(file, ext), file);
       onChange(stored);
       toast.success(dict.admin.uploadSuccess);
     } catch {

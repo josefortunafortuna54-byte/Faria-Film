@@ -3,12 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   BookOpen,
+  Clapperboard,
   CreditCard,
   Film,
+  Inbox,
   Layers,
   PenLine,
   Plus,
   Receipt,
+  Scissors,
   Tags,
   Tv,
   Users,
@@ -97,7 +100,17 @@ export default async function AdminDashboardPage({
   const statusLabels = { published: dict.admin.published, draft: dict.admin.draft };
 
   const quickActions = [
-    { label: dict.admin.newMovie, href: "/admin/filmes/novo", Icon: Film },
+    { label: dict.admin.newMovie, href: "/admin/filmes/novo?tipo=film", Icon: Film },
+    {
+      label: dict.admin.newDocumentary,
+      href: "/admin/filmes/novo?tipo=documentary",
+      Icon: Clapperboard,
+    },
+    {
+      label: dict.admin.newShort,
+      href: "/admin/filmes/novo?tipo=short",
+      Icon: Scissors,
+    },
     { label: dict.admin.newSeries, href: "/admin/series/novo", Icon: Tv },
     { label: dict.admin.newBook, href: "/admin/livros/novo", Icon: BookOpen },
     { label: dict.admin.newAuthor, href: "/admin/autores/novo", Icon: PenLine },
@@ -155,6 +168,12 @@ export default async function AdminDashboardPage({
                 label={dict.admin.pendingPayments}
                 value={data.stats.pendingPayments}
                 Icon={Receipt}
+                highlight
+              />
+              <StatCard
+                label={dict.admin.pendingSubmissions}
+                value={data.stats.pendingSubmissions}
+                Icon={Inbox}
                 highlight
               />
               <StatCard

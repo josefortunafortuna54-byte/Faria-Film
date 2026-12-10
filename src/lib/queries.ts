@@ -6,6 +6,7 @@ import type {
   Episode,
   Genre,
   Movie,
+  MovieKind,
   ReadingProgress,
   Season,
   Series,
@@ -61,15 +62,20 @@ export async function getFeaturedTitles(supabase: SupabaseClient) {
   return items.slice(0, 5);
 }
 
-export async function getLatestMovies(supabase: SupabaseClient, limit = 12) {
-  const { data } = await exec<Movie[]>(
-    supabase
-      .from("movies")
-      .select("*")
-      .eq("status", "published")
-      .order("created_at", { ascending: false })
-      .limit(limit),
-  );
+export async function getLatestMovies(
+  supabase: SupabaseClient,
+  limit = 12,
+  kind?: MovieKind,
+) {
+  let builder = supabase
+    .from("movies")
+    .select("*")
+    .eq("status", "published")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (kind) builder = builder.eq("kind", kind);
+
+  const { data } = await exec<Movie[]>(builder);
   return data ?? [];
 }
 
@@ -99,7 +105,12 @@ export async function getLatestBooks(supabase: SupabaseClient, limit = 12) {
 
 export async function listMovies(
   supabase: SupabaseClient,
-  options: { genreSlug?: string; query?: string; limit?: number } = {},
+  options: {
+    genreSlug?: string;
+    query?: string;
+    kind?: MovieKind;
+    limit?: number;
+  } = {},
 ) {
   let builder = supabase
     .from("movies")
@@ -107,6 +118,8 @@ export async function listMovies(
     .eq("status", "published")
     .order("created_at", { ascending: false })
     .limit(options.limit ?? 48);
+
+  if (options.kind) builder = builder.eq("kind", options.kind);
 
   const query = options.query ? escapeLikeValue(options.query) : "";
   if (query) builder = builder.ilike("title", `%${query}%`);

@@ -17,6 +17,26 @@ export async function uploadToMedia(path: string, file: File): Promise<string> {
   return stored;
 }
 
+/**
+ * Envia um ficheiro para o bucket `submissions` (conteúdo enviado por
+ * utilizadores). O path deve começar com o id do utilizador (RLS exige a
+ * pasta própria: `<user_id>/...`).
+ */
+export async function uploadToSubmissions(
+  path: string,
+  file: File,
+): Promise<string> {
+  const supabase = createClient();
+  const { path: stored, error } = await uploadFile(
+    supabase,
+    "submissions",
+    path,
+    file,
+  );
+  if (error || !stored) throw new Error(error ?? "upload failed");
+  return stored;
+}
+
 /** Extensão do ficheiro (sem ponto), com fallback. */
 export function fileExtension(file: File, fallback: string): string {
   const match = /\.([a-z0-9]{2,5})$/i.exec(file.name);

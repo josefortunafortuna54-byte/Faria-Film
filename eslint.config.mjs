@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Scripts Node avulsos (fora da app Next.js):
+    "scripts/**",
+    "FilmesConteudo/**",
   ]),
 ]);
 

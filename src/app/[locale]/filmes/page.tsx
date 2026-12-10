@@ -11,8 +11,9 @@ import { isLocale } from "@/i18n/config";
 import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
 import { getGenres, listMovies } from "@/lib/queries";
+import { parseMovieKind } from "@/lib/format";
 import { publicCoverUrl } from "@/lib/storage";
-import type { Genre, Movie } from "@/types/database";
+import type { Genre, Movie, MovieKind } from "@/types/database";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -37,6 +38,7 @@ export default async function MoviesPage({ params, searchParams }: Props) {
   const sp = await searchParams;
   const q = readParam(sp.q);
   const genero = readParam(sp.genero);
+  const kind: MovieKind = parseMovieKind(sp.tipo) ?? "film";
 
   const dict = await getDictionary(locale);
   const href = (path: string) => localePath(locale, path);
@@ -52,27 +54,41 @@ export default async function MoviesPage({ params, searchParams }: Props) {
       listMovies(supabase, {
         genreSlug: genero || undefined,
         query: q || undefined,
+        kind,
       }),
     ]);
   } catch {
     failed = true;
   }
 
-  function listHref(genreSlug?: string) {
+  function listHref(genreSlug?: string, nextKind: MovieKind = kind) {
     const query = new URLSearchParams();
     if (q) query.set("q", q);
     if (genreSlug) query.set("genero", genreSlug);
+    if (nextKind !== "film") query.set("tipo", nextKind);
     const qs = query.toString();
     return href(`/filmes${qs ? `?${qs}` : ""}`);
   }
 
   const hasFilters = Boolean(q || genero);
 
+  const kindTabs: { kind: MovieKind; label: string }[] = [
+    { kind: "film", label: dict.streaming.tabMovies },
+    { kind: "documentary", label: dict.streaming.tabDocumentaries },
+    { kind: "short", label: dict.streaming.tabShorts },
+  ];
+
+  const kindTitle = {
+    film: dict.streaming.movies,
+    documentary: dict.streaming.documentaries,
+    short: dict.streaming.shorts,
+  }[kind];
+
   return (
     <div className="mx-auto max-w-[1600px] px-4 py-10 md:px-8">
       <header className="flex flex-col gap-5">
         <h1 className="text-3xl font-black tracking-tight text-white md:text-4xl">
-          {dict.streaming.movies}
+          {kindTitle}
         </h1>
 
         <form
@@ -97,10 +113,34 @@ export default async function MoviesPage({ params, searchParams }: Props) {
             />
           </div>
           {genero && <input type="hidden" name="genero" value={genero} />}
+          {kind !== "film" && <input type="hidden" name="tipo" value={kind} />}
           <Button type="submit" variant="secondary">
             {dict.common.search}
           </Button>
         </form>
+
+        <nav
+          aria-label={dict.common.filterByGenre}
+          className="flex flex-wrap gap-2"
+        >
+          {kindTabs.map((tab) => {
+            const active = tab.kind === kind;
+            return (
+              <Link
+                key={tab.kind}
+                href={listHref(genero || undefined, tab.kind)}
+                aria-current={active ? "page" : undefined}
+                className={
+                  active
+                    ? "rounded-full border border-brand-500 bg-brand-500 px-3.5 py-1.5 text-sm font-semibold text-white"
+                    : "rounded-full border border-white/10 px-3.5 py-1.5 text-sm font-medium text-mist-300 transition hover:border-white/30 hover:text-white"
+                }
+              >
+                {tab.label}
+              </Link>
+            );
+          })}
+        </nav>
 
         {genres.length > 0 && (
           <nav

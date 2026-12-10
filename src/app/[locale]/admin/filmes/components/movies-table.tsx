@@ -5,18 +5,36 @@ import { useRouter } from "next/navigation";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { AdminMovie } from "@/lib/admin-data";
+import type { MovieKind } from "@/types/database";
 import { useDict, useLocale, localePath } from "@/i18n/LocaleProvider";
 import { actionMessage } from "@/components/admin/messages";
 import { deleteMovie } from "@/lib/actions/admin/catalog";
 import { publicCoverUrl } from "@/lib/storage";
 import { Table, TH, TD, TR } from "@/components/admin/table";
-import { AccessBadge, FeaturedBadge, StatusBadge } from "@/components/admin/badges";
+import {
+  AccessBadge,
+  FeaturedBadge,
+  MovieKindBadge,
+  StatusBadge,
+} from "@/components/admin/badges";
 import { EmptyState } from "@/components/ui/state";
 
-export function MoviesTable({ movies }: { movies: AdminMovie[] }) {
+export function MoviesTable({
+  movies,
+  kind,
+}: {
+  movies: AdminMovie[];
+  kind?: MovieKind;
+}) {
   const dict = useDict();
   const locale = useLocale();
   const router = useRouter();
+
+  const kindLabels = {
+    film: dict.admin.kindFilm,
+    documentary: dict.admin.kindDocumentary,
+    short: dict.admin.kindShort,
+  };
 
   async function onDelete(id: string) {
     if (!window.confirm(dict.admin.confirmDelete)) return;
@@ -36,7 +54,10 @@ export function MoviesTable({ movies }: { movies: AdminMovie[] }) {
         description={dict.admin.noRecordsDescription}
         action={
           <Link
-            href={localePath(locale, "/admin/filmes/novo")}
+            href={localePath(
+              locale,
+              `/admin/filmes/novo?tipo=${kind ?? "film"}`,
+            )}
             className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand-500 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-600"
           >
             <Plus size={15} aria-hidden="true" />
@@ -53,6 +74,7 @@ export function MoviesTable({ movies }: { movies: AdminMovie[] }) {
         <tr>
           <TH>{dict.admin.poster}</TH>
           <TH>{dict.admin.titleField}</TH>
+          <TH>{dict.admin.kind}</TH>
           <TH>{dict.common.year}</TH>
           <TH>{dict.admin.accessLevel}</TH>
           <TH>{dict.admin.status}</TH>
@@ -80,6 +102,9 @@ export function MoviesTable({ movies }: { movies: AdminMovie[] }) {
                 <span className="block max-w-56 truncate text-xs text-mist-500">
                   /{movie.slug}
                 </span>
+              </TD>
+              <TD>
+                <MovieKindBadge kind={movie.kind} labels={kindLabels} />
               </TD>
               <TD>{movie.release_year ?? "—"}</TD>
               <TD>

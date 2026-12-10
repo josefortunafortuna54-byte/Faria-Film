@@ -16,11 +16,13 @@ export function ImageUploadField({
   value,
   onChange,
   buildPath,
+  upload = uploadToCovers,
 }: {
   label: string;
   value: string | null;
   onChange: (path: string | null) => void;
   buildPath: (file: File) => string;
+  upload?: (path: string, file: File) => Promise<string>;
 }) {
   const dict = useDict();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -41,7 +43,7 @@ export function ImageUploadField({
 
     setUploading(true);
     try {
-      const stored = await uploadToCovers(buildPath(file), file);
+      const stored = await upload(buildPath(file), file);
       onChange(stored);
       toast.success(dict.admin.uploadSuccess);
     } catch {
