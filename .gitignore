@@ -49,3 +49,6 @@ next-env.d.ts
 /FilmesConteudo/
 /supabase/.temp/
 /supabase/storage/
+
+# WhatsApp Playwright profile
+/.wa-profile/

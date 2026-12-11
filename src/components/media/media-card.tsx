@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { BookOpen, Calendar, Clock, Play, Star } from "lucide-react";
@@ -32,6 +33,84 @@ const aspects = {
   book: "aspect-[2/3]",
 };
 
+const YT_THUMB =
+  /^(https:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]+\/)(hqdefault|sddefault|maxresdefault|mqdefault)\.jpg$/;
+
+/**
+ * `hqdefault.jpg` é 480x360 com barras pretas — tenta primeiro a variante
+ * 16:9 em alta resolução e cai para as anteriores se não existir.
+ */
+function thumbCandidates(src: string): string[] {
+  const match = src.match(YT_THUMB);
+  if (!match) return [src];
+  const base = match[1];
+  return [
+    `${base}maxresdefault.jpg`,
+    `${base}sddefault.jpg`,
+    `${base}hqdefault.jpg`,
+    `${base}mqdefault.jpg`,
+  ];
+}
+
+/** As variantes 4:3 (sddefault/hqdefault) têm barras de letterbox a recortar. */
+function hasLetterbox(src: string): boolean {
+  return /\/(sddefault|hqdefault)\.jpg$/.test(src);
+}
+
+const hoverRingStyle: CSSProperties = {
+  padding: "2px",
+  background:
+    "linear-gradient(140deg, rgba(244,63,77,0.95), rgba(251,191,36,0.45) 50%, rgba(255,255,255,0.25) 100%)",
+  WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+  WebkitMaskComposite: "xor",
+  maskComposite: "exclude",
+};
+
+function Thumb({
+  imageUrl,
+  title,
+  priority,
+}: {
+  imageUrl: string;
+  title: string;
+  priority: boolean;
+}) {
+  const candidates = useMemo(() => thumbCandidates(imageUrl), [imageUrl]);
+  const [idx, setIdx] = useState(0);
+  const active = candidates[Math.min(idx, candidates.length - 1)];
+  const letterbox = hasLetterbox(active);
+
+  function advance() {
+    setIdx((current) =>
+      current < candidates.length - 1 ? current + 1 : current,
+    );
+  }
+
+  return (
+    <span
+      className={cn(
+        "absolute inset-0 overflow-hidden",
+        letterbox && "scale-[1.34]",
+      )}
+    >
+      <Image
+        key={active}
+        src={active}
+        alt={title}
+        fill
+        preload={priority}
+        quality={85}
+        sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 16vw"
+        className="object-cover transition-all duration-500 group-hover:scale-110 group-hover:brightness-110"
+        onLoad={(event) => {
+          if (event.currentTarget.naturalWidth < 200) advance();
+        }}
+        onError={advance}
+      />
+    </span>
+  );
+}
+
 export function MediaCard({
   href,
   title,
@@ -56,60 +135,68 @@ export function MediaCard({
           aspects[aspect],
         )}
       >
-        {imageUrl ? (
-          <Image
-            src={imageUrl}
-            alt={title}
-            fill
-            priority={priority}
-            sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 16vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-110"
-          />
-        ) : (
-          <div
-            className="flex h-full w-full items-center justify-center bg-gradient-to-br from-ink-700 via-ink-800 to-ink-900"
+          {imageUrl ? (
+            <Thumb
+              key={imageUrl}
+              imageUrl={imageUrl}
+              title={title}
+              priority={priority}
+            />
+          ) : (
+            <div
+              className="flex h-full w-full items-center justify-center bg-gradient-to-br from-ink-700 via-ink-800 to-ink-900"
+              aria-hidden="true"
+            >
+              <span className="text-3xl font-black text-white/10">
+                {title.charAt(0).toUpperCase()}
+              </span>
+            </div>
+          )}
+
+          <span
             aria-hidden="true"
-          >
-            <span className="text-3xl font-black text-white/10">
-              {title.charAt(0).toUpperCase()}
+            className="pointer-events-none absolute inset-0 -translate-x-full bg-[linear-gradient(105deg,transparent_35%,rgba(255,255,255,0.28)_50%,transparent_65%)] opacity-0 transition-[transform,opacity] duration-[900ms] ease-out group-hover:translate-x-full group-hover:opacity-100"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 rounded-xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+            style={hoverRingStyle}
+          />
+
+          <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-black shadow-xl transition-transform duration-300 group-hover:scale-110">
+              <Play size={20} fill="currentColor" aria-hidden="true" />
             </span>
           </div>
-        )}
 
-        <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-black shadow-xl transition-transform duration-300 group-hover:scale-110">
-            <Play size={20} fill="currentColor" aria-hidden="true" />
-          </span>
+          {typeof progress === "number" && progress > 0 && (
+            <div className="absolute inset-x-0 bottom-0 z-20 h-1 bg-white/20">
+              <div
+                className="h-full bg-brand-500"
+                style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+              />
+            </div>
+          )}
         </div>
 
-        {typeof progress === "number" && progress > 0 && (
-          <div className="absolute inset-x-0 bottom-0 z-20 h-1 bg-white/20">
-            <div
-              className="h-full bg-brand-500"
-              style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-            />
-          </div>
-        )}
-      </div>
+        <div className="mt-2.5 flex items-center gap-2.5 text-xs text-mist-400">
+          {subtitle && (
+            <span className="flex min-w-0 items-center gap-1 truncate">
+              <Icon size={12} className="shrink-0" aria-hidden="true" />
+              {subtitle}
+            </span>
+          )}
+          {typeof rating === "number" && rating > 0 && (
+            <span className="flex shrink-0 items-center gap-1 text-gold-400">
+              <Star size={11} fill="currentColor" aria-hidden="true" />
+              {rating.toFixed(1)}
+            </span>
+          )}
+        </div>
 
-      <div className="mt-2.5 flex items-center gap-2.5 text-xs text-mist-400">
-        {subtitle && (
-          <span className="flex min-w-0 items-center gap-1 truncate">
-            <Icon size={12} className="shrink-0" aria-hidden="true" />
-            {subtitle}
-          </span>
-        )}
-        {typeof rating === "number" && rating > 0 && (
-          <span className="flex shrink-0 items-center gap-1 text-gold-400">
-            <Star size={11} fill="currentColor" aria-hidden="true" />
-            {rating.toFixed(1)}
-          </span>
-        )}
-      </div>
-
-      <p className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-white transition-colors group-hover:text-mist-100">
-        {title}
-      </p>
+        <p className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-white transition-colors group-hover:text-mist-100">
+          {title}
+        </p>
     </Link>
   );
 }

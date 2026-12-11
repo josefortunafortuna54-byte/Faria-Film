@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
-import { Inter } from "next/font/google";
+import { Anton, Inter } from "next/font/google";
 import { Toaster } from "sonner";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale, locales } from "@/i18n/config";
@@ -13,6 +13,13 @@ import "../globals.css";
 
 const inter = Inter({
   variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const anton = Anton({
+  weight: "400",
+  variable: "--font-anton",
   subsets: ["latin"],
   display: "swap",
 });
@@ -35,6 +42,18 @@ export async function generateMetadata({
       template: `%s · Faria Film`,
     },
     description: dict.meta.description,
+    icons: {
+      icon: "/logo.png",
+      apple: "/logo.png",
+    },
+    openGraph: {
+      siteName: "Faria Film",
+      images: [{ url: "/logo.png", width: 1766, height: 418, alt: "Faria Film" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      images: ["/logo.png"],
+    },
   };
 }
 
@@ -80,7 +99,11 @@ export default async function LocaleLayout({
   const user = await getNavbarUser();
 
   return (
-    <html lang={locale} className={`${inter.variable} h-full antialiased`}>
+    <html
+      lang={locale}
+      className={`${inter.variable} ${anton.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
       <body className="flex min-h-screen flex-col bg-ink-950 text-mist-100">
         <LocaleProvider locale={locale} dict={dict}>
           <Navbar user={user} />

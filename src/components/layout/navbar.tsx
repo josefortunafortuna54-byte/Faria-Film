@@ -129,7 +129,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
           aria-label="Faria Film"
           className="shrink-0"
         >
-          <Logo />
+          <Logo priority />
         </Link>
 
         <nav

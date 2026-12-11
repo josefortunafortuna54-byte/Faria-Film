@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { BookOpen, Calendar, Clock, Play, type LucideIcon } from "lucide-react";
+import {
+  BookOpen,
+  Calendar,
+  ChevronRight,
+  Clock,
+  Play,
+  type LucideIcon,
+} from "lucide-react";
+import { useDict } from "@/i18n/LocaleProvider";
 
 export type MoreWatchingItem = {
   id: string;
@@ -23,25 +31,50 @@ const kindIcon: Record<NonNullable<MoreWatchingItem["kind"]>, LucideIcon> = {
 export function MoreWatching({
   items,
   title,
+  href,
 }: {
   items: MoreWatchingItem[];
   title: string;
+  href?: string;
 }) {
+  const dict = useDict();
+
   if (items.length === 0) return null;
 
   return (
-    <aside className="flex min-w-0 flex-col" aria-label={title}>
-      <h2 className="mb-4 px-1 text-lg font-bold text-white md:text-xl">{title}</h2>
-      <div className="flex flex-col gap-4">
+    <aside
+      className="no-scrollbar min-w-0 max-h-[340px] overflow-y-auto rounded-3xl border border-white/10 bg-ink-900/60 p-4 backdrop-blur xl:max-h-[420px]"
+      aria-label={title}
+    >
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="min-w-0 font-display text-xl leading-tight text-white md:text-2xl">
+          {title}
+        </h2>
+        {href && (
+          <Link
+            href={href}
+            className="group flex shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-mist-400 transition-colors hover:text-white"
+          >
+            {dict.home.seeAll}
+            <ChevronRight
+              size={13}
+              className="transition-transform group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </Link>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-3">
         {items.map((item) => {
           const Icon = kindIcon[item.kind ?? "video"];
           return (
             <Link
               key={item.id}
               href={item.href}
-              className="group flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-400"
+              className="group flex items-center gap-3 rounded-xl transition-transform duration-300 hover:translate-x-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-400"
             >
-              <div className="relative aspect-video w-32 shrink-0 overflow-hidden rounded-lg bg-ink-800 ring-1 ring-white/10 sm:w-36">
+              <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-lg bg-ink-800 ring-1 ring-white/15 transition duration-300 group-hover:ring-brand-400/60 sm:w-32">
                 {item.imageUrl ? (
                   <Image
                     src={item.imageUrl}
@@ -61,7 +94,7 @@ export function MoreWatching({
                   </span>
                 </span>
                 {typeof item.progress === "number" && item.progress > 0 && (
-                  <div className="absolute inset-x-0 bottom-0 h-1 bg-white/20">
+                  <div className="absolute inset-x-0 bottom-0 h-1.5 bg-white/30">
                     <div
                       className="h-full bg-brand-500"
                       style={{ width: `${Math.min(100, Math.max(0, item.progress))}%` }}

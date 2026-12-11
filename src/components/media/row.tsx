@@ -88,11 +88,17 @@ export function Row({
 export function RowSection({
   title,
   label,
+  kicker,
+  href,
+  linkLabel,
   children,
   className,
 }: {
   title: string;
   label?: string;
+  kicker?: string;
+  href?: string;
+  linkLabel?: string;
   children: ReactNode;
   className?: string;
 }) {
@@ -107,11 +113,31 @@ export function RowSection({
 
   return (
     <section className={className} aria-label={ariaLabel}>
-      <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 className="text-lg font-bold tracking-tight text-white md:text-2xl">
-          {title}
-        </h2>
+      <div className="mb-5 flex items-end justify-between gap-4">
+        <div className="min-w-0">
+          {kicker && (
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-400">
+              {kicker}
+            </p>
+          )}
+          <h2 className="font-display text-xl leading-tight tracking-tight text-white md:text-2xl">
+            {title}
+          </h2>
+        </div>
         <div className="flex shrink-0 items-center gap-2">
+          {href && linkLabel && (
+            <Link
+              href={href}
+              className="group flex items-center gap-1 pr-1 text-sm font-semibold text-mist-400 transition-colors hover:text-white"
+            >
+              {linkLabel}
+              <ChevronRight
+                size={15}
+                className="transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          )}
           <button
             type="button"
             aria-label={`${ariaLabel} ←`}

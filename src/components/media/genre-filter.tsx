@@ -63,14 +63,17 @@ function iconFor(slug: string): LucideIcon {
 export function BrowseSections({
   items,
   genres,
+  seeAllHref,
   labels,
 }: {
   items: BrowseItem[];
   genres: GenreOption[];
+  seeAllHref?: string;
   labels: {
     filterByGenre: string;
     trending: string;
-    filter: string;
+    top10: string;
+    seeAll: string;
     emptyTitle: string;
     emptyDescription: string;
   };
@@ -82,12 +85,24 @@ export function BrowseSections({
     [genres, items],
   );
 
-  const filtered = useMemo(() => {
+  const ranked = selected === null;
+
+  const list = useMemo(() => {
     const pool = selected
       ? items.filter((item) => item.genreIds.includes(selected))
       : items;
     return [...pool].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
   }, [items, selected]);
+
+  const selectedGenre = selected
+    ? availableGenres.find((genre) => genre.id === selected)
+    : undefined;
+
+  const title = ranked
+    ? labels.top10
+    : (selectedGenre?.name ?? labels.trending);
+
+  const visible = ranked ? list.slice(0, 10) : list;
 
   if (items.length === 0) return null;
 
@@ -114,10 +129,10 @@ export function BrowseSections({
                   aria-pressed={active}
                   onClick={() => setSelected(active ? null : genre.id)}
                   className={cn(
-                    "flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors",
+                    "flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-all duration-300",
                     active
-                      ? "border-white/50 bg-white/10 text-white"
-                      : "border-white/15 bg-white/[0.04] text-mist-300 hover:border-white/35 hover:text-white",
+                      ? "border-brand-400/70 bg-brand-500/15 text-white shadow-[0_0_24px_-6px_rgba(244,63,77,0.75)]"
+                      : "border-white/15 bg-white/[0.04] text-mist-300 hover:-translate-y-0.5 hover:border-white/35 hover:text-white",
                   )}
                 >
                   <Icon size={15} aria-hidden="true" />
@@ -129,24 +144,15 @@ export function BrowseSections({
         </div>
       )}
 
-      <RowSection title={labels.trending}>
-        {items.map((item) => (
-          <CardSlot key={item.key}>
-            <MediaCard
-              href={item.href}
-              title={item.title}
-              subtitle={item.subtitle}
-              imageUrl={item.imageUrl}
-              rating={item.rating}
-            />
-          </CardSlot>
-        ))}
-      </RowSection>
-
-      {filtered.length > 0 ? (
-        <RowSection title={labels.filter}>
-          {filtered.map((item) => (
-            <CardSlot key={`filter-${item.key}`}>
+      {list.length > 0 ? (
+        <RowSection
+          title={title}
+          kicker={labels.trending}
+          href={ranked ? seeAllHref : undefined}
+          linkLabel={ranked ? labels.seeAll : undefined}
+        >
+          {visible.map((item) => (
+            <CardSlot key={item.key}>
               <MediaCard
                 href={item.href}
                 title={item.title}

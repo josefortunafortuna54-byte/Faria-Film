@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 export function MoonMark({ className }: { className?: string }) {
@@ -36,14 +37,25 @@ export function MoonMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({
+  className,
+  priority = false,
+}: {
+  className?: string;
+  priority?: boolean;
+}) {
   return (
-    <span className={cn("flex items-center gap-2", className)}>
-      <MoonMark />
-      <span className="text-xl font-extrabold tracking-tight">
-        <span className="text-white">FARIA</span>
-        <span className="text-brand-500">FILM</span>
-      </span>
-    </span>
+    <Image
+      src="/logo.png"
+      alt="Faria Film"
+      width={1766}
+      height={418}
+      priority={priority}
+      sizes="(min-width: 768px) 168px, 148px"
+      className={cn(
+        "h-auto w-[148px] object-contain md:w-[168px]",
+        className,
+      )}
+    />
   );
 }
