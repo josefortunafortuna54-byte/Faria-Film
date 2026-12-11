@@ -2,10 +2,12 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import type { Genre, SubmissionType } from "@/types/database";
 import { useDict, useLocale } from "@/i18n/LocaleProvider";
+import { localePath } from "@/i18n/paths";
 import { actionMessage } from "@/components/admin/messages";
 import { ImageUploadField } from "@/components/admin/image-upload";
 import { FileUploadField } from "@/components/admin/file-upload";
@@ -70,13 +72,34 @@ export function SubmitForm({ genres }: { genres: Genre[] }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [mine, setMine] = useState<MySubmission[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
+  const [authState, setAuthState] = useState<
+    "loading" | "ready" | "blocked"
+  >("loading");
 
   useEffect(() => {
     const supabase = createClient();
-    void supabase.auth.getUser().then(({ data }) => {
-      setUserId(data.user?.id ?? null);
-    });
-    void loadMine();
+    void (async () => {
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (user) {
+          setUserId(user.id);
+        } else {
+          // Submissão livre: sessão anónima (sem conta).
+          const { data, error } = await supabase.auth.signInAnonymously();
+          if (error || !data.user) {
+            setAuthState("blocked");
+            return;
+          }
+          setUserId(data.user.id);
+        }
+        await loadMine();
+        setAuthState("ready");
+      } catch {
+        setAuthState("blocked");
+      }
+    })();
   }, []);
 
   async function loadMine() {
@@ -186,6 +209,25 @@ export function SubmitForm({ genres }: { genres: Genre[] }) {
   }
 
   const needsPoster = type === "movie" || type === "series" || type === "author";
+
+  if (authState === "blocked") {
+    return (
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <Link
+          href={localePath(locale, "/entrar")}
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-brand-500 px-6 text-sm font-semibold text-white transition-colors hover:bg-brand-400"
+        >
+          {dict.submit.loginButton}
+        </Link>
+        <Link
+          href={localePath(locale, "/registar")}
+          className="inline-flex h-11 items-center justify-center rounded-xl border border-white/10 bg-ink-800 px-6 text-sm font-semibold text-white transition-colors hover:border-white/30"
+        >
+          {dict.submit.registerButton}
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="mt-6 flex flex-col gap-8">

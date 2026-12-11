@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/config";
-import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
 import { getGenres } from "@/lib/queries";
 import type { Genre } from "@/types/database";
@@ -31,14 +29,9 @@ export default async function SubmitPage({
   const dict = await getDictionary(locale);
 
   let genres: Genre[] = [];
-  let loggedIn = false;
   try {
     const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    loggedIn = !!user;
-    if (loggedIn) genres = await getGenres(supabase);
+    genres = await getGenres(supabase);
   } catch {
     genres = [];
   }
@@ -68,24 +61,7 @@ export default async function SubmitPage({
         </h1>
         <p className="mt-1 text-sm text-mist-400">{dict.submit.subtitle}</p>
 
-        {!loggedIn ? (
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href={localePath(locale, "/entrar")}
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-brand-500 px-6 text-sm font-semibold text-white transition-colors hover:bg-brand-400"
-            >
-              {dict.submit.loginButton}
-            </Link>
-            <Link
-              href={localePath(locale, "/registar")}
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-white/10 bg-ink-800 px-6 text-sm font-semibold text-white transition-colors hover:border-white/30"
-            >
-              {dict.submit.registerButton}
-            </Link>
-          </div>
-        ) : (
-          <SubmitForm genres={genres} />
-        )}
+        <SubmitForm genres={genres} />
       </div>
     </div>
   );
