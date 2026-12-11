@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { escapeLikeValue } from "@/lib/format";
+import { escapeLikeValue } from "./format.ts";
 import type {
   Author,
   Book,
@@ -26,6 +26,34 @@ async function exec<T>(
   const { data, error } = await promise;
   if (error) return fail<T>(error.message);
   return { data: data as T, error: null };
+}
+
+async function execOrThrow<T>(
+  promise: PromiseLike<{ data: unknown; error: { message: string } | null }>,
+): Promise<T> {
+  const { data, error } = await promise;
+  if (error) throw new Error(error.message);
+  return data as T;
+}
+
+export const CATALOG_PAGE_SIZE = 48;
+export const SEARCH_PAGE_SIZE = 24;
+
+export type Paged<T> = { items: T[]; hasMore: boolean };
+
+function paginate<T>(rows: T[], limit: number): Paged<T> {
+  return { items: rows.slice(0, limit), hasMore: rows.length > limit };
+}
+
+/** Ids dos títulos ligados a um género — filtrado na BD antes do limit. */
+async function idsForGenre(
+  supabase: SupabaseClient,
+  linkTable: string,
+  foreignKey: string,
+  genreSlug: string,
+): Promise<string[]> {
+  const rows = await execOrThrow<Record<string, string>[]>(supabase.from(linkTable).select(`${foreignKey}, genres!inner(slug)`).eq("genres.slug", genreSlug));
+  return rows.map((row) => row[foreignKey]);
 }
 
 // ---------------------------------------------------------------------------
@@ -109,98 +137,86 @@ export async function listMovies(
     genreSlug?: string;
     query?: string;
     kind?: MovieKind;
-    limit?: number;
+    page?: number;
   } = {},
-) {
+): Promise<Paged<Movie>> {
+  const page = Math.max(1, options.page ?? 1);
+  const limit = page * CATALOG_PAGE_SIZE;
+
+  let ids: string[] | null = null;
+  if (options.genreSlug) {
+    ids = await idsForGenre(supabase, "movie_genres", "movie_id", options.genreSlug);
+    if (ids.length === 0) return { items: [], hasMore: false };
+  }
+
   let builder = supabase
     .from("movies")
     .select("*")
     .eq("status", "published")
-    .order("created_at", { ascending: false })
-    .limit(options.limit ?? 48);
+    .order("created_at", { ascending: false });
 
   if (options.kind) builder = builder.eq("kind", options.kind);
 
   const query = options.query ? escapeLikeValue(options.query) : "";
   if (query) builder = builder.ilike("title", `%${query}%`);
+  if (ids) builder = builder.in("id", ids);
 
-  const { data } = await exec<Movie[]>(builder);
-  let movies = data ?? [];
-
-  if (options.genreSlug) {
-    const { data: links } = await exec<{ movie_id: string }[]>(
-      supabase
-        .from("movie_genres")
-        .select("movie_id, genres!inner(slug)")
-        .eq("genres.slug", options.genreSlug),
-    );
-    const ids = new Set((links ?? []).map((l) => l.movie_id));
-    movies = movies.filter((m) => ids.has(m.id));
-  }
-
-  return movies;
+  const rows = await execOrThrow<Movie[]>(builder.limit(limit + 1));
+  return paginate(rows, limit);
 }
 
 export async function listSeries(
   supabase: SupabaseClient,
-  options: { genreSlug?: string; query?: string; limit?: number } = {},
-) {
+  options: { genreSlug?: string; query?: string; page?: number } = {},
+): Promise<Paged<Series>> {
+  const page = Math.max(1, options.page ?? 1);
+  const limit = page * CATALOG_PAGE_SIZE;
+
+  let ids: string[] | null = null;
+  if (options.genreSlug) {
+    ids = await idsForGenre(supabase, "series_genres", "series_id", options.genreSlug);
+    if (ids.length === 0) return { items: [], hasMore: false };
+  }
+
   let builder = supabase
     .from("series")
     .select("*")
     .eq("status", "published")
-    .order("created_at", { ascending: false })
-    .limit(options.limit ?? 48);
+    .order("created_at", { ascending: false });
 
   const query = options.query ? escapeLikeValue(options.query) : "";
   if (query) builder = builder.ilike("title", `%${query}%`);
+  if (ids) builder = builder.in("id", ids);
 
-  const { data } = await exec<Series[]>(builder);
-  let series = data ?? [];
-
-  if (options.genreSlug) {
-    const { data: links } = await exec<{ series_id: string }[]>(
-      supabase
-        .from("series_genres")
-        .select("series_id, genres!inner(slug)")
-        .eq("genres.slug", options.genreSlug),
-    );
-    const ids = new Set((links ?? []).map((l) => l.series_id));
-    series = series.filter((s) => ids.has(s.id));
-  }
-
-  return series;
+  const rows = await execOrThrow<Series[]>(builder.limit(limit + 1));
+  return paginate(rows, limit);
 }
 
 export async function listBooks(
   supabase: SupabaseClient,
-  options: { genreSlug?: string; query?: string; limit?: number } = {},
-) {
+  options: { genreSlug?: string; query?: string; page?: number } = {},
+): Promise<Paged<Book>> {
+  const page = Math.max(1, options.page ?? 1);
+  const limit = page * CATALOG_PAGE_SIZE;
+
+  let ids: string[] | null = null;
+  if (options.genreSlug) {
+    ids = await idsForGenre(supabase, "book_genres", "book_id", options.genreSlug);
+    if (ids.length === 0) return { items: [], hasMore: false };
+  }
+
   let builder = supabase
     .from("books")
     .select("*, authors(id, name, slug)")
     .eq("status", "published")
-    .order("created_at", { ascending: false })
-    .limit(options.limit ?? 48);
+    .order("created_at", { ascending: false });
 
   const query = options.query ? escapeLikeValue(options.query) : "";
   if (query) builder = builder.ilike("title", `%${query}%`);
+  if (ids) builder = builder.in("id", ids);
 
-  const { data } = await exec<Book[]>(builder);
-  let books = data ?? [];
-
-  if (options.genreSlug) {
-    const { data: links } = await exec<{ book_id: string }[]>(
-      supabase
-        .from("book_genres")
-        .select("book_id, genres!inner(slug)")
-        .eq("genres.slug", options.genreSlug),
-    );
-    const ids = new Set((links ?? []).map((l) => l.book_id));
-    books = books.filter((b) => ids.has(b.id));
-  }
-
-  return books;
+  const rows = await execOrThrow<Book[]>(builder.limit(limit + 1));
+  return paginate(rows, limit);
 }
 
 export async function getGenres(supabase: SupabaseClient) {
@@ -288,41 +304,70 @@ export async function getBooksByAuthor(supabase: SupabaseClient, authorId: strin
 // Pesquisa
 // ---------------------------------------------------------------------------
 
-export async function searchAll(supabase: SupabaseClient, query: string) {
+export type SearchTipo = "movies" | "series" | "books";
+
+export type SearchOptions = {
+  tipo?: SearchTipo;
+  genreSlug?: string;
+  page?: number;
+};
+
+export type SearchResults = {
+  movies: Movie[];
+  series: Series[];
+  books: Book[];
+  hasMore: boolean;
+};
+
+export async function searchAll(
+  supabase: SupabaseClient,
+  query: string,
+  options: SearchOptions = {},
+): Promise<SearchResults> {
   const q = escapeLikeValue(query);
-  if (!q) return { movies: [] as Movie[], series: [] as Series[], books: [] as Book[] };
+  const page = Math.max(1, options.page ?? 1);
+  const limit = page * SEARCH_PAGE_SIZE;
+
+  if (!q) return { movies: [], series: [], books: [], hasMore: false };
+
+  const want = (tipo: SearchTipo) => !options.tipo || options.tipo === tipo;
+
+  async function section<T>(
+    table: "movies" | "series" | "books",
+    select: string,
+    linkTable: string,
+    foreignKey: string,
+  ): Promise<Paged<T>> {
+    if (!want(table)) return { items: [], hasMore: false };
+
+    let ids: string[] | null = null;
+    if (options.genreSlug) {
+      ids = await idsForGenre(supabase, linkTable, foreignKey, options.genreSlug);
+      if (ids.length === 0) return { items: [], hasMore: false };
+    }
+
+    let builder = supabase
+      .from(table)
+      .select(select)
+      .eq("status", "published")
+      .or(`title.ilike.%${q}%,synopsis.ilike.%${q}%`);
+    if (ids) builder = builder.in("id", ids);
+
+    const rows = await execOrThrow<T[]>(builder.limit(limit + 1));
+    return paginate(rows, limit);
+  }
 
   const [movies, series, books] = await Promise.all([
-    exec<Movie[]>(
-      supabase
-        .from("movies")
-        .select("*")
-        .eq("status", "published")
-        .or(`title.ilike.%${q}%,synopsis.ilike.%${q}%`)
-        .limit(24),
-    ),
-    exec<Series[]>(
-      supabase
-        .from("series")
-        .select("*")
-        .eq("status", "published")
-        .or(`title.ilike.%${q}%,synopsis.ilike.%${q}%`)
-        .limit(24),
-    ),
-    exec<Book[]>(
-      supabase
-        .from("books")
-        .select("*, authors(id, name, slug)")
-        .eq("status", "published")
-        .or(`title.ilike.%${q}%,synopsis.ilike.%${q}%`)
-        .limit(24),
-    ),
+    section<Movie>("movies", "*", "movie_genres", "movie_id"),
+    section<Series>("series", "*", "series_genres", "series_id"),
+    section<Book>("books", "*, authors(id, name, slug)", "book_genres", "book_id"),
   ]);
 
   return {
-    movies: movies.data ?? [],
-    series: series.data ?? [],
-    books: books.data ?? [],
+    movies: movies.items,
+    series: series.items,
+    books: books.items,
+    hasMore: movies.hasMore || series.hasMore || books.hasMore,
   };
 }
 

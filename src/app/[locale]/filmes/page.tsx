@@ -11,7 +11,7 @@ import { isLocale } from "@/i18n/config";
 import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
 import { getGenres, listMovies } from "@/lib/queries";
-import { parseMovieKind } from "@/lib/format";
+import { parseMovieKind, parsePage } from "@/lib/format";
 import { publicCoverUrl } from "@/lib/storage";
 import type { Genre, Movie, MovieKind } from "@/types/database";
 
@@ -39,24 +39,30 @@ export default async function MoviesPage({ params, searchParams }: Props) {
   const q = readParam(sp.q);
   const genero = readParam(sp.genero);
   const kind: MovieKind = parseMovieKind(sp.tipo) ?? "film";
+  const page = parsePage(sp.page);
 
   const dict = await getDictionary(locale);
   const href = (path: string) => localePath(locale, path);
 
   let genres: Genre[] = [];
   let movies: Movie[] = [];
+  let hasMore = false;
   let failed = false;
 
   try {
     const supabase = await createClient();
-    [genres, movies] = await Promise.all([
+    const [genreList, paged] = await Promise.all([
       getGenres(supabase),
       listMovies(supabase, {
         genreSlug: genero || undefined,
         query: q || undefined,
         kind,
+        page,
       }),
     ]);
+    genres = genreList;
+    movies = paged.items;
+    hasMore = paged.hasMore;
   } catch {
     failed = true;
   }
@@ -68,6 +74,15 @@ export default async function MoviesPage({ params, searchParams }: Props) {
     if (nextKind !== "film") query.set("tipo", nextKind);
     const qs = query.toString();
     return href(`/filmes${qs ? `?${qs}` : ""}`);
+  }
+
+  function loadMoreHref() {
+    const query = new URLSearchParams();
+    if (q) query.set("q", q);
+    if (genero) query.set("genero", genero);
+    if (kind !== "film") query.set("tipo", kind);
+    query.set("page", String(page + 1));
+    return href(`/filmes?${query}`);
   }
 
   const hasFilters = Boolean(q || genero);
@@ -202,21 +217,34 @@ export default async function MoviesPage({ params, searchParams }: Props) {
             }
           />
         ) : (
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-            {movies.map((movie, index) => (
-              <li key={movie.id}>
-                <MediaCard
-                  href={href(`/filmes/${movie.slug}`)}
-                  title={movie.title}
-                  subtitle={movie.release_year ? String(movie.release_year) : null}
-                  imageUrl={publicCoverUrl(movie.poster_path)}
-                  access={movie.access}
-                  rating={movie.rating}
-                  priority={index < 4}
-                />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+              {movies.map((movie, index) => (
+                <li key={movie.id}>
+                  <MediaCard
+                    href={href(`/filmes/${movie.slug}`)}
+                    title={movie.title}
+                    subtitle={movie.release_year ? String(movie.release_year) : null}
+                    imageUrl={publicCoverUrl(movie.poster_path)}
+                    access={movie.access}
+                    rating={movie.rating}
+                    priority={index < 4}
+                  />
+                </li>
+              ))}
+            </ul>
+            {hasMore && (
+              <div className="mt-8 flex justify-center">
+                <Link
+                  href={loadMoreHref()}
+                  scroll={false}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-500 px-6 text-sm font-bold text-white transition hover:bg-brand-600"
+                >
+                  {dict.common.loadMore}
+                </Link>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

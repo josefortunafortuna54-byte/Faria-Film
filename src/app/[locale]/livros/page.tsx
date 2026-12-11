@@ -12,6 +12,7 @@ import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
 import { listBooks } from "@/lib/queries";
 import { listBookGenres } from "@/lib/books-data";
+import { parsePage } from "@/lib/format";
 import { publicCoverUrl } from "@/lib/storage";
 import type { Book, Genre } from "@/types/database";
 
@@ -42,23 +43,29 @@ export default async function BooksPage({ params, searchParams }: Props) {
   const sp = await searchParams;
   const q = readParam(sp.q);
   const genero = readParam(sp.genero);
+  const page = parsePage(sp.page);
 
   const dict = await getDictionary(locale);
   const href = (path: string) => localePath(locale, path);
 
   let genres: Genre[] = [];
   let books: Book[] = [];
+  let hasMore = false;
   let failed = false;
 
   try {
     const supabase = await createClient();
-    [genres, books] = await Promise.all([
+    const [genreList, paged] = await Promise.all([
       listBookGenres(supabase),
       listBooks(supabase, {
         genreSlug: genero || undefined,
         query: q || undefined,
+        page,
       }),
     ]);
+    genres = genreList;
+    books = paged.items;
+    hasMore = paged.hasMore;
   } catch {
     failed = true;
   }
@@ -69,6 +76,14 @@ export default async function BooksPage({ params, searchParams }: Props) {
     if (genreSlug) query.set("genero", genreSlug);
     const qs = query.toString();
     return href(`/livros${qs ? `?${qs}` : ""}`);
+  }
+
+  function loadMoreHref() {
+    const query = new URLSearchParams();
+    if (q) query.set("q", q);
+    if (genero) query.set("genero", genero);
+    query.set("page", String(page + 1));
+    return href(`/livros?${query}`);
   }
 
   const hasFilters = Boolean(q || genero);
@@ -170,23 +185,36 @@ export default async function BooksPage({ params, searchParams }: Props) {
             }
           />
         ) : (
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-            {books.map((book, index) => (
-              <li key={book.id}>
-                <MediaCard
-                  href={href(`/livros/${book.slug}`)}
-                  title={book.title}
-                  subtitle={book.authors?.name ?? null}
-                  imageUrl={publicCoverUrl(book.cover_path)}
-                  access={book.access}
-                  rating={book.rating}
-                  aspect="book"
-                  priority={index < 4}
-                  subtitleIcon="book"
-                />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+              {books.map((book, index) => (
+                <li key={book.id}>
+                  <MediaCard
+                    href={href(`/livros/${book.slug}`)}
+                    title={book.title}
+                    subtitle={book.authors?.name ?? null}
+                    imageUrl={publicCoverUrl(book.cover_path)}
+                    access={book.access}
+                    rating={book.rating}
+                    aspect="book"
+                    priority={index < 4}
+                    subtitleIcon="book"
+                  />
+                </li>
+              ))}
+            </ul>
+            {hasMore && (
+              <div className="mt-8 flex justify-center">
+                <Link
+                  href={loadMoreHref()}
+                  scroll={false}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-500 px-6 text-sm font-bold text-white transition hover:bg-brand-600"
+                >
+                  {dict.common.loadMore}
+                </Link>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

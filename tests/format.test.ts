@@ -10,6 +10,7 @@ import {
   formatMoney,
   formatProgress,
   formatUsd,
+  parsePage,
   slugify,
 } from "../src/lib/format.ts";
 
@@ -121,6 +122,33 @@ describe("escapeLikeValue", () => {
 
   it("faz trim", () => {
     assert.equal(escapeLikeValue("  abc  "), "abc");
+  });
+});
+
+describe("parsePage", () => {
+  it("devolve 1 para valores ausentes ou inválidos", () => {
+    assert.equal(parsePage(undefined), 1);
+    assert.equal(parsePage(""), 1);
+    assert.equal(parsePage("abc"), 1);
+    assert.equal(parsePage("0"), 1);
+    assert.equal(parsePage("-3"), 1);
+    assert.equal(parsePage("1.5"), 1);
+  });
+
+  it("devolve o inteiro positivo", () => {
+    assert.equal(parsePage("1"), 1);
+    assert.equal(parsePage("7"), 7);
+    assert.equal(parsePage(" 12 "), 12);
+  });
+
+  it("usa o primeiro valor quando é array", () => {
+    assert.equal(parsePage(["3", "9"]), 3);
+  });
+
+  it("faz clamp ao máximo", () => {
+    assert.equal(parsePage("999"), 100);
+    assert.equal(parsePage("999", 10), 10);
+    assert.equal(parsePage("10", 10), 10);
   });
 });
 

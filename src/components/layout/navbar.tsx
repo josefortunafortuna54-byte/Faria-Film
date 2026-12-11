@@ -17,6 +17,7 @@ import {
   Search,
   Shield,
   Tv,
+  Upload,
   User,
   X,
 } from "lucide-react";
@@ -94,6 +95,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
     { href: "/series", label: dict.nav.series, icon: Tv },
     { href: "/livros", label: dict.nav.books, icon: Library },
     { href: "/premium", label: dict.nav.premium, icon: Crown },
+    { href: "/submeter", label: dict.nav.submit, icon: Upload },
   ];
 
   function isActive(href: string) {

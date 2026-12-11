@@ -11,15 +11,31 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/config";
 import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
-import { searchAll } from "@/lib/queries";
+import { getGenres, searchAll, type SearchResults, type SearchTipo } from "@/lib/queries";
+import { parsePage } from "@/lib/format";
 import { publicCoverUrl } from "@/lib/storage";
+import type { Genre } from "@/types/database";
 
 type Props = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
-type Results = Awaited<ReturnType<typeof searchAll>>;
+type Results = SearchResults;
+
+const TIPO_VALUES: Record<string, SearchTipo> = {
+  filmes: "movies",
+  series: "series",
+  livros: "books",
+};
+
+function parseTipo(value: string): SearchTipo | undefined {
+  return TIPO_VALUES[value];
+}
+
+function tipoSlug(tipo: SearchTipo): string {
+  return Object.keys(TIPO_VALUES).find((key) => TIPO_VALUES[key] === tipo) ?? "";
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -34,17 +50,30 @@ export default async function SearchPage({ params, searchParams }: Props) {
 
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
+  const genero = typeof sp.genero === "string" ? sp.genero.trim() : "";
+  const tipo = typeof sp.tipo === "string" ? parseTipo(sp.tipo) : undefined;
+  const page = parsePage(sp.page);
 
   const dict = await getDictionary(locale);
   const href = (path: string) => localePath(locale, path);
 
   let results: Results | null = null;
+  let genres: Genre[] = [];
   let failed = false;
 
   if (q) {
     try {
       const supabase = await createClient();
-      results = await searchAll(supabase, q);
+      const [search, genreList] = await Promise.all([
+        searchAll(supabase, q, {
+          tipo,
+          genreSlug: genero || undefined,
+          page,
+        }),
+        getGenres(supabase),
+      ]);
+      results = search;
+      genres = genreList;
     } catch {
       failed = true;
     }
@@ -53,6 +82,28 @@ export default async function SearchPage({ params, searchParams }: Props) {
   const total = results
     ? results.movies.length + results.series.length + results.books.length
     : 0;
+
+  function searchHref(options: { tipo?: SearchTipo; genero?: string; page?: number }) {
+    const query = new URLSearchParams();
+    if (q) query.set("q", q);
+    if (options.tipo) query.set("tipo", tipoSlug(options.tipo));
+    if (options.genero) query.set("genero", options.genero);
+    if (options.page && options.page > 1) query.set("page", String(options.page));
+    const qs = query.toString();
+    return href(`/pesquisa${qs ? `?${qs}` : ""}`);
+  }
+
+  const tabs: { tipo?: SearchTipo; label: string }[] = [
+    { tipo: undefined, label: dict.common.all },
+    { tipo: "movies", label: dict.streaming.movies },
+    { tipo: "series", label: dict.streaming.series },
+    { tipo: "books", label: dict.books.title },
+  ];
+
+  const chipClass = (active: boolean) =>
+    active
+      ? "rounded-full border border-brand-500 bg-brand-500 px-3.5 py-1.5 text-sm font-semibold text-white"
+      : "rounded-full border border-white/10 px-3.5 py-1.5 text-sm font-medium text-mist-300 transition hover:border-white/30 hover:text-white";
 
   return (
     <div className="mx-auto max-w-[1600px] px-4 py-10 md:px-8">
@@ -77,15 +128,55 @@ export default async function SearchPage({ params, searchParams }: Props) {
               type="search"
               name="q"
               defaultValue={q}
-              placeholder={dict.common.searchPlaceholder}
+              placeholder={dict.streaming.searchPlaceholder}
               aria-label={dict.common.search}
               className="pl-10"
             />
           </div>
+          {tipo && <input type="hidden" name="tipo" value={tipoSlug(tipo)} />}
+          {genero && <input type="hidden" name="genero" value={genero} />}
           <Button type="submit" variant="secondary">
             {dict.common.search}
           </Button>
         </form>
+
+        <nav aria-label={dict.common.filterByGenre} className="flex flex-wrap gap-2">
+          {tabs.map((tab) => {
+            const active = tab.tipo === tipo;
+            return (
+              <Link
+                key={tab.label}
+                href={searchHref({ tipo: tab.tipo, genero: genero || undefined })}
+                aria-current={active ? "page" : undefined}
+                className={chipClass(active)}
+              >
+                {tab.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {q && genres.length > 0 && (
+          <nav aria-label={dict.common.filterByGenre} className="flex flex-wrap gap-2">
+            <Link
+              href={searchHref({ tipo })}
+              aria-current={genero ? undefined : "page"}
+              className={chipClass(!genero)}
+            >
+              {dict.common.all}
+            </Link>
+            {genres.map((genre) => (
+              <Link
+                key={genre.id}
+                href={searchHref({ tipo, genero: genre.slug })}
+                aria-current={genero === genre.slug ? "page" : undefined}
+                className={chipClass(genero === genre.slug)}
+              >
+                {genre.name}
+              </Link>
+            ))}
+          </nav>
+        )}
 
         {q && (
           <p className="text-sm text-mist-400">
@@ -182,6 +273,18 @@ export default async function SearchPage({ params, searchParams }: Props) {
                   ))}
                 </ul>
               </section>
+            )}
+
+            {results?.hasMore && (
+              <div className="flex justify-center">
+                <Link
+                  href={searchHref({ tipo, genero: genero || undefined, page: page + 1 })}
+                  scroll={false}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-500 px-6 text-sm font-bold text-white transition hover:bg-brand-600"
+                >
+                  {dict.common.loadMore}
+                </Link>
+              </div>
             )}
           </>
         )}

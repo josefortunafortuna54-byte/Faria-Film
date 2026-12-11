@@ -56,6 +56,17 @@ export function parseMovieKind(
   return MOVIE_KINDS.find((kind) => kind === raw);
 }
 
+/** Lê o parâmetro `page` da URL e devolve um inteiro válido (1..max). */
+export function parsePage(
+  value: string | string[] | undefined,
+  max = 100,
+): number {
+  const raw = Array.isArray(value) ? value[0] : value;
+  const parsed = Number.parseInt(raw ?? "", 10);
+  if (Number.isNaN(parsed) || parsed < 1) return 1;
+  return Math.min(parsed, max);
+}
+
 export function slugify(value: string): string {
   return value
     .normalize("NFD")

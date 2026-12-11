@@ -703,6 +703,15 @@ create index if not exists idx_content_submissions_user on public.content_submis
 create index if not exists idx_watch_history_user on public.watch_history (user_id, updated_at desc);
 create index if not exists idx_reading_progress_user on public.reading_progress (user_id, updated_at desc);
 
+-- Pesquisa textual: acelera `ilike '%…%'` (título/sinopse) usada no motor de busca.
+create extension if not exists pg_trgm;
+create index if not exists idx_movies_title_trgm on public.movies using gin (title gin_trgm_ops);
+create index if not exists idx_movies_synopsis_trgm on public.movies using gin (synopsis gin_trgm_ops);
+create index if not exists idx_series_title_trgm on public.series using gin (title gin_trgm_ops);
+create index if not exists idx_series_synopsis_trgm on public.series using gin (synopsis gin_trgm_ops);
+create index if not exists idx_books_title_trgm on public.books using gin (title gin_trgm_ops);
+create index if not exists idx_books_synopsis_trgm on public.books using gin (synopsis gin_trgm_ops);
+
 -- ----------------------------------------------------------------------------
 -- BUCKETS DE STORAGE
 -- ----------------------------------------------------------------------------
