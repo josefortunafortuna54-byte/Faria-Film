@@ -115,7 +115,20 @@
     "confirmEmail": "Confirm your email to continue.",
     "emailNotConfirmed": "Confirm your email before signing in.",
     "genericError": "Could not complete the operation. Please try again.",
-    "currentPasswordWrong": "Current password is incorrect."
+    "currentPasswordWrong": "Current password is incorrect.",
+    "or": "or",
+    "continueWithGoogle": "Continue with Google",
+    "phoneLabel": "Phone number",
+    "phoneSubtitle": "Receive a verification code on WhatsApp.",
+    "sendCode": "Send code via WhatsApp",
+    "codeSent": "Code sent to your WhatsApp.",
+    "otpLabel": "Verification code",
+    "verifyCode": "Confirm code",
+    "resendCode": "Resend code",
+    "backToLogin": "Back to email",
+    "invalidPhone": "Enter a valid phone number.",
+    "invalidCode": "Invalid or expired code.",
+    "rateLimited": "Please wait a few seconds before trying again."
   },
   "profile": {
     "title": "Profile",

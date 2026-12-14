@@ -115,7 +115,20 @@
     "confirmEmail": "Confirma o teu email para continuares.",
     "emailNotConfirmed": "Confirma o teu email antes de iniciares sessão.",
     "genericError": "Não foi possível concluir a operação. Tenta novamente.",
-    "currentPasswordWrong": "Palavra-passe atual incorreta."
+    "currentPasswordWrong": "Palavra-passe atual incorreta.",
+    "or": "ou",
+    "continueWithGoogle": "Continuar com Google",
+    "phoneLabel": "Número de telefone",
+    "phoneSubtitle": "Recebe um código de verificação no WhatsApp.",
+    "sendCode": "Enviar código por WhatsApp",
+    "codeSent": "Código enviado para o teu WhatsApp.",
+    "otpLabel": "Código de verificação",
+    "verifyCode": "Confirmar código",
+    "resendCode": "Reenviar código",
+    "backToLogin": "Voltar ao email",
+    "invalidPhone": "Introduz um número de telefone válido.",
+    "invalidCode": "Código inválido ou expirado.",
+    "rateLimited": "Aguarde alguns segundos antes de tentar novamente."
   },
   "profile": {
     "title": "Perfil",

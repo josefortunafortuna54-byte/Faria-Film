@@ -57,16 +57,31 @@ insert into public.genres (name, slug) values
 on conflict do nothing;
 
 -- ----------------------------------------------------------------------------
--- 2. PLANOS PREMIUM (PREÇOS REAIS — pendente de confirmação)
+-- 2. PLANOS PREMIUM (exemplos editáveis — substituir pelos preços oficiais)
 -- ----------------------------------------------------------------------------
--- >>> Preencher quando tiveres os preços oficiais da Luar Company <<<
--- insert into public.plans
---   (name, description, price, currency, duration_days, features, is_active, is_most_popular, sort_order)
--- values
---   ('NOME_REAL_1', 'DESCRICAO_REAL_1', 0.00, 'AOA', 30, '["Feature 1"]', true, false, 1),
---   ('NOME_REAL_2', 'DESCRICAO_REAL_2', 0.00, 'AOA', 90, '["Feature 1"]', true, true, 2),
---   ('NOME_REAL_USD', 'DESCRICAO_REAL_USD', 0.00, 'USD', 30, '["Feature 1"]', true, false, 3)
--- on conflict do nothing;
+-- Editar depois em: admin → Planos. Idempotente: só insere se o nome não existir.
+
+insert into public.plans
+  (name, description, price, currency, duration_days, features, is_active, is_most_popular, sort_order)
+select 'Mensal', 'Acesso premium durante 30 dias.', 5000.00, 'AOA', 30,
+       '["Catálogo completo de filmes e livros", "Leitura sem limites", "Sem interrupções"]'::jsonb,
+       true, false, 1
+where not exists (select 1 from public.plans where name = 'Mensal' and currency = 'AOA');
+
+insert into public.plans
+  (name, description, price, currency, duration_days, features, is_active, is_most_popular, sort_order)
+select 'Trimestral', 'Acesso premium durante 90 dias. Poupa mais.', 12000.00, 'AOA', 90,
+       '["Catálogo completo de filmes e livros", "Leitura sem limites", "Melhor preço por mês"]'::jsonb,
+       true, true, 2
+where not exists (select 1 from public.plans where name = 'Trimestral' and currency = 'AOA');
+
+insert into public.plans
+  (name, description, price, currency, duration_days, features, is_active, is_most_popular, sort_order)
+select 'Mensal (USD)', 'Acesso premium durante 30 dias.', 5.00, 'USD', 30,
+       '["Catálogo completo de filmes e livros", "Leitura sem limites", "Sem interrupções"]'::jsonb,
+       true, false, 3
+where not exists (select 1 from public.plans where name = 'Mensal (USD)' and currency = 'USD');
+
 
 -- ----------------------------------------------------------------------------
 -- 3. FILMES — catálogo real (canal: amor a Jesus e ao proximo / Turma dos bonecos)
