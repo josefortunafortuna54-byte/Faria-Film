@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, Crown, Wallet } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
-import { ProofForm } from "./components/proof-form";
+import { CheckoutPanel } from "./components/checkout-panel";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/config";
 import { localePath } from "@/i18n/paths";
@@ -14,6 +14,10 @@ import {
   getPendingSubscription,
 } from "@/lib/premium-data";
 import { activePaymentAccounts, company } from "@/lib/company";
+import {
+  isMulticaixaConfigured,
+  isPaypalConfigured,
+} from "@/lib/payments/config";
 
 export async function generateMetadata({
   params,
@@ -103,6 +107,12 @@ export default async function CheckoutPage({
               {dict.premium.payWith}
             </p>
             <ul className="mt-2 flex flex-col gap-1 text-sm text-mist-400">
+              {isPaypalConfigured() && <li>PayPal</li>}
+              {isMulticaixaConfigured() && (
+                <li>
+                  {dict.checkout.tabOnline} · {dict.checkout.methodMulticaixa}
+                </li>
+              )}
               <li>{dict.checkout.methodTransfer}</li>
               <li>{dict.checkout.methodMulticaixa}</li>
             </ul>
@@ -163,10 +173,13 @@ export default async function CheckoutPage({
           )}
         </aside>
 
-        <ProofForm
+        <CheckoutPanel
           planId={plan.id}
           subscriptionId={pendingSub?.id ?? null}
           userId={user.id}
+          currency={plan.currency}
+          paypalEnabled={isPaypalConfigured()}
+          multicaixaEnabled={isMulticaixaConfigured()}
         />
       </div>
     </div>

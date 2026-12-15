@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getActiveSubscription } from "@/lib/queries";
 import {
   getLatestSubscriptions,
+  getUserOnlinePayments,
   getUserProofs,
 } from "@/lib/premium-data";
 
@@ -46,6 +47,7 @@ export default async function ProfilePage({
     activeSub,
     latestSubs,
     proofs,
+    onlinePayments,
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -55,6 +57,7 @@ export default async function ProfilePage({
     getActiveSubscription(supabase, user.id),
     getLatestSubscriptions(supabase, user.id, ["pending", "rejected"], 5),
     getUserProofs(supabase, user.id),
+    getUserOnlinePayments(supabase, user.id),
   ]);
 
   const profile = profileRow?.[0] ?? null;
@@ -91,6 +94,7 @@ export default async function ProfilePage({
           active={activeSub}
           pending={pendingSubs}
           proofs={proofs}
+          onlinePayments={onlinePayments}
         />
       </div>
     </div>

@@ -7,6 +7,7 @@ import { defaultLocale, isLocale } from "@/i18n/config";
 import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
 import { getActivePlanById } from "@/lib/premium-data";
+import { ensurePendingSubscription } from "@/lib/payments/subscriptions";
 import type { ActionResult } from "@/lib/premium-data";
 
 function resolveLocale(locale: string) {
@@ -95,44 +96,12 @@ export async function submitPaymentProof(input: {
   const plan = await getActivePlanById(supabase, planId);
   if (!plan) return { ok: false, error: dict.premium.noPlans };
 
-  let resolvedSubscriptionId: string | null = null;
-
-  if (subscriptionId) {
-    const { data: owned } = await supabase
-      .from("subscriptions")
-      .select("id")
-      .eq("id", subscriptionId)
-      .eq("user_id", user.id)
-      .eq("plan_id", planId)
-      .limit(1);
-    resolvedSubscriptionId = owned?.[0]?.id ?? null;
-  }
-
-  if (!resolvedSubscriptionId) {
-    const { data: pending } = await supabase
-      .from("subscriptions")
-      .select("id")
-      .eq("user_id", user.id)
-      .eq("plan_id", planId)
-      .eq("status", "pending")
-      .order("created_at", { ascending: false })
-      .limit(1);
-
-    if (pending && pending.length > 0) {
-      resolvedSubscriptionId = pending[0].id;
-    } else {
-      const { data: created } = await supabase
-        .from("subscriptions")
-        .insert({
-          user_id: user.id,
-          plan_id: planId,
-          status: "pending",
-        })
-        .select("id")
-        .limit(1);
-      resolvedSubscriptionId = created?.[0]?.id ?? null;
-    }
-  }
+  const resolvedSubscriptionId = await ensurePendingSubscription(
+    supabase,
+    user.id,
+    planId,
+    subscriptionId,
+  );
 
   const { error } = await supabase.from("payment_proofs").insert({
     user_id: user.id,

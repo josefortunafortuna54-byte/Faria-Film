@@ -1,0 +1,2 @@
+-- Versão aplicada remotamente a 2026-12-10 (histórico preservado para `supabase db push`).
+-- O conteúdo do schema vive em supabase/schema.sql; ficheiro sem statements de propósito.

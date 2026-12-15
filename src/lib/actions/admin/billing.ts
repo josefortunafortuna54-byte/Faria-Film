@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { activateSubscription } from "@/lib/payments/activation";
 import type { SubscriptionStatus } from "@/types/database";
 import { dbError, requireAdmin } from "./guard";
 import { emptyToNull, trimPayload } from "./helpers";
@@ -110,7 +111,6 @@ type ProofRow = {
   plan_id: string;
   subscription_id: string | null;
   status: string;
-  plans: { duration_days: number } | null;
 };
 
 export async function approvePayment(proofId: string): Promise<ActionResult> {
@@ -123,7 +123,7 @@ export async function approvePayment(proofId: string): Promise<ActionResult> {
 
   const { data: proof, error } = await admin
     .from("payment_proofs")
-    .select("id, user_id, plan_id, subscription_id, status, plans(duration_days)")
+    .select("id, user_id, plan_id, subscription_id, status")
     .eq("id", proofId)
     .limit(1)
     .maybeSingle<ProofRow>();
@@ -132,63 +132,14 @@ export async function approvePayment(proofId: string): Promise<ActionResult> {
   if (!proof) return fail("notFound");
   if (proof.status !== "pending") return fail("conflict");
 
-  const durationDays = proof.plans?.duration_days ?? 30;
-  const now = new Date();
-  const startsAt = now.toISOString();
-  const expiresAt = new Date(
-    now.getTime() + durationDays * 24 * 60 * 60 * 1000,
-  ).toISOString();
-
-  let subscriptionId = proof.subscription_id;
-
-  if (subscriptionId) {
-    const { error: subError } = await admin
-      .from("subscriptions")
-      .update({
-        status: "active",
-        starts_at: startsAt,
-        expires_at: expiresAt,
-      })
-      .eq("id", subscriptionId);
-    if (subError) return dbError(subError);
-  } else {
-    const { data: existing } = await admin
-      .from("subscriptions")
-      .select("id")
-      .eq("user_id", proof.user_id)
-      .eq("plan_id", proof.plan_id)
-      .in("status", ["pending", "expired", "rejected", "cancelled"])
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle<{ id: string }>();
-
-    if (existing) {
-      subscriptionId = existing.id;
-      const { error: subError } = await admin
-        .from("subscriptions")
-        .update({
-          status: "active",
-          starts_at: startsAt,
-          expires_at: expiresAt,
-        })
-        .eq("id", subscriptionId);
-      if (subError) return dbError(subError);
-    } else {
-      const { data: created, error: insertError } = await admin
-        .from("subscriptions")
-        .insert({
-          user_id: proof.user_id,
-          plan_id: proof.plan_id,
-          status: "active",
-          starts_at: startsAt,
-          expires_at: expiresAt,
-        })
-        .select("id")
-        .single();
-      if (insertError) return dbError(insertError);
-      subscriptionId = created?.id ?? null;
-    }
-  }
+  const activation = await activateSubscription(admin, {
+    userId: proof.user_id,
+    planId: proof.plan_id,
+    subscriptionId: proof.subscription_id,
+  });
+  if (!activation.ok) return fail("db", activation.error);
+  const subscriptionId = activation.subscriptionId;
+  const startsAt = new Date().toISOString();
 
   const { error: proofError } = await admin
     .from("payment_proofs")

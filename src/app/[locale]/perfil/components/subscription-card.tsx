@@ -6,7 +6,11 @@ import { formatDate, formatMoney, daysUntil } from "@/lib/format";
 import { localePath } from "@/i18n/paths";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
-import type { PaymentProof, Subscription } from "@/types/database";
+import type {
+  OnlinePayment,
+  PaymentProof,
+  Subscription,
+} from "@/types/database";
 
 function subscriptionTone(status: Subscription["status"]) {
   if (status === "active") return "success" as const;
@@ -34,18 +38,33 @@ function proofLabel(status: PaymentProof["status"], dict: Dictionary) {
   return dict.premium.pending;
 }
 
+function onlineTone(status: OnlinePayment["status"]) {
+  if (status === "completed") return "success" as const;
+  if (status === "failed") return "danger" as const;
+  return "warning" as const;
+}
+
+function onlineLabel(status: OnlinePayment["status"], dict: Dictionary) {
+  if (status === "completed") return dict.checkout.payStatusCompleted;
+  if (status === "failed") return dict.checkout.payStatusFailed;
+  if (status === "expired") return dict.checkout.payStatusExpired;
+  return dict.checkout.payStatusPending;
+}
+
 export function SubscriptionCard({
   dict,
   locale,
   active,
   pending,
   proofs,
+  onlinePayments,
 }: {
   dict: Dictionary;
   locale: Locale;
   active: Subscription | null;
   pending: Subscription[];
   proofs: PaymentProof[];
+  onlinePayments: OnlinePayment[];
 }) {
   const pendingSub = pending[0] ?? null;
 
@@ -157,7 +176,7 @@ export function SubscriptionCard({
           </h2>
         </div>
 
-        {proofs.length === 0 ? (
+        {proofs.length === 0 && onlinePayments.length === 0 ? (
           <p className="mt-4 text-sm text-mist-400">{dict.profile.noProofs}</p>
         ) : (
           <ul className="mt-4 flex flex-col gap-3">
@@ -186,6 +205,38 @@ export function SubscriptionCard({
                   </span>
                   <Badge tone={proofTone(proof.status)}>
                     {proofLabel(proof.status, dict)}
+                  </Badge>
+                </div>
+              </li>
+            ))}
+            {onlinePayments.map((payment) => (
+              <li
+                key={payment.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/5 bg-ink-800/60 p-4"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-white">
+                    {payment.plans?.name ?? dict.premium.paymentProof}
+                  </p>
+                  <p className="mt-0.5 text-xs text-mist-500">
+                    {formatDate(payment.created_at, locale)}
+                    {" · "}
+                    {payment.provider === "paypal"
+                      ? dict.checkout.viaPayPal
+                      : dict.checkout.viaMulticaixa}
+                  </p>
+                  {payment.status === "failed" && payment.failure_reason && (
+                    <p className="mt-1 text-xs text-brand-400">
+                      {payment.failure_reason}
+                    </p>
+                  )}
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-semibold text-white">
+                    {formatMoney(payment.amount, payment.currency)}
+                  </span>
+                  <Badge tone={onlineTone(payment.status)}>
+                    {onlineLabel(payment.status, dict)}
                   </Badge>
                 </div>
               </li>

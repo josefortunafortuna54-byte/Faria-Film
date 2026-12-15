@@ -12,6 +12,8 @@ import { PageHeader } from "@/components/admin/page-header";
 import { SearchBar } from "@/components/admin/search-bar";
 import { AdminErrorState } from "@/components/admin/admin-error";
 import { PaymentsTable, type ProofItem } from "./components/payments-table";
+import { OnlinePaymentsTable } from "./components/online-payments-table";
+import type { OnlinePayment } from "@/types/database";
 
 export async function generateMetadata({
   params,
@@ -56,6 +58,7 @@ export default async function AdminPaymentsPage({
   };
 
   let items: ProofItem[] = [];
+  let onlineItems: OnlinePayment[] = [];
   let failed = false;
   try {
     const supabase = await createClient();
@@ -69,6 +72,13 @@ export default async function AdminPaymentsPage({
         url: await signedProofUrl(supabase, proof.file_path),
       })),
     );
+
+    const { data: onlineRows } = await supabase
+      .from("online_payments")
+      .select("*, profiles(display_name), plans(name)")
+      .order("created_at", { ascending: false })
+      .limit(50);
+    onlineItems = (onlineRows ?? []) as OnlinePayment[];
   } catch {
     failed = true;
   }
@@ -115,7 +125,21 @@ export default async function AdminPaymentsPage({
       {failed ? (
         <AdminErrorState />
       ) : (
-        <PaymentsTable items={items} locale={locale} />
+        <>
+          <PaymentsTable items={items} locale={locale} />
+          <section className="mt-8">
+            <h2 className="text-lg font-semibold text-white">
+              {dict.admin.paymentsOnline}
+            </h2>
+            <div className="mt-3">
+              <OnlinePaymentsTable
+                items={onlineItems}
+                locale={locale}
+                dict={dict}
+              />
+            </div>
+          </section>
+        </>
       )}
     </div>
   );

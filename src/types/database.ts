@@ -169,6 +169,26 @@ export type PaymentProof = {
   profiles?: Pick<Profile, "display_name" | "role"> & { id: string } | null;
 };
 
+export type OnlinePaymentProvider = "paypal" | "multicaixa";
+export type OnlinePaymentStatus = "pending" | "completed" | "failed" | "expired";
+
+export type OnlinePayment = {
+  id: string;
+  user_id: string;
+  plan_id: string;
+  subscription_id: string | null;
+  provider: OnlinePaymentProvider;
+  provider_ref: string;
+  amount: number;
+  currency: Currency;
+  status: OnlinePaymentStatus;
+  failure_reason: string | null;
+  created_at: string;
+  updated_at: string;
+  plans?: Pick<Plan, "name" | "duration_days" | "price" | "currency"> | null;
+  profiles?: (Pick<Profile, "display_name" | "role"> & { id: string }) | null;
+};
+
 export type SubmissionType = "movie" | "series" | "book" | "author";
 export type SubmissionStatus = "pending" | "approved" | "rejected";
 

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
+  OnlinePayment,
   PaymentProof,
   Plan,
   Subscription,
@@ -81,4 +82,19 @@ export async function getUserProofs(
     .limit(limit);
   if (error) return [];
   return (data ?? []) as PaymentProof[];
+}
+
+export async function getUserOnlinePayments(
+  supabase: SupabaseClient,
+  userId: string,
+  limit = 20,
+): Promise<OnlinePayment[]> {
+  const { data, error } = await supabase
+    .from("online_payments")
+    .select("*, plans(name, duration_days, price, currency)")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) return [];
+  return (data ?? []) as OnlinePayment[];
 }
