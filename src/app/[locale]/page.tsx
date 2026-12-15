@@ -14,6 +14,7 @@ import { EmptyState } from "@/components/ui/state";
 import { localePath } from "@/i18n/paths";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/config";
+import { localizeContentList, localizeGenres, localizedTitle } from "@/i18n/content";
 import { createClient } from "@/lib/supabase/server";
 import { publicCoverUrl } from "@/lib/storage";
 import {
@@ -118,7 +119,10 @@ export default async function HomePage({
       const key = `series-${row.series_id}`;
       genreLinks.set(key, [...(genreLinks.get(key) ?? []), row.genre_id]);
     }
-    genres = genreList.map((g) => ({ id: g.id, name: g.name, slug: g.slug }));
+    genres = localizeGenres(
+      genreList.map((g) => ({ id: g.id, name: g.name, slug: g.slug })),
+      dict.genres,
+    );
 
     const genreNameById = new Map(genres.map((g) => [g.id, g.name]));
     const namesFor = (key: string) =>
@@ -126,7 +130,7 @@ export default async function HomePage({
         .map((id) => genreNameById.get(id))
         .filter((name): name is string => Boolean(name));
 
-    featured = featuredData.map((item) => ({
+    featured = localizeContentList(featuredData, locale).map((item) => ({
       id: `${item.kind}-${item.id}`,
       title: item.title,
       imageUrl: publicCoverUrl(item.backdrop_path ?? item.poster_path),
@@ -147,11 +151,11 @@ export default async function HomePage({
       access: item.access,
     }));
 
-    movies = moviesData;
-    documentaries = documentaryData;
-    shorts = shortData;
-    series = seriesData;
-    books = booksData;
+    movies = localizeContentList(moviesData, locale);
+    documentaries = localizeContentList(documentaryData, locale);
+    shorts = localizeContentList(shortData, locale);
+    series = localizeContentList(seriesData, locale);
+    books = localizeContentList(booksData, locale);
 
     continueItems = [
       ...history.slice(0, 3).map((item) => {
@@ -191,7 +195,7 @@ export default async function HomePage({
         .slice(0, 3)
         .map((r) => ({
           id: r.id,
-          title: r.books!.title,
+          title: localizedTitle(r.books!, locale),
           subtitle: `${dict.books.progress}: ${Math.round(r.progress)}%`,
           imageUrl: publicCoverUrl(r.books!.cover_path),
           href: href(`/livros/${r.books!.slug}/ler`),

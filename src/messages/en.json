@@ -531,5 +531,20 @@
       "email": "Email",
       "note": "Reach us on WhatsApp or email — we reply as soon as possible."
     }
+  },
+  "genres": {
+    "acao": "Action",
+    "animacao": "Animation",
+    "aventura": "Adventure",
+    "comedia": "Comedy",
+    "documentario": "Documentary",
+    "drama": "Drama",
+    "familia": "Family",
+    "ficcao-cientifica": "Science Fiction",
+    "infantil": "Kids",
+    "religioso": "Religious",
+    "romance": "Romance",
+    "suspense": "Thriller",
+    "terror": "Horror"
   }
 }

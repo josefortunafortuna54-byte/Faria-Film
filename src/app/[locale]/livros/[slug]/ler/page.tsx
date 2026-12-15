@@ -6,6 +6,7 @@ import { Reader } from "@/components/reader/reader";
 import { EmptyState, ErrorState } from "@/components/ui/state";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/config";
+import { localizeContent } from "@/i18n/content";
 import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveSubscription, getBookBySlug } from "@/lib/queries";
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const supabase = await createClient();
     const book = await getBookBySlug(supabase, slug);
     if (!book) return { title: dict.books.reader };
-    return { title: `${book.title} · ${dict.books.reader}` };
+    return { title: `${localizeContent(book, locale).title} · ${dict.books.reader}` };
   } catch {
     return {};
   }
@@ -46,7 +47,8 @@ export default async function ReadBookPage({ params }: Props) {
 
   try {
     const supabase = await createClient();
-    book = await getBookBySlug(supabase, slug);
+    const fetched = await getBookBySlug(supabase, slug);
+    book = fetched ? localizeContent(fetched, locale) : null;
 
     if (book) {
       const {

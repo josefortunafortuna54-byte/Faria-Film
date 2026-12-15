@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { EmptyState, ErrorState } from "@/components/ui/state";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/config";
+import { localizeContentList, localizeGenres } from "@/i18n/content";
 import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
 import { getGenres, searchAll, type SearchResults, type SearchTipo } from "@/lib/queries";
@@ -72,8 +73,13 @@ export default async function SearchPage({ params, searchParams }: Props) {
         }),
         getGenres(supabase),
       ]);
-      results = search;
-      genres = genreList;
+      results = {
+        ...search,
+        movies: localizeContentList(search.movies, locale),
+        series: localizeContentList(search.series, locale),
+        books: localizeContentList(search.books, locale),
+      };
+      genres = localizeGenres(genreList, dict.genres);
     } catch {
       failed = true;
     }

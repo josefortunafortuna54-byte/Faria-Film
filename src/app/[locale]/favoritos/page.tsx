@@ -7,6 +7,7 @@ import { SectionHeader } from "@/components/media/row";
 import { EmptyState, ErrorState } from "@/components/ui/state";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/config";
+import { localizeContentList } from "@/i18n/content";
 import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
 import { getFavoritesResolved } from "@/lib/streaming-data";
@@ -42,7 +43,12 @@ export default async function FavoritesPage({ params }: Props) {
     if (!user) {
       needsLogin = true;
     } else {
-      favorites = await getFavoritesResolved(supabase, user.id);
+      const resolved = await getFavoritesResolved(supabase, user.id);
+      favorites = {
+        movies: localizeContentList(resolved.movies, locale),
+        series: localizeContentList(resolved.series, locale),
+        books: localizeContentList(resolved.books, locale),
+      };
     }
   } catch {
     failed = true;

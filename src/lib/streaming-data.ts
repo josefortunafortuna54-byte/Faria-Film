@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Locale } from "@/i18n/config";
+import { localizedTitle } from "@/i18n/content";
 import { localePath } from "@/i18n/paths";
 import type { Book, Genre, Movie, Series } from "@/types/database";
 import { getFavorites, getWatchHistory } from "@/lib/queries";
@@ -296,7 +297,7 @@ export async function getWatchHistoryResolved(
       items.push({
         id: entry.id,
         kind: "movie",
-        title: entry.title_snapshot,
+        title: localizedTitle({ slug, title: entry.title_snapshot }, locale),
         imagePath: entry.image_snapshot,
         progressSeconds: entry.progress_seconds,
         durationSeconds: entry.duration_seconds,

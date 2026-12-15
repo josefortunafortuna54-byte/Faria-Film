@@ -8,6 +8,7 @@ import { SectionHeader } from "@/components/media/row";
 import { EmptyState, ErrorState } from "@/components/ui/state";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/config";
+import { localizeContentList } from "@/i18n/content";
 import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthorBySlug, getBooksByAuthor } from "@/lib/queries";
@@ -45,7 +46,11 @@ export default async function AuthorPage({ params }: Props) {
   try {
     const supabase = await createClient();
     author = await getAuthorBySlug(supabase, slug);
-    if (author) books = await getBooksByAuthor(supabase, author.id);
+    if (author)
+      books = localizeContentList(
+        await getBooksByAuthor(supabase, author.id),
+        locale,
+      );
   } catch {
     failed = true;
   }

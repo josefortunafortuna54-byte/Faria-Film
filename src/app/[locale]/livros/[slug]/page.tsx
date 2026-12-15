@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/state";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/config";
+import { localizeContent, localizeContentList, localizeGenres } from "@/i18n/content";
 import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -35,7 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const supabase = await createClient();
     const book = await getBookBySlug(supabase, slug);
     if (!book) return {};
-    return { title: book.title, description: book.synopsis ?? undefined };
+    const localized = localizeContent(book, locale);
+    return { title: localized.title, description: localized.synopsis ?? undefined };
   } catch {
     return {};
   }
@@ -63,8 +65,9 @@ export default async function BookDetailPage({ params }: Props) {
 
   try {
     const supabase = await createClient();
-    const book = await getBookBySlug(supabase, slug);
-    if (book) {
+    const fetched = await getBookBySlug(supabase, slug);
+    if (fetched) {
+      const book = localizeContent(fetched, locale);
       const {
         data: { user },
       } = await supabase.auth.getUser();
@@ -84,8 +87,11 @@ export default async function BookDetailPage({ params }: Props) {
 
       data = {
         book,
-        genres,
-        authorBooks: authorBooks.filter((item) => item.id !== book.id),
+        genres: localizeGenres(genres, dict.genres),
+        authorBooks: localizeContentList(
+          authorBooks.filter((item) => item.id !== book.id),
+          locale,
+        ),
         favorite,
         hasPremium: Boolean(subscription),
         userId: user?.id ?? null,

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/config";
+import { localizeGenres } from "@/i18n/content";
 import { createClient } from "@/lib/supabase/server";
 import { getGenres } from "@/lib/queries";
 import type { Genre } from "@/types/database";
@@ -31,7 +32,7 @@ export default async function SubmitPage({
   let genres: Genre[] = [];
   try {
     const supabase = await createClient();
-    genres = await getGenres(supabase);
+    genres = localizeGenres(await getGenres(supabase), dict.genres);
   } catch {
     genres = [];
   }

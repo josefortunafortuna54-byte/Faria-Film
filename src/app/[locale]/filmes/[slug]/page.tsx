@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState } from "@/components/ui/state";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/config";
+import { localizeContent, localizeContentList, localizeGenres } from "@/i18n/content";
 import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -35,7 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const supabase = await createClient();
     const movie = await getMovieBySlug(supabase, slug);
     if (!movie) return {};
-    return { title: movie.title, description: movie.synopsis ?? undefined };
+    const localized = localizeContent(movie, locale);
+    return { title: localized.title, description: localized.synopsis ?? undefined };
   } catch {
     return {};
   }
@@ -62,8 +64,9 @@ export default async function MovieDetailPage({ params }: Props) {
 
   try {
     const supabase = await createClient();
-    const movie = await getMovieBySlug(supabase, slug);
-    if (movie) {
+    const fetched = await getMovieBySlug(supabase, slug);
+    if (fetched) {
+      const movie = localizeContent(fetched, locale);
       const {
         data: { user },
       } = await supabase.auth.getUser();
@@ -81,8 +84,8 @@ export default async function MovieDetailPage({ params }: Props) {
 
       data = {
         movie,
-        genres,
-        related,
+        genres: localizeGenres(genres, dict.genres),
+        related: localizeContentList(related, locale),
         favorite,
         hasPremium: Boolean(subscription),
         userId: user?.id ?? null,

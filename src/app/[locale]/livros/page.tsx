@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { EmptyState, ErrorState } from "@/components/ui/state";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/config";
+import { localizeContentList, localizeGenres } from "@/i18n/content";
 import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
 import { listBooks } from "@/lib/queries";
@@ -63,8 +64,8 @@ export default async function BooksPage({ params, searchParams }: Props) {
         page,
       }),
     ]);
-    genres = genreList;
-    books = paged.items;
+    genres = localizeGenres(genreList, dict.genres);
+    books = localizeContentList(paged.items, locale);
     hasMore = paged.hasMore;
   } catch {
     failed = true;

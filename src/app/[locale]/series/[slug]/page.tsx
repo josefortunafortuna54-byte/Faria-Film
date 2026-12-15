@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState } from "@/components/ui/state";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/config";
+import { localizeContent, localizeContentList, localizeGenres } from "@/i18n/content";
 import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -39,7 +40,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     const supabase = await createClient();
     const series = await getSeriesBySlug(supabase, slug);
     if (!series) return {};
-    return { title: series.title, description: series.synopsis ?? undefined };
+    const localized = localizeContent(series, locale);
+    return { title: localized.title, description: localized.synopsis ?? undefined };
   } catch {
     return {};
   }
@@ -76,8 +78,9 @@ export default async function SeriesDetailPage({ params, searchParams }: Props) 
 
   try {
     const supabase = await createClient();
-    const series = await getSeriesBySlug(supabase, slug);
-    if (series) {
+    const fetched = await getSeriesBySlug(supabase, slug);
+    if (fetched) {
+      const series = localizeContent(fetched, locale);
       const {
         data: { user },
       } = await supabase.auth.getUser();
@@ -101,8 +104,8 @@ export default async function SeriesDetailPage({ params, searchParams }: Props) 
 
       data = {
         series,
-        genres,
-        related,
+        genres: localizeGenres(genres, dict.genres),
+        related: localizeContentList(related, locale),
         favorite,
         hasPremium: Boolean(subscription),
         userId: user?.id ?? null,
