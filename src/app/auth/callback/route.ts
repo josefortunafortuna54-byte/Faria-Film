@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { locales } from "@/i18n/config";
 
-const SAFE_PATH = /^\/(pt|en)(\/[A-Za-z0-9\-_/?=&%]*)?$/;
+const SAFE_PATH = new RegExp(
+  `^/(?:${locales.join("|")})(/[A-Za-z0-9\\-_/?=&%]*)?$`,
+);
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);

@@ -33,8 +33,15 @@ export function formatProgress(value: number): string {
   return `${clamped}%`;
 }
 
+const DATE_LOCALES: Record<string, string> = {
+  pt: "pt-AO",
+  en: "en-GB",
+  es: "es-ES",
+  fr: "fr-FR",
+};
+
 export function formatDate(iso: string, locale: string = "pt"): string {
-  return new Intl.DateTimeFormat(locale === "pt" ? "pt-AO" : "en-GB", {
+  return new Intl.DateTimeFormat(DATE_LOCALES[locale] ?? DATE_LOCALES.pt, {
     day: "2-digit",
     month: "short",
     year: "numeric",

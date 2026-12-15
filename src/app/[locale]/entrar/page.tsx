@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { LogIn, Mail, Lock, MessageCircle, ArrowLeft } from "lucide-react";
+import { LogIn, Mail, Lock } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
@@ -21,28 +21,6 @@ function mapAuthError(message: string, fallback: string): string {
   if (m.includes("should be at least")) return "__PASSWORD_TOO_SHORT__";
   if (m.includes("valid email")) return "__INVALID_EMAIL__";
   return fallback;
-}
-
-function mapOtpError(message: string, fallback: string): string {
-  const m = message.toLowerCase();
-  if (m.includes("security purposes") || m.includes("rate limit")) {
-    return "__RATE_LIMITED__";
-  }
-  if (m.includes("token has expired") || m.includes("otp expired")) {
-    return "__INVALID_CODE__";
-  }
-  if (m.includes("invalid") && m.includes("token")) return "__INVALID_CODE__";
-  if (m.includes("valid phone") || m.includes("invalid phone")) {
-    return "__INVALID_PHONE__";
-  }
-  return fallback;
-}
-
-function normalizePhone(raw: string): string {
-  const cleaned = raw.replace(/[\s().-]/g, "");
-  if (cleaned.startsWith("+")) return cleaned;
-  if (cleaned.startsWith("00")) return `+${cleaned.slice(2)}`;
-  return `+244${cleaned}`;
 }
 
 function GoogleIcon() {
@@ -84,13 +62,6 @@ export default function LoginPage() {
   const [pending, setPending] = useState(false);
   const [pendingGoogle, setPendingGoogle] = useState(false);
 
-  const [step, setStep] = useState<"credentials" | "otp">("credentials");
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
-  const [otpError, setOtpError] = useState<string | null>(null);
-  const [otpNotice, setOtpNotice] = useState<string | null>(null);
-  const [otpPending, setOtpPending] = useState(false);
-
   function resolveError(code: string): string {
     switch (code) {
       case "__INVALID_CREDENTIALS__":
@@ -101,19 +72,6 @@ export default function LoginPage() {
         return dict.auth.passwordTooShort;
       case "__INVALID_EMAIL__":
         return dict.auth.invalidEmail;
-      default:
-        return code;
-    }
-  }
-
-  function resolveOtpError(code: string): string {
-    switch (code) {
-      case "__RATE_LIMITED__":
-        return dict.auth.rateLimited;
-      case "__INVALID_CODE__":
-        return dict.auth.invalidCode;
-      case "__INVALID_PHONE__":
-        return dict.auth.invalidPhone;
       default:
         return code;
     }
@@ -171,86 +129,6 @@ export default function LoginPage() {
     } finally {
       setPendingGoogle(false);
     }
-  }
-
-  function validatePhone(raw: string): string | null {
-    const normalized = normalizePhone(raw);
-    if (!/^\+\d{8,15}$/.test(normalized)) return null;
-    return normalized;
-  }
-
-  async function onSendCode(event?: FormEvent) {
-    event?.preventDefault();
-    setOtpError(null);
-    setOtpNotice(null);
-
-    const normalized = validatePhone(phone);
-    if (!normalized) {
-      setOtpError(resolveOtpError("__INVALID_PHONE__"));
-      return;
-    }
-
-    setOtpPending(true);
-    try {
-      const supabase = createClient();
-      const { error: otpErrorResult } = await supabase.auth.signInWithOtp({
-        phone: normalized,
-        options: { channel: "whatsapp" },
-      });
-      if (otpErrorResult) {
-        setOtpError(
-          resolveOtpError(mapOtpError(otpErrorResult.message, dict.auth.genericError)),
-        );
-        return;
-      }
-      setPhone(normalized);
-      setStep("otp");
-      setOtpNotice(dict.auth.codeSent);
-    } catch {
-      setOtpError(dict.auth.genericError);
-    } finally {
-      setOtpPending(false);
-    }
-  }
-
-  async function onVerify(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setOtpError(null);
-    setOtpNotice(null);
-
-    const token = code.trim();
-    if (token.length < 4) {
-      setOtpError(resolveOtpError("__INVALID_CODE__"));
-      return;
-    }
-
-    setOtpPending(true);
-    try {
-      const supabase = createClient();
-      const { error: verifyError } = await supabase.auth.verifyOtp({
-        phone,
-        token,
-        type: "sms",
-      });
-      if (verifyError) {
-        setOtpError(
-          resolveOtpError(mapOtpError(verifyError.message, dict.auth.genericError)),
-        );
-        return;
-      }
-      window.location.href = localePath(locale, "/");
-    } catch {
-      setOtpError(dict.auth.genericError);
-    } finally {
-      setOtpPending(false);
-    }
-  }
-
-  function backToCredentials() {
-    setStep("credentials");
-    setCode("");
-    setOtpError(null);
-    setOtpNotice(null);
   }
 
   return (
@@ -340,113 +218,6 @@ export default function LoginPage() {
             ? dict.common.loading
             : dict.auth.continueWithGoogle}
         </Button>
-
-        <div className="my-5 flex items-center gap-3">
-          <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
-          <span className="text-xs font-semibold uppercase tracking-wider text-mist-500">
-            {dict.auth.or}
-          </span>
-          <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
-        </div>
-
-        {step === "credentials" ? (
-          <form onSubmit={onSendCode} className="flex flex-col gap-4">
-            <div>
-              <Label htmlFor="phone">{dict.auth.phoneLabel}</Label>
-              <div className="relative">
-                <MessageCircle
-                  size={16}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-mist-500"
-                  aria-hidden="true"
-                />
-                <Input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  autoComplete="tel"
-                  inputMode="tel"
-                  required
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+244 923 456 789"
-                  className="pl-10"
-                />
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-mist-500">
-                {dict.auth.phoneSubtitle}
-              </p>
-            </div>
-
-            {otpError && (
-              <p role="alert" className="text-sm text-brand-400">
-                {resolveOtpError(otpError)}
-              </p>
-            )}
-
-            <Button
-              type="submit"
-              variant="outline"
-              className="w-full"
-              disabled={otpPending}
-            >
-              <MessageCircle size={16} aria-hidden="true" />
-              {otpPending ? dict.common.loading : dict.auth.sendCode}
-            </Button>
-          </form>
-        ) : (
-          <form onSubmit={onVerify} className="flex flex-col gap-4">
-            <div>
-              <Label htmlFor="code">{dict.auth.otpLabel}</Label>
-              <Input
-                id="code"
-                name="code"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={8}
-                required
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                placeholder="123456"
-                className="text-center font-mono text-lg tracking-[0.4em]"
-              />
-            </div>
-
-            {otpNotice && (
-              <p role="status" className="text-sm text-success-400">
-                {otpNotice}
-              </p>
-            )}
-            {otpError && (
-              <p role="alert" className="text-sm text-brand-400">
-                {resolveOtpError(otpError)}
-              </p>
-            )}
-
-            <Button type="submit" className="w-full" disabled={otpPending}>
-              {otpPending ? dict.common.loading : dict.auth.verifyCode}
-            </Button>
-
-            <div className="flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={backToCredentials}
-                className="inline-flex items-center gap-1.5 text-sm text-mist-400 transition-colors hover:text-white"
-              >
-                <ArrowLeft size={14} aria-hidden="true" />
-                {dict.auth.backToLogin}
-              </button>
-              <button
-                type="button"
-                onClick={() => onSendCode()}
-                disabled={otpPending}
-                className="text-sm font-semibold text-brand-400 transition-colors hover:text-brand-500 disabled:opacity-50"
-              >
-                {dict.auth.resendCode}
-              </button>
-            </div>
-          </form>
-        )}
 
         <p className="mt-6 text-center text-sm text-mist-400">
           {dict.auth.noAccount}{" "}

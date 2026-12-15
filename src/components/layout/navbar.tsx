@@ -24,8 +24,16 @@ import {
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { useDict, useLocale, localePath } from "@/i18n/LocaleProvider";
+import { locales, type Locale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
+
+const LOCALE_NAMES: Record<Locale, string> = {
+  pt: "Português",
+  en: "English",
+  es: "Español",
+  fr: "Français",
+};
 
 export type NavbarUser = {
   name: string;
@@ -42,11 +50,13 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
 
   const menuRef = useRef<HTMLDivElement>(null);
   const bellRef = useRef<HTMLDivElement>(null);
+  const langRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function onScroll() {
@@ -63,6 +73,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
     setMobileOpen(false);
     setMenuOpen(false);
     setBellOpen(false);
+    setLangOpen(false);
   }
 
   useEffect(() => {
@@ -73,11 +84,15 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
       if (bellRef.current && !bellRef.current.contains(event.target as Node)) {
         setBellOpen(false);
       }
+      if (langRef.current && !langRef.current.contains(event.target as Node)) {
+        setLangOpen(false);
+      }
     }
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setMenuOpen(false);
         setBellOpen(false);
+        setLangOpen(false);
         setMobileOpen(false);
       }
     }
@@ -193,19 +208,61 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
             <Search size={18} />
           </Link>
 
-          <button
-            type="button"
-            onClick={() => {
-              const next = locale === "pt" ? "en" : "pt";
-              const rest = pathname.replace(new RegExp(`^/${locale}`), "") || "/";
-              document.cookie = `locale=${next}; path=/; max-age=31536000`;
-              router.push(`/${next}${rest === "/" ? "" : rest}`);
-            }}
-            aria-label={dict.nav.language}
-            className="flex h-10 items-center gap-1 rounded-full border border-white/10 px-3 text-xs font-bold uppercase text-mist-300 hover:border-white/30 hover:text-white"
-          >
-            {locale === "pt" ? "EN" : "PT"}
-          </button>
+          <div className="relative" ref={langRef}>
+            <button
+              type="button"
+              onClick={() => setLangOpen((v) => !v)}
+              aria-label={dict.nav.language}
+              aria-expanded={langOpen}
+              aria-haspopup="menu"
+              className="flex h-10 items-center gap-1 rounded-full border border-white/10 px-3 text-xs font-bold uppercase text-mist-300 hover:border-white/30 hover:text-white"
+            >
+              {locale}
+              <ChevronDown
+                size={14}
+                aria-hidden="true"
+                className={cn(
+                  "text-mist-400 transition-transform duration-200",
+                  langOpen && "rotate-180",
+                )}
+              />
+            </button>
+            {langOpen && (
+              <div
+                role="menu"
+                aria-label={dict.nav.language}
+                className="absolute right-0 top-12 w-40 overflow-hidden rounded-xl border border-white/10 bg-ink-800 shadow-2xl"
+              >
+                {locales.map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    role="menuitem"
+                    aria-current={code === locale ? "true" : undefined}
+                    onClick={() => {
+                      setLangOpen(false);
+                      if (code === locale) return;
+                      const rest =
+                        pathname.replace(new RegExp(`^/${locale}`), "") || "/";
+                      document.cookie = `locale=${code}; path=/; max-age=31536000`;
+                      router.push(`/${code}${rest === "/" ? "" : rest}`);
+                    }}
+                    className={cn(
+                      "flex w-full items-center justify-between px-4 py-2.5 text-left text-sm transition-colors",
+                      code === locale
+                        ? "bg-white/10 font-semibold text-white"
+                        : "text-mist-300 hover:bg-white/5 hover:text-white",
+                    )}
+                  >
+                    {LOCALE_NAMES[code]}
+                    <span className="text-[11px] font-bold uppercase text-mist-500">
+                      {code}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
           {user && (
             <div className="relative hidden md:block" ref={bellRef}>

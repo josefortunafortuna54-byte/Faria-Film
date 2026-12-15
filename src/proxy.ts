@@ -22,6 +22,9 @@ function getLocale(request: NextRequest): string {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Rotas raiz sem locale (ex.: /auth/callback do OAuth) não devem ser redirecionadas.
+  if (pathname === "/auth" || pathname.startsWith("/auth/")) return;
+
   const pathnameHasLocale = locales.some(
     (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
   );

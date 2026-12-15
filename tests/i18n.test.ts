@@ -7,18 +7,20 @@ describe("isLocale", () => {
   it("aceita locales suportados", () => {
     assert.equal(isLocale("pt"), true);
     assert.equal(isLocale("en"), true);
+    assert.equal(isLocale("es"), true);
+    assert.equal(isLocale("fr"), true);
   });
 
   it("rejeita locales inválidos", () => {
-    assert.equal(isLocale("es"), false);
+    assert.equal(isLocale("de"), false);
     assert.equal(isLocale(""), false);
     assert.equal(isLocale("PT"), false);
   });
 });
 
 describe("locales / defaultLocale", () => {
-  it("inclui pt e en", () => {
-    assert.deepEqual([...locales], ["pt", "en"]);
+  it("inclui pt, en, es e fr", () => {
+    assert.deepEqual([...locales], ["pt", "en", "es", "fr"]);
     assert.equal(defaultLocale, "pt");
   });
 });
@@ -27,6 +29,8 @@ describe("localePath", () => {
   it("prefixa o locale", () => {
     assert.equal(localePath("pt", "/filmes"), "/pt/filmes");
     assert.equal(localePath("en", "/series"), "/en/series");
+    assert.equal(localePath("es", "/livros"), "/es/livros");
+    assert.equal(localePath("fr", "/premium"), "/fr/premium");
   });
 
   it("normaliza caminho sem barra inicial", () => {
