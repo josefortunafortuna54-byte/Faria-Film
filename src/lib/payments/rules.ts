@@ -1,14 +1,28 @@
 import type { Plan } from "@/types/database";
 
-export type OnlineProvider = "paypal" | "multicaixa";
+export type OnlineProvider = "paypal" | "multicaixa" | "stripe";
 
-/** PayPal não suporta AOA: USD → PayPal, AOA → Multicaixa Express. */
+/** PayPal não suporta AOA: USD → PayPal, AOA → Multicaixa Express. Stripe aceita ambas. */
 export function onlineProviderForPlan(
   plan: Pick<Plan, "currency">,
 ): OnlineProvider | null {
   if (plan.currency === "USD") return "paypal";
   if (plan.currency === "AOA") return "multicaixa";
   return null;
+}
+
+/** Todos os provedores online disponíveis para a moeda do plano (padrão primeiro). */
+export function onlineProvidersForPlan(
+  plan: Pick<Plan, "currency">,
+): OnlineProvider[] {
+  const primary = onlineProviderForPlan(plan);
+  if (!primary) return [];
+  return [primary, "stripe"];
+}
+
+/** USD e AOA são moedas de 2 decimais: converte unidades principais para centavos. */
+export function stripeMinorUnits(amount: number): number {
+  return Math.round(amount * 100);
 }
 
 export function formatPaymentAmount(amount: number): string {
@@ -124,4 +138,44 @@ export function parseMulticaixaTransaction(
       : String(record.status_reason);
 
   return { id, amount, status, statusReason };
+}
+
+export type StripeCheckoutEventInfo = {
+  event: string;
+  sessionId: string | null;
+  paymentStatus: string | null;
+  amountTotal: number | null;
+  currency: string | null;
+};
+
+/** Extrai os dados da Checkout Session de um evento do webhook Stripe. */
+export function parseStripeCheckoutEvent(
+  body: unknown,
+): StripeCheckoutEventInfo | null {
+  if (typeof body !== "object" || body === null) return null;
+  const record = body as Record<string, unknown>;
+  const event = typeof record.type === "string" ? record.type : null;
+  if (!event) return null;
+
+  const data = record.data;
+  if (typeof data !== "object" || data === null) return null;
+  const object = (data as Record<string, unknown>).object;
+  if (typeof object !== "object" || object === null) return null;
+  const session = object as Record<string, unknown>;
+
+  const sessionId = typeof session.id === "string" ? session.id : null;
+  if (!sessionId) return null;
+
+  const paymentStatus =
+    typeof session.payment_status === "string" ? session.payment_status : null;
+
+  const amountTotal =
+    typeof session.amount_total === "number" ? session.amount_total : null;
+
+  const currency =
+    typeof session.currency === "string"
+      ? session.currency.toLowerCase()
+      : null;
+
+  return { event, sessionId, paymentStatus, amountTotal, currency };
 }

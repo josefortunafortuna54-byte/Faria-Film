@@ -169,7 +169,7 @@ export type PaymentProof = {
   profiles?: Pick<Profile, "display_name" | "role"> & { id: string } | null;
 };
 
-export type OnlinePaymentProvider = "paypal" | "multicaixa";
+export type OnlinePaymentProvider = "paypal" | "multicaixa" | "stripe";
 export type OnlinePaymentStatus = "pending" | "completed" | "failed" | "expired";
 
 export type OnlinePayment = {

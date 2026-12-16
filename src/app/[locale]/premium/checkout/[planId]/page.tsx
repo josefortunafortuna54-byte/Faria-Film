@@ -17,6 +17,7 @@ import { activePaymentAccounts, company } from "@/lib/company";
 import {
   isMulticaixaConfigured,
   isPaypalConfigured,
+  isStripeConfigured,
 } from "@/lib/payments/config";
 
 export async function generateMetadata({
@@ -32,11 +33,17 @@ export async function generateMetadata({
 
 export default async function CheckoutPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; planId: string }>;
+  searchParams: Promise<{ session_id?: string | string[] }>;
 }) {
   const { locale, planId } = await params;
+  const { session_id } = await searchParams;
   if (!isLocale(locale)) notFound();
+
+  const stripeSessionId =
+    typeof session_id === "string" && session_id ? session_id : null;
 
   const dict = await getDictionary(locale);
   const supabase = await createClient();
@@ -108,6 +115,7 @@ export default async function CheckoutPage({
             </p>
             <ul className="mt-2 flex flex-col gap-1 text-sm text-mist-400">
               {isPaypalConfigured() && <li>PayPal</li>}
+              {isStripeConfigured() && <li>Stripe</li>}
               {isMulticaixaConfigured() && (
                 <li>
                   {dict.checkout.tabOnline} · {dict.checkout.methodMulticaixa}
@@ -180,6 +188,8 @@ export default async function CheckoutPage({
           currency={plan.currency}
           paypalEnabled={isPaypalConfigured()}
           multicaixaEnabled={isMulticaixaConfigured()}
+          stripeEnabled={isStripeConfigured()}
+          stripeSessionId={stripeSessionId}
         />
       </div>
     </div>

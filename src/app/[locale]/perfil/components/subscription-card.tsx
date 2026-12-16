@@ -223,7 +223,9 @@ export function SubscriptionCard({
                     {" · "}
                     {payment.provider === "paypal"
                       ? dict.checkout.viaPayPal
-                      : dict.checkout.viaMulticaixa}
+                      : payment.provider === "stripe"
+                        ? "Stripe"
+                        : dict.checkout.viaMulticaixa}
                   </p>
                   {payment.status === "failed" && payment.failure_reason && (
                     <p className="mt-1 text-xs text-brand-400">

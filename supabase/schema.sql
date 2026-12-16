@@ -640,7 +640,7 @@ create table if not exists public.online_payments (
   user_id uuid not null references public.profiles (id) on delete cascade,
   plan_id uuid not null references public.plans (id) on delete restrict,
   subscription_id uuid references public.subscriptions (id) on delete set null,
-  provider text not null check (provider in ('paypal', 'multicaixa')),
+  provider text not null check (provider in ('paypal', 'multicaixa', 'stripe')),
   provider_ref text not null,
   amount numeric(12, 2) not null check (amount >= 0),
   currency text not null check (currency in ('AOA', 'USD')),

@@ -18,9 +18,9 @@ function statusTone(status: OnlinePaymentStatus) {
 }
 
 function providerLabel(payment: OnlinePayment, dict: Dictionary) {
-  return payment.provider === "paypal"
-    ? dict.admin.providerPaypal
-    : dict.admin.providerMulticaixa;
+  if (payment.provider === "paypal") return dict.admin.providerPaypal;
+  if (payment.provider === "stripe") return dict.admin.providerStripe;
+  return dict.admin.providerMulticaixa;
 }
 
 export function OnlinePaymentsTable({

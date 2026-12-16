@@ -12,8 +12,15 @@ export function isMulticaixaConfigured(): boolean {
   return Boolean(process.env.MULTICAIXA_TOKEN && process.env.MULTICAIXA_POS_ID);
 }
 
+/** true quando existe chave secreta Stripe configurada (server-side). */
+export function isStripeConfigured(): boolean {
+  return Boolean(process.env.STRIPE_SECRET_KEY);
+}
+
 export function isProviderConfigured(provider: OnlineProvider): boolean {
-  return provider === "paypal" ? isPaypalConfigured() : isMulticaixaConfigured();
+  if (provider === "paypal") return isPaypalConfigured();
+  if (provider === "stripe") return isStripeConfigured();
+  return isMulticaixaConfigured();
 }
 
 /** URL base do site para callbacks (webhooks). */

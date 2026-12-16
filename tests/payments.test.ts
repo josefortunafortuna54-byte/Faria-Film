@@ -6,8 +6,11 @@ import {
   isValidAngolanMobile,
   normalizeMobile,
   onlineProviderForPlan,
+  onlineProvidersForPlan,
   parseMulticaixaTransaction,
   parsePayPalWebhook,
+  parseStripeCheckoutEvent,
+  stripeMinorUnits,
 } from "../src/lib/payments/rules.ts";
 
 describe("onlineProviderForPlan", () => {
@@ -22,6 +25,85 @@ describe("onlineProviderForPlan", () => {
   it("rejects unknown currencies", () => {
     // @ts-expect-error valor inválido proposital
     assert.equal(onlineProviderForPlan({ currency: "EUR" }), null);
+  });
+});
+
+describe("onlineProvidersForPlan", () => {
+  it("offers PayPal plus Stripe for USD", () => {
+    assert.deepEqual(onlineProvidersForPlan({ currency: "USD" }), [
+      "paypal",
+      "stripe",
+    ]);
+  });
+
+  it("offers Multicaixa plus Stripe for AOA", () => {
+    assert.deepEqual(onlineProvidersForPlan({ currency: "AOA" }), [
+      "multicaixa",
+      "stripe",
+    ]);
+  });
+
+  it("rejects unknown currencies", () => {
+    // @ts-expect-error valor inválido proposital
+    assert.deepEqual(onlineProvidersForPlan({ currency: "EUR" }), []);
+  });
+});
+
+describe("stripeMinorUnits", () => {
+  it("converts two-decimal currencies to cents", () => {
+    assert.equal(stripeMinorUnits(5), 500);
+    assert.equal(stripeMinorUnits(15000.5), 1500050);
+    assert.equal(stripeMinorUnits(0.999), 100);
+  });
+});
+
+describe("parseStripeCheckoutEvent", () => {
+  it("extracts session data from checkout.session.completed", () => {
+    const info = parseStripeCheckoutEvent({
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          id: "cs_test_123",
+          payment_status: "paid",
+          amount_total: 1500000,
+          currency: "AOA",
+        },
+      },
+    });
+    assert.deepEqual(info, {
+      event: "checkout.session.completed",
+      sessionId: "cs_test_123",
+      paymentStatus: "paid",
+      amountTotal: 1500000,
+      currency: "aoa",
+    });
+  });
+
+  it("flags expired sessions", () => {
+    const info = parseStripeCheckoutEvent({
+      type: "checkout.session.expired",
+      data: { object: { id: "cs_test_456", payment_status: "unpaid" } },
+    });
+    assert.equal(info?.event, "checkout.session.expired");
+    assert.equal(info?.paymentStatus, "unpaid");
+    assert.equal(info?.amountTotal, null);
+  });
+
+  it("returns null for garbage payloads", () => {
+    assert.equal(parseStripeCheckoutEvent(null), null);
+    assert.equal(parseStripeCheckoutEvent("nope"), null);
+    assert.equal(parseStripeCheckoutEvent({ foo: "bar" }), null);
+    assert.equal(
+      parseStripeCheckoutEvent({ type: "checkout.session.completed" }),
+      null,
+    );
+    assert.equal(
+      parseStripeCheckoutEvent({
+        type: "checkout.session.completed",
+        data: { object: { payment_status: "paid" } },
+      }),
+      null,
+    );
   });
 });
 

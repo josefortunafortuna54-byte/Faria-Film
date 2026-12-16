@@ -15,6 +15,7 @@ import {
 import {
   isMulticaixaConfigured,
   isPaypalConfigured,
+  isStripeConfigured,
   multicaixaCallbackUrl,
 } from "@/lib/payments/config";
 import {
@@ -33,6 +34,10 @@ import {
   createMulticaixaTransaction,
   fetchMulticaixaTransaction,
 } from "@/lib/payments/multicaixa";
+import {
+  createStripeCheckoutSession,
+  retrieveStripeCheckoutSession,
+} from "@/lib/stripe/checkout";
 import type { OnlinePayment } from "@/types/database";
 
 type PaymentAction<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -53,6 +58,10 @@ const multicaixaStartSchema = z.object({
 });
 const multicaixaStatusSchema = z.object({
   transactionId: z.string().min(1).max(64),
+  locale: z.string(),
+});
+const stripeSessionSchema = z.object({
+  sessionId: z.string().min(1).max(256),
   locale: z.string(),
 });
 
@@ -366,4 +375,152 @@ export async function getMulticaixaPaymentStatus(input: {
   }
 
   return { ok: true, data: { status: "pending" } };
+}
+
+// ---------------------------------------------------------------------------
+// Stripe Checkout (planos AOA e USD)
+// ---------------------------------------------------------------------------
+
+export async function startStripePayment(input: {
+  planId: string;
+  locale: string;
+}): Promise<PaymentAction<{ url: string }>> {
+  const parsed = startSchema.safeParse(input);
+  const locale = resolveLocale(
+    parsed.success ? parsed.data.locale : input.locale,
+  );
+  const dict = await getDictionary(locale);
+  if (!parsed.success) return { ok: false, error: dict.checkout.paymentFailed };
+  if (!isStripeConfigured()) {
+    return { ok: false, error: dict.checkout.onlineUnavailable };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: dict.errors.unauthorized };
+
+  const plan = await getActivePlanById(supabase, parsed.data.planId);
+  if (!plan) return { ok: false, error: dict.premium.noPlans };
+  if (onlineProviderForPlan(plan) === null) {
+    return { ok: false, error: dict.checkout.onlineUnavailable };
+  }
+
+  const subscriptionId = await ensurePendingSubscription(
+    supabase,
+    user.id,
+    plan.id,
+  );
+
+  let session: { id: string; url: string };
+  try {
+    session = await createStripeCheckoutSession({
+      amount: plan.price,
+      currency: plan.currency,
+      description: plan.name,
+      locale,
+      planId: plan.id,
+    });
+  } catch {
+    return { ok: false, error: dict.checkout.paymentFailed };
+  }
+
+  const admin = createAdminClient();
+  const { error } = await admin.from("online_payments").insert({
+    user_id: user.id,
+    plan_id: plan.id,
+    subscription_id: subscriptionId,
+    provider: "stripe",
+    provider_ref: session.id,
+    amount: plan.price,
+    currency: plan.currency,
+    status: "pending",
+  });
+
+  if (error) {
+    if (error.code === "23505") {
+      const { data: existing } = await admin
+        .from("online_payments")
+        .select("user_id")
+        .eq("provider", "stripe")
+        .eq("provider_ref", session.id)
+        .limit(1)
+        .maybeSingle<{ user_id: string }>();
+      if (existing?.user_id === user.id) return { ok: true, data: { url: session.url } };
+    }
+    return { ok: false, error: dict.auth.genericError };
+  }
+
+  return { ok: true, data: { url: session.url } };
+}
+
+export async function confirmStripePayment(input: {
+  sessionId: string;
+  locale: string;
+}): Promise<PaymentAction<{ subscriptionId: string | null }>> {
+  const parsed = stripeSessionSchema.safeParse(input);
+  const locale = resolveLocale(
+    parsed.success ? parsed.data.locale : input.locale,
+  );
+  const dict = await getDictionary(locale);
+  if (!parsed.success) return { ok: false, error: dict.checkout.paymentFailed };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: dict.errors.unauthorized };
+
+  const admin = createAdminClient();
+  const { data: payment } = await admin
+    .from("online_payments")
+    .select("*")
+    .eq("provider", "stripe")
+    .eq("provider_ref", parsed.data.sessionId)
+    .limit(1)
+    .maybeSingle<OnlinePayment>();
+
+  if (!payment || payment.user_id !== user.id) {
+    return { ok: false, error: dict.errors.unauthorized };
+  }
+  if (payment.status === "completed") {
+    return { ok: true, data: { subscriptionId: payment.subscription_id } };
+  }
+
+  const session = await retrieveStripeCheckoutSession(parsed.data.sessionId);
+  if (!session || session.payment_status !== "paid") {
+    return { ok: false, error: dict.checkout.paymentFailed };
+  }
+
+  if (
+    session.amount_total === null ||
+    !amountsMatch(session.amount_total / 100, payment.amount) ||
+    (session.currency ?? null) !== payment.currency.toLowerCase()
+  ) {
+    await failOnlinePayment(admin, {
+      provider: "stripe",
+      providerRef: parsed.data.sessionId,
+      reason: "amount_mismatch",
+    });
+    return { ok: false, error: dict.checkout.paymentFailed };
+  }
+
+  const result = await completeOnlinePayment(admin, {
+    provider: "stripe",
+    providerRef: parsed.data.sessionId,
+  });
+
+  if (result.outcome === "completed" || result.outcome === "already_completed") {
+    return {
+      ok: true,
+      data: {
+        subscriptionId:
+          result.outcome === "completed"
+            ? result.subscriptionId
+            : payment.subscription_id,
+      },
+    };
+  }
+  return { ok: false, error: dict.checkout.paymentFailed };
 }
