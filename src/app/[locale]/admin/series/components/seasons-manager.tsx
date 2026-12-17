@@ -23,6 +23,8 @@ import { Field, Select } from "@/components/admin/fields";
 import { Table, TH, TD, TR } from "@/components/admin/table";
 import { AccessBadge, StatusBadge } from "@/components/admin/badges";
 import { ImageUploadField } from "@/components/admin/image-upload";
+import { FileUploadField } from "@/components/admin/file-upload";
+import { fileExtension } from "@/components/admin/uploads";
 
 const seasonSchema = z.object({
   number: z.string().refine((v) => /^\d+$/.test(v) && +v >= 1 && +v <= 9999),
@@ -54,6 +56,7 @@ type EpisodeDraft = {
   duration: string;
   poster: string | null;
   youtube: string;
+  video: string | null;
   access: "free" | "premium";
   status: "published" | "draft";
 };
@@ -103,6 +106,7 @@ export function SeasonsManager({
       duration: "",
       poster: null,
       youtube: "",
+      video: null,
       access: "free",
       status: "draft",
     });
@@ -120,6 +124,7 @@ export function SeasonsManager({
       duration: episode.duration_minutes ? String(episode.duration_minutes) : "",
       poster: episode.poster_path,
       youtube: episode.youtube_url ?? "",
+      video: episode.video_path,
       access: episode.access,
       status: episode.status,
     });
@@ -194,6 +199,7 @@ export function SeasonsManager({
       duration_minutes: parsed.data.duration ? Number(parsed.data.duration) : null,
       poster_path: episodeDraft.poster,
       youtube_url: parsed.data.youtube.trim() || null,
+      video_path: episodeDraft.video,
       access: parsed.data.access,
       status: parsed.data.status,
     };
@@ -477,6 +483,19 @@ export function SeasonsManager({
                   `series/${series.slug}-s${season.number}-e${episodeDraft?.number || 1}.jpg`
                 }
               />
+              <FileUploadField
+                label={dict.admin.videoFile}
+                value={episodeDraft.video}
+                onChange={(path) =>
+                  setEpisodeDraft((prev) => (prev ? { ...prev, video: path } : prev))
+                }
+                accept="video/*,.mp4,.webm,.mkv,.mov"
+                buttonLabel={dict.admin.videoFileUpload}
+                buildPath={(file) =>
+                  `series/${series.slug}-s${season.number}-e${episodeDraft?.number || 1}.${fileExtension(file, "mp4")}`
+                }
+              />
+              <p className="text-xs text-mist-500">{dict.admin.videoFileHint}</p>
               <div className="flex gap-3">
                 <Button type="submit" size="sm" disabled={pending}>
                   <Save size={14} aria-hidden="true" />

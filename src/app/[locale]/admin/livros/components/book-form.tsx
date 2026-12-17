@@ -78,7 +78,7 @@ function initialState(book: AdminBook | null): FormState {
     access: book?.access ?? "free",
     status: book?.status ?? "draft",
     isFeatured: book?.is_featured ?? false,
-    genreIds: book ? book.book_genres.map((g) => g.genre_id) : [],
+    genreIds: book?.book_genres?.map((g) => g.genre_id) ?? [],
   };
 }
 

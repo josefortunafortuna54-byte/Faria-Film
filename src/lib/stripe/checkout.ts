@@ -22,7 +22,11 @@ export async function createStripeCheckoutSession(input: {
       {
         price_data: {
           currency: input.currency.toLowerCase(),
-          product_data: { name: input.description.slice(0, 120) },
+          product_data: {
+            name: input.description.slice(0, 120),
+            // Managed Payments exige um tax code elegível (digital/streaming).
+            tax_code: "txcd_10402200",
+          },
           unit_amount: stripeMinorUnits(input.amount),
         },
         quantity: 1,

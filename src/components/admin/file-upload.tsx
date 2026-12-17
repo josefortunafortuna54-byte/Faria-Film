@@ -7,7 +7,7 @@ import { useDict } from "@/i18n/LocaleProvider";
 import { fileExtension, uploadToMedia } from "./uploads";
 import { Button } from "@/components/ui/button";
 
-const MAX_SIZE = 100 * 1024 * 1024;
+const DEFAULT_MAX_SIZE = 100 * 1024 * 1024;
 
 export function FileUploadField({
   label,
@@ -16,6 +16,8 @@ export function FileUploadField({
   buildPath,
   accept = ".pdf,.epub,application/pdf,application/epub+zip",
   upload = uploadToMedia,
+  maxSize = DEFAULT_MAX_SIZE,
+  buttonLabel,
 }: {
   label: string;
   value: string | null;
@@ -23,6 +25,10 @@ export function FileUploadField({
   buildPath: (file: File, extension: string) => string;
   accept?: string;
   upload?: (path: string, file: File) => Promise<string>;
+  /** Tamanho máximo em bytes (por omissão 100 MB). */
+  maxSize?: number;
+  /** Texto do botão de upload (por omissão: o de livro). */
+  buttonLabel?: string;
 }) {
   const dict = useDict();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -30,7 +36,7 @@ export function FileUploadField({
 
   async function onFile(file: File | undefined) {
     if (!file) return;
-    if (file.size > MAX_SIZE) {
+    if (file.size > maxSize) {
       toast.error(dict.admin.uploadError);
       return;
     }
@@ -74,7 +80,9 @@ export function FileUploadField({
           ) : (
             <FileUp size={14} aria-hidden="true" />
           )}
-          {uploading ? dict.admin.uploading : dict.admin.uploadBookFile}
+            {uploading
+              ? dict.admin.uploading
+              : (buttonLabel ?? dict.admin.uploadBookFile)}
         </Button>
 
         {value && (

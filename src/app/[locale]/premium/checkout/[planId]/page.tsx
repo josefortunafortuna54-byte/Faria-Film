@@ -59,6 +59,16 @@ export default async function CheckoutPage({
   const paymentAccounts = activePaymentAccounts();
   const supportEmail = company.supportEmail;
 
+  const onlineMethods = [
+    isPaypalConfigured() ? "PayPal" : null,
+    isStripeConfigured() ? "Stripe" : null,
+    isMulticaixaConfigured() ? dict.checkout.methodMulticaixa : null,
+  ].filter((method): method is string => method !== null);
+
+  const planAccounts = paymentAccounts.filter(
+    (entry) => entry.currency === plan.currency,
+  );
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 md:px-8">
       <Link
@@ -113,21 +123,38 @@ export default async function CheckoutPage({
               <Wallet size={15} aria-hidden="true" />
               {dict.premium.payWith}
             </p>
-            <ul className="mt-2 flex flex-col gap-1 text-sm text-mist-400">
-              {isPaypalConfigured() && <li>PayPal</li>}
-              {isStripeConfigured() && <li>Stripe</li>}
-              {isMulticaixaConfigured() && (
-                <li>
-                  {dict.checkout.tabOnline} · {dict.checkout.methodMulticaixa}
-                </li>
-              )}
-              <li>{dict.checkout.methodTransfer}</li>
-              <li>{dict.checkout.methodMulticaixa}</li>
-            </ul>
 
-            {paymentAccounts.length > 0 ? (
+            {onlineMethods.length > 0 && (
+              <div className="mt-3">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-mist-500">
+                  {dict.checkout.tabOnline}
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {onlineMethods.map((method) => (
+                    <span
+                      key={method}
+                      className="rounded-full border border-brand-500/30 bg-brand-500/10 px-2.5 py-1 text-xs font-semibold text-brand-400"
+                    >
+                      {method}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-mist-500">
+                {dict.checkout.tabManual}
+              </p>
+              <ul className="mt-1.5 flex flex-col gap-1 text-sm text-mist-400">
+                <li>{dict.checkout.methodTransfer}</li>
+                <li>{dict.checkout.methodMulticaixa}</li>
+              </ul>
+            </div>
+
+            {planAccounts.length > 0 ? (
               <div className="mt-4 flex flex-col gap-3">
-                {paymentAccounts.map(({ currency, account }) => (
+                {planAccounts.map(({ currency, account }) => (
                   <div
                     key={currency}
                     className="rounded-xl border border-white/10 bg-ink-800/70 p-3"
@@ -186,6 +213,9 @@ export default async function CheckoutPage({
           subscriptionId={pendingSub?.id ?? null}
           userId={user.id}
           currency={plan.currency}
+          planName={plan.name}
+          price={plan.price}
+          durationDays={plan.duration_days}
           paypalEnabled={isPaypalConfigured()}
           multicaixaEnabled={isMulticaixaConfigured()}
           stripeEnabled={isStripeConfigured()}

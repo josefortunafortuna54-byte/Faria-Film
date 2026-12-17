@@ -30,6 +30,7 @@ async function one<T>(query: QueryResult): Promise<T | null> {
     if (error.code === "PGRST116") return null;
     throw new Error(error.message);
   }
+  if (Array.isArray(data)) return (data[0] as T) ?? null;
   return (data as T | null) ?? null;
 }
 

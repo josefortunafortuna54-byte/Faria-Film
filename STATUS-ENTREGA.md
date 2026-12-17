@@ -1,6 +1,6 @@
 # Faria Film — Estado do Projeto para Apresentação
 
-**Data:** 11 de dezembro de 2026
+**Data:** 16 de dezembro de 2026
 **Repositório:** https://github.com/josefortunafortuna54-byte/Faria-Film
 **Branch:** `main`
 
@@ -13,9 +13,10 @@ O site está funcional e pronto para demonstração nas áreas principais: catá
 ### Verificações automáticas (tudo verde)
 | Verificação | Resultado |
 |---|---|
-| Testes (`npm test`) | ✅ 54/54 a passar |
+| Testes (`npm test`) | ✅ 97/97 a passar |
 | Lint (`npm run lint`) | ✅ 0 erros |
 | Type-check (`npx tsc --noEmit`) | ✅ 0 erros |
+| Build (`npm run build`) | ✅ 129 rotas, 0 avisos |
 
 ---
 
@@ -49,7 +50,7 @@ Dashboard, CRUD de filmes, séries, livros, autores, géneros, temporadas, utili
 1. **Login e Premium** — atualmente com "Brevimente"; sem login ficam bloqueados favoritos, perfil, histórico, leitura e checkout. *Decidir: manter o aviso ou ativar já.*
 2. **Planos Premium** — tabela `plans` vazia; é preciso definir **preços oficiais** (Kz/USD) para semear.
 3. **Dados de pagamento** — morada da empresa e contas AOA/Multicaixa vazios em `src/lib/company.ts`.
-4. **Migrações por aplicar** — `supabase/search-indexes.sql` e índices de pesquisa no Supabase remoto.
+4. **Migrações** — ✅ `stripe` e `search-indexes` aplicadas ao Supabase remoto (16/12).
 
 ### 🟡 Conteúdo
 5. **Séries** — 0 registos na base de dados (a secção aparece vazia); popular ou esconder o separador.
@@ -57,13 +58,13 @@ Dashboard, CRUD de filmes, séries, livros, autores, géneros, temporadas, utili
 7. **Filmes** — apenas 8, todos gratuitos, sem classificação (rating 0).
 
 ### 🟠 Deploy / Segurança
-8. **`ADMIN_ACCESS_PASSWORD`** — atualmente com apenas 6 caracteres; **reforçar antes de qualquer exposição pública**.
+8. **`ADMIN_ACCESS_PASSWORD`** — ✅ reforçada (48 caracteres hex, 16/12); **definir o mesmo valor no Vercel**.
 9. **Variáveis de ambiente no Vercel** — definir as 3 do Supabase + `ADMIN_ACCESS_PASSWORD` + `ADMIN_EMAIL` (ver `.env.example`).
-10. **`npm run build`** — correr uma vez para confirmar a build de produção.
+10. **`npm run build`** — ✅ build de produção verificada (16/12): 129 rotas, 0 avisos.
 
-### ⚪ Polimento (opcional)
-11. Páginas de erro: `error.tsx`, `not-found.tsx`, `sitemap.ts`, `robots.ts`, `metadataBase`.
-12. Limpar SVGs default do Next em `public/`.
+### ⚪ Polimento
+11. ✅ Páginas de erro: `error.tsx`, `not-found.tsx`, `sitemap.ts`, `robots.ts`, `metadataBase` (16/12).
+12. ✅ SVGs default do Next removidos de `public/` (16/12).
 13. Rever textos legais (falta identificação fiscal/morada da empresa).
 14. Pasta `FilmesConteudo/` (dados locais de scraping) não deve seguir para o servidor — está ignorada pelo Git.
 
@@ -93,5 +94,4 @@ Deploy: ver `README.md` (Vercel + Supabase).
 1. Decidir sobre login/premium (ativar ou manter "Brevimente")
 2. Definir preços dos planos → semear `plans`
 3. Completar conteúdo (séries, livros em falta)
-4. Aplicar migrações SQL pendentes
-5. Reforçar password de admin e fazer deploy de produção
+4. Definir variáveis de ambiente no Vercel (Supabase + `ADMIN_ACCESS_PASSWORD` + `ADMIN_EMAIL` + `NEXT_PUBLIC_SITE_URL`) e fazer deploy

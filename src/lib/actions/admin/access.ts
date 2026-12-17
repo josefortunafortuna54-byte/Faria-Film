@@ -71,6 +71,14 @@ export async function adminGateLogin(input: {
     const userId = created?.user?.id ?? (await findUserIdByEmail(email));
     if (!userId) return fail("db");
 
+    // Conta já existente com password antiga (env girada): realinhar.
+    if (createError) {
+      const { error: passwordError } = await admin.auth.admin.updateUserById(userId, {
+        password: expected,
+      });
+      if (passwordError) return fail("db", passwordError.message);
+    }
+
     const { error: roleError } = await admin
       .from("profiles")
       .update({ role: "admin" })

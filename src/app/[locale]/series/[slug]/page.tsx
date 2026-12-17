@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { Crown, Lock, Play, Star, Tv } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FavoriteButton } from "@/components/favorite/favorite-button";
 import { YoutubePlayer } from "@/components/player/youtube-player";
+import { FilePlayer } from "@/components/player/file-player";
 import { MediaCard } from "@/components/media/media-card";
 import { SectionHeader } from "@/components/media/row";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +24,7 @@ import {
   isFavorite,
 } from "@/lib/queries";
 import { getRelatedSeries, getSeriesGenres } from "@/lib/streaming-data";
+import { mediaFileUrl } from "@/lib/media-files";
 import { publicCoverUrl } from "@/lib/storage";
 import { formatMinutes } from "@/lib/format";
 import type { Genre, Series, Season, Episode } from "@/types/database";
@@ -75,9 +78,11 @@ export default async function SeriesDetailPage({ params, searchParams }: Props) 
 
   let data: DetailData | null = null;
   let failed = false;
+  let supabaseRef: SupabaseClient | null = null;
 
   try {
     const supabase = await createClient();
+    supabaseRef = supabase;
     const fetched = await getSeriesBySlug(supabase, slug);
     if (fetched) {
       const series = localizeContent(fetched, locale);
@@ -150,6 +155,12 @@ export default async function SeriesDetailPage({ params, searchParams }: Props) 
   const episodeLocked = (episode: Episode) =>
     (series.access === "premium" || episode.access === "premium") && !hasPremium;
   const canWatchEpisode = activeEpisode ? !episodeLocked(activeEpisode) : false;
+
+  // Episódio como ficheiro do projeto (bucket `media`); YouTube é fallback.
+  const episodeFileUrl =
+    canWatchEpisode && supabaseRef && activeEpisode?.video_path
+      ? await mediaFileUrl(supabaseRef, activeEpisode.video_path)
+      : null;
 
   const backdrop = publicCoverUrl(series.backdrop_path ?? series.poster_path);
   const poster = publicCoverUrl(series.poster_path);
@@ -253,6 +264,18 @@ export default async function SeriesDetailPage({ params, searchParams }: Props) 
                   </Button>
                 </Link>
               </div>
+            ) : episodeFileUrl ? (
+              <FilePlayer
+                url={episodeFileUrl}
+                title={`${series.title} — ${activeEpisode.title}`}
+                trackProgress={Boolean(userId)}
+                content={{
+                  type: "episode",
+                  id: activeEpisode.id,
+                  title: `${series.title} · ${activeEpisode.title}`,
+                  imagePath: activeEpisode.poster_path ?? series.poster_path,
+                }}
+              />
             ) : activeEpisode.youtube_url ? (
               <YoutubePlayer
                 url={activeEpisode.youtube_url}
@@ -293,6 +316,16 @@ export default async function SeriesDetailPage({ params, searchParams }: Props) 
               </Link>
             )}
           </div>
+
+          {series.trailer_url && (
+            <section aria-label={dict.streaming.trailer}>
+              <SectionHeader title={dict.streaming.trailer} />
+              <YoutubePlayer
+                url={series.trailer_url}
+                title={`${series.title} — ${dict.streaming.trailer}`}
+              />
+            </section>
+          )}
 
           <section aria-label={dict.streaming.synopsis}>
             <div className="flex flex-col gap-6 md:flex-row md:gap-8">

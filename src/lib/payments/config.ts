@@ -1,4 +1,7 @@
 import type { OnlineProvider } from "./rules";
+import { siteBaseUrl } from "../site";
+
+export { siteBaseUrl };
 
 /** true quando existem credenciais PayPal configuradas (server-side). */
 export function isPaypalConfigured(): boolean {
@@ -21,14 +24,6 @@ export function isProviderConfigured(provider: OnlineProvider): boolean {
   if (provider === "paypal") return isPaypalConfigured();
   if (provider === "stripe") return isStripeConfigured();
   return isMulticaixaConfigured();
-}
-
-/** URL base do site para callbacks (webhooks). */
-export function siteBaseUrl(): string {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL;
-  if (explicit) return explicit.replace(/\/+$/, "");
-  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
-  return "http://localhost:3000";
 }
 
 export function multicaixaCallbackUrl(): string {

@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Upload } from "lucide-react";
+import { FileText, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { useDict, useLocale, localePath } from "@/i18n/LocaleProvider";
 import { createClient } from "@/lib/supabase/client";
 import { uploadFile } from "@/lib/storage";
 import { submitPaymentProof } from "@/lib/actions/premium";
+import { MethodHeader } from "./method-header";
 
 const MAX_SIZE = 5 * 1024 * 1024;
 const ALLOWED_TYPES = [
@@ -122,9 +123,13 @@ export function ProofForm({
     <form
       ref={formRef}
       onSubmit={onSubmit}
-      className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-ink-900/60 p-6"
+      className="flex flex-col gap-4"
     >
-      <h2 className="text-base font-semibold text-white">{dict.premium.paymentProof}</h2>
+      <MethodHeader
+        icon={FileText}
+        title={dict.premium.paymentProof}
+        description={dict.premium.step2}
+      />
 
       <div>
         <Label htmlFor="method">{dict.checkout.method}</Label>

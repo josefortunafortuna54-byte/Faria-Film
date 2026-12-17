@@ -159,6 +159,7 @@ create table if not exists public.movies (
   backdrop_path text,
   youtube_url text,
   trailer_url text,
+  video_path text,
   rating numeric(2, 1) not null default 0 check (rating between 0 and 10),
   access text not null default 'free' check (access in ('free', 'premium')),
   status text not null default 'draft' check (status in ('published', 'draft')),
@@ -169,6 +170,9 @@ create table if not exists public.movies (
 
 -- Migração para bases de dados já criadas sem a coluna de trailer.
 alter table public.movies add column if not exists trailer_url text;
+
+-- Migração: conteúdo completo como ficheiro no bucket `media` (não YouTube).
+alter table public.movies add column if not exists video_path text;
 
 -- Migração: tipo de conteúdo — longa (film), documentário, curta-metragem.
 alter table public.movies add column if not exists kind text not null default 'film';
@@ -211,6 +215,7 @@ create table if not exists public.series (
   age_rating text,
   poster_path text,
   backdrop_path text,
+  trailer_url text,
   rating numeric(2, 1) not null default 0 check (rating between 0 and 10),
   access text not null default 'free' check (access in ('free', 'premium')),
   status text not null default 'draft' check (status in ('published', 'draft')),
@@ -218,6 +223,9 @@ create table if not exists public.series (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Migração para bases de dados já criadas sem a coluna de trailer.
+alter table public.series add column if not exists trailer_url text;
 
 alter table public.series enable row level security;
 
@@ -273,12 +281,16 @@ create table if not exists public.episodes (
   duration_minutes int check (duration_minutes > 0),
   poster_path text,
   youtube_url text,
+  video_path text,
   access text not null default 'free' check (access in ('free', 'premium')),
   status text not null default 'draft' check (status in ('published', 'draft')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (season_id, number)
 );
+
+-- Migração: episódio como ficheiro no bucket `media` (não YouTube).
+alter table public.episodes add column if not exists video_path text;
 
 alter table public.episodes enable row level security;
 

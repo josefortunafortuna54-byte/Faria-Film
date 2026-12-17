@@ -27,6 +27,7 @@ const seriesFormSchema = z.object({
     .string()
     .refine((v) => v === "" || (/^\d{4}$/.test(v) && +v >= 1900 && +v <= 2100)),
   ageRating: z.string().max(20),
+  trailerUrl: z.string().max(500),
   rating: z
     .string()
     .refine((v) => v !== "" && !Number.isNaN(+v) && +v >= 0 && +v <= 10),
@@ -42,6 +43,7 @@ type FormState = {
   synopsis: string;
   releaseYear: string;
   ageRating: string;
+  trailerUrl: string;
   rating: string;
   access: "free" | "premium";
   status: "published" | "draft";
@@ -58,13 +60,14 @@ function initialState(series: AdminSeries | null): FormState {
     synopsis: series?.synopsis ?? "",
     releaseYear: series?.release_year ? String(series.release_year) : "",
     ageRating: series?.age_rating ?? "",
+    trailerUrl: series?.trailer_url ?? "",
     rating: series ? String(series.rating) : "0",
     access: series?.access ?? "free",
     status: series?.status ?? "draft",
     isFeatured: series?.is_featured ?? false,
     posterPath: series?.poster_path ?? null,
     backdropPath: series?.backdrop_path ?? null,
-    genreIds: series ? series.series_genres.map((g) => g.genre_id) : [],
+    genreIds: series?.series_genres?.map((g) => g.genre_id) ?? [],
   };
 }
 
@@ -110,6 +113,7 @@ export function SeriesForm({
       synopsis: form.synopsis,
       releaseYear: form.releaseYear,
       ageRating: form.ageRating,
+      trailerUrl: form.trailerUrl,
       rating: form.rating,
       access: form.access,
       status: form.status,
@@ -128,6 +132,7 @@ export function SeriesForm({
       synopsis: parsed.data.synopsis.trim() || null,
       release_year: parsed.data.releaseYear ? Number(parsed.data.releaseYear) : null,
       age_rating: parsed.data.ageRating.trim() || null,
+      trailer_url: parsed.data.trailerUrl.trim() || null,
       rating: Number(parsed.data.rating),
       access: parsed.data.access,
       status: parsed.data.status,
@@ -214,6 +219,17 @@ export function SeriesForm({
               placeholder="TV-14"
               value={form.ageRating}
               onChange={(e) => update("ageRating", e.target.value)}
+            />
+          </Field>
+          <Field label={dict.admin.trailerUrl} htmlFor="trailer_url">
+            <Input
+              id="trailer_url"
+              name="trailer_url"
+              type="url"
+              maxLength={500}
+              placeholder="https://www.youtube.com/watch?v=..."
+              value={form.trailerUrl}
+              onChange={(e) => update("trailerUrl", e.target.value)}
             />
           </Field>
           <Field label={dict.common.rating} htmlFor="rating" hint="0 – 10">

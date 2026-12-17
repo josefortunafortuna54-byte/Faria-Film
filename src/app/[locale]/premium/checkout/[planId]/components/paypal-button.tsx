@@ -1,5 +1,6 @@
 "use client";
 
+import { Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import {
@@ -12,6 +13,7 @@ import {
   capturePaypalPayment,
   startPaypalPayment,
 } from "@/lib/actions/payments";
+import { MethodHeader } from "./method-header";
 
 export function PayPalButton({ planId }: { planId: string }) {
   const dict = useDict();
@@ -26,17 +28,22 @@ export function PayPalButton({ planId }: { planId: string }) {
 
   if (!clientId) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-ink-900/60 p-6">
+      <div className="flex flex-col gap-4">
+        <MethodHeader icon={Wallet} title="PayPal" />
         <p className="text-sm text-mist-400">{dict.checkout.onlineUnavailable}</p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-ink-900/60 p-6">
-      <h2 className="text-base font-semibold text-white">PayPal</h2>
+    <div className="flex flex-col gap-4">
+      <MethodHeader
+        icon={Wallet}
+        title="PayPal"
+        description={dict.checkout.paypalInfo}
+      />
 
-      <div className="mt-4">
+      <div>
         <PayPalProvider
           clientId={clientId}
           environment={environment}

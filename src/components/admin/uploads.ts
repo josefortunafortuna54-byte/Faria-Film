@@ -1,20 +1,25 @@
 import { createClient } from "@/lib/supabase/client";
 import { uploadFile } from "@/lib/storage";
+import { adminUploadFile } from "@/lib/actions/admin/upload";
+
+async function uploadAsAdmin(bucket: "covers" | "media", path: string, file: File): Promise<string> {
+  const formData = new FormData();
+  formData.set("bucket", bucket);
+  formData.set("path", path);
+  formData.set("file", file);
+  const result = await adminUploadFile(formData);
+  if (!result.ok) throw new Error(result.error ?? "upload failed");
+  return result.data.path;
+}
 
 /** Envia um ficheiro para o bucket `covers` (capas, posters, fotos). */
 export async function uploadToCovers(path: string, file: File): Promise<string> {
-  const supabase = createClient();
-  const { path: stored, error } = await uploadFile(supabase, "covers", path, file);
-  if (error || !stored) throw new Error(error ?? "upload failed");
-  return stored;
+  return uploadAsAdmin("covers", path, file);
 }
 
-/** Envia um ficheiro para o bucket `media` (PDF/EPUB). */
+/** Envia um ficheiro para o bucket `media` (PDF/EPUB/vídeo). */
 export async function uploadToMedia(path: string, file: File): Promise<string> {
-  const supabase = createClient();
-  const { path: stored, error } = await uploadFile(supabase, "media", path, file);
-  if (error || !stored) throw new Error(error ?? "upload failed");
-  return stored;
+  return uploadAsAdmin("media", path, file);
 }
 
 /**

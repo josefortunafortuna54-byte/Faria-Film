@@ -9,6 +9,7 @@ import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { Navbar, type NavbarUser } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { createClient } from "@/lib/supabase/server";
+import { siteBaseUrl } from "@/lib/site";
 import "../globals.css";
 
 const inter = Inter({
@@ -37,6 +38,7 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const dict = await getDictionary(locale);
   return {
+    metadataBase: new URL(siteBaseUrl()),
     title: {
       default: dict.meta.title,
       template: `%s · Faria Film`,

@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { Clock, Crown, Film, Lock, Play, Star } from "lucide-react";
 import { FavoriteButton } from "@/components/favorite/favorite-button";
 import { YoutubePlayer } from "@/components/player/youtube-player";
+import { FilePlayer } from "@/components/player/file-player";
 import { MediaCard } from "@/components/media/media-card";
 import { SectionHeader } from "@/components/media/row";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +23,7 @@ import {
   isFavorite,
 } from "@/lib/queries";
 import { getMovieGenres, getRelatedMovies } from "@/lib/streaming-data";
+import { mediaFileUrl } from "@/lib/media-files";
 import { publicCoverUrl } from "@/lib/storage";
 import { formatMinutes } from "@/lib/format";
 import type { Genre, Movie } from "@/types/database";
@@ -61,9 +64,11 @@ export default async function MovieDetailPage({ params }: Props) {
 
   let data: DetailData | null = null;
   let failed = false;
+  let supabaseRef: SupabaseClient | null = null;
 
   try {
     const supabase = await createClient();
+    supabaseRef = supabase;
     const fetched = await getMovieBySlug(supabase, slug);
     if (fetched) {
       const movie = localizeContent(fetched, locale);
@@ -109,6 +114,12 @@ export default async function MovieDetailPage({ params }: Props) {
 
   const { movie, genres, related, favorite, hasPremium, userId } = data;
   const canWatch = movie.access === "free" || hasPremium;
+
+  // Conteúdo completo como ficheiro do projeto (bucket `media`); YouTube é fallback.
+  const fileUrl =
+    canWatch && supabaseRef && movie.video_path
+      ? await mediaFileUrl(supabaseRef, movie.video_path)
+      : null;
 
   const backdrop = publicCoverUrl(movie.backdrop_path ?? movie.poster_path);
   const poster = publicCoverUrl(movie.poster_path);
@@ -180,7 +191,19 @@ export default async function MovieDetailPage({ params }: Props) {
       <div className="mx-auto flex max-w-[1600px] flex-col gap-12 px-4 pt-8 md:px-8">
         <div className="max-w-5xl">
           {canWatch ? (
-            movie.youtube_url ? (
+            fileUrl ? (
+              <FilePlayer
+                url={fileUrl}
+                title={movie.title}
+                trackProgress={Boolean(userId)}
+                content={{
+                  type: "movie",
+                  id: movie.id,
+                  title: movie.title,
+                  imagePath: movie.poster_path ?? movie.backdrop_path,
+                }}
+              />
+            ) : movie.youtube_url ? (
               <YoutubePlayer
                 url={movie.youtube_url}
                 title={movie.title}

@@ -1,8 +1,8 @@
 # Continuação — Faria Film (estado)
 
 > Exportado de: sessão opencode `ses_da2603f81ffew0O68EtLOqUA5Q` + trabalho posterior sobre capas + 16 mensagens 10/12/2026.
-> Data: 2026-12-10
-> Directório: `C:\Users\Noturno\Desktop\DEV\Faria-Film`
+> Data: 2026-12-10 · **Actualizado: 2026-12-16** (sessões `ses_d80dc930…`, `ses_d8042e7f…`)
+> Directório: `C:\Users\Noturno\Desktop\DEV\Faria-Film` → `C:\Users\Fortuna\Desktop\Nova pasta\Faria Film\faria-film`
 
 ## Objetivo geral
 
@@ -48,7 +48,14 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 
 ### Verificações
 
-- `npm test` 32/32 ✓ · `npm run lint` 0 erros ✓ · `npm run build` ✓.
+- `npm test` 97/97 ✓ · `npm run lint` 0 erros ✓ · `npm run build` 129 rotas, 0 avisos ✓ (16/12/2026).
+
+### Trabalho 16/12/2026 (Stripe + polimento)
+
+- **Migrações aplicadas ao remoto**: `stripe` e `search-indexes` (pg_trgm) — `supabase migration up --linked`; ficheiro avulso `search-indexes.sql` removido (passou a `supabase/migrations/20261216180000_search_indexes.sql`).
+- **`ADMIN_ACCESS_PASSWORD`**: reforçada (48 hex) em `.env.local` — **definir o mesmo valor no Vercel**.
+- **Polimento SEO/erros**: `src/app/not-found.tsx` (404 i18n via root-params), `src/app/[locale]/error.tsx` (boundary com retry), `src/app/robots.ts`, `src/app/sitemap.ts` (estáticos + slugs publicados), `metadataBase` no layout (via `src/lib/site.ts` — `siteBaseUrl` movido de `payments/config`).
+- **Limpeza**: SVGs default do Next removidos de `public/` (só `logo.png` + `favicon.ico`).
 
 ### Pendente / bloqueado (excluindo DOCX→PDF)
 
@@ -114,7 +121,7 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 
 ## Como retomar noutro chat
 
-> Continua o projecto Faria Film a partir de `CONTRUACAO.md`. Estado: 13 livros no remoto; livros 12–13 aplicados; falta DOCX 40 Days + capa fixing-women + autores/planos. DOCX→PDF excluído.
+> Continua o projecto Faria Film a partir de `CONTINUACAO.md`. Estado: 13 livros no remoto; migrações stripe+search-indexes aplicadas; polimento (404/error/sitemap/robots) feito; falta DOCX 40 Days + capa fixing-women + autores/planos + vars Vercel. DOCX→PDF excluído.
 
 Ou exporta a sessão:
 

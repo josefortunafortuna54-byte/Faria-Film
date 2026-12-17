@@ -12,6 +12,7 @@ import {
   startMulticaixaPayment,
 } from "@/lib/actions/payments";
 import { isValidAngolanMobile, normalizeMobile } from "@/lib/payments/rules";
+import { MethodHeader } from "./method-header";
 
 const POLL_INTERVAL_MS = 4000;
 const MAX_POLLS = 45; // ~3 minutos
@@ -127,14 +128,12 @@ export function MulticaixaForm({ planId }: { planId: string }) {
   return (
     <form
       onSubmit={onSubmit}
-      className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-ink-900/60 p-6"
+      className="flex flex-col gap-4"
     >
-      <div className="flex items-center gap-2">
-        <Smartphone size={17} className="text-brand-400" aria-hidden="true" />
-        <h2 className="text-base font-semibold text-white">
-          {dict.checkout.methodMulticaixa}
-        </h2>
-      </div>
+      <MethodHeader
+        icon={Smartphone}
+        title={dict.checkout.methodMulticaixa}
+      />
 
       <div>
         <Label htmlFor="mobile">{dict.checkout.phoneLabel}</Label>

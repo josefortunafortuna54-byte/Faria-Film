@@ -33,6 +33,8 @@ const movieSubmissionSchema = z.object({
   release_year: optionalYear,
   duration_minutes: optionalPositiveInt,
   age_rating: z.string().trim().max(20).nullable().optional(),
+  trailer_url: z.string().trim().max(500).nullable().optional(),
+  // Legado: submissões antigas gravavam o link como youtube_url.
   youtube_url: z.string().trim().max(500).nullable().optional(),
   poster_path: fileField,
   genre_ids: genreIds,
@@ -43,6 +45,7 @@ const seriesSubmissionSchema = z.object({
   synopsis: optionalText,
   release_year: optionalYear,
   age_rating: z.string().trim().max(20).nullable().optional(),
+  trailer_url: z.string().trim().max(500).nullable().optional(),
   poster_path: fileField,
   genre_ids: genreIds,
 });

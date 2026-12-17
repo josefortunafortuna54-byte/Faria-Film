@@ -60,7 +60,7 @@ export function SubmitForm({ genres }: { genres: Genre[] }) {
   const [year, setYear] = useState("");
   const [duration, setDuration] = useState("");
   const [ageRating, setAgeRating] = useState("");
-  const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [trailerUrl, setTrailerUrl] = useState("");
   const [authorName, setAuthorName] = useState("");
   const [format, setFormat] = useState<"pdf" | "epub">("pdf");
   const [posterPath, setPosterPath] = useState<string | null>(null);
@@ -120,7 +120,7 @@ export function SubmitForm({ genres }: { genres: Genre[] }) {
     setYear("");
     setDuration("");
     setAgeRating("");
-    setYoutubeUrl("");
+    setTrailerUrl("");
     setAuthorName("");
     setPosterPath(null);
     setCoverPath(null);
@@ -162,7 +162,7 @@ export function SubmitForm({ genres }: { genres: Genre[] }) {
       payload.release_year = year ? Number(year) : null;
       payload.duration_minutes = duration ? Number(duration) : null;
       payload.age_rating = ageRating.trim() || null;
-      payload.youtube_url = youtubeUrl.trim() || null;
+      payload.trailer_url = trailerUrl.trim() || null;
       payload.poster_path = posterPath;
       payload.genre_ids = genreIds;
     } else if (type === "series") {
@@ -170,6 +170,7 @@ export function SubmitForm({ genres }: { genres: Genre[] }) {
       payload.synopsis = synopsis.trim() || null;
       payload.release_year = year ? Number(year) : null;
       payload.age_rating = ageRating.trim() || null;
+      payload.trailer_url = trailerUrl.trim() || null;
       payload.poster_path = posterPath;
       payload.genre_ids = genreIds;
     } else if (type === "book") {
@@ -302,55 +303,56 @@ export function SubmitForm({ genres }: { genres: Genre[] }) {
         )}
 
         {(type === "movie" || type === "series") && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <Label htmlFor="year">{dict.submit.yearLabel}</Label>
-              <Input
-                id="year"
-                name="year"
-                type="number"
-                min={1900}
-                max={2100}
-                value={year}
-                onChange={(e) => setYear(e.target.value)}
-              />
-            </div>
-            {type === "movie" && (
+          <>
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <Label htmlFor="duration">{dict.submit.durationLabel}</Label>
+                <Label htmlFor="year">{dict.submit.yearLabel}</Label>
                 <Input
-                  id="duration"
-                  name="duration"
+                  id="year"
+                  name="year"
                   type="number"
-                  min={1}
-                  value={duration}
-                  onChange={(e) => setDuration(e.target.value)}
+                  min={1900}
+                  max={2100}
+                  value={year}
+                  onChange={(e) => setYear(e.target.value)}
                 />
               </div>
-            )}
-            <div>
-              <Label htmlFor="ageRating">{dict.submit.ageRatingLabel}</Label>
-              <Input
-                id="ageRating"
-                name="ageRating"
-                value={ageRating}
-                onChange={(e) => setAgeRating(e.target.value)}
-                placeholder="12+"
-              />
-            </div>
-            {type === "movie" && (
+              {type === "movie" && (
+                <div>
+                  <Label htmlFor="duration">{dict.submit.durationLabel}</Label>
+                  <Input
+                    id="duration"
+                    name="duration"
+                    type="number"
+                    min={1}
+                    value={duration}
+                    onChange={(e) => setDuration(e.target.value)}
+                  />
+                </div>
+              )}
               <div>
-                <Label htmlFor="youtube">{dict.submit.youtubeLabel}</Label>
+                <Label htmlFor="ageRating">{dict.submit.ageRatingLabel}</Label>
                 <Input
-                  id="youtube"
-                  name="youtube"
-                  type="url"
-                  value={youtubeUrl}
-                  onChange={(e) => setYoutubeUrl(e.target.value)}
+                  id="ageRating"
+                  name="ageRating"
+                  value={ageRating}
+                  onChange={(e) => setAgeRating(e.target.value)}
+                  placeholder="12+"
                 />
               </div>
-            )}
-          </div>
+              <div>
+                <Label htmlFor="trailer">{dict.submit.trailerLabel}</Label>
+                <Input
+                  id="trailer"
+                  name="trailer"
+                  type="url"
+                  value={trailerUrl}
+                  onChange={(e) => setTrailerUrl(e.target.value)}
+                />
+              </div>
+            </div>
+            <p className="text-xs text-mist-500">{dict.submit.trailerNote}</p>
+          </>
         )}
 
         {type === "book" && (

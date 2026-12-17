@@ -34,6 +34,7 @@ export type MoviePayload = {
   age_rating: string | null;
   youtube_url: string | null;
   trailer_url: string | null;
+  video_path: string | null;
   rating: number;
   access: Access;
   status: PublishStatus;
@@ -50,6 +51,7 @@ export type SeriesPayload = {
   synopsis: string | null;
   release_year: number | null;
   age_rating: string | null;
+  trailer_url: string | null;
   rating: number;
   access: Access;
   status: PublishStatus;
@@ -75,6 +77,7 @@ export type EpisodePayload = {
   duration_minutes: number | null;
   poster_path: string | null;
   youtube_url: string | null;
+  video_path: string | null;
   access: Access;
   status: PublishStatus;
 };

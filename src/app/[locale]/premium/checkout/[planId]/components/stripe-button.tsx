@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CreditCard } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import { useDict, useLocale, localePath } from "@/i18n/LocaleProvider";
 import { confirmStripePayment, startStripePayment } from "@/lib/actions/payments";
+import { MethodHeader } from "./method-header";
 
 export function StripeButton({
   planId,
@@ -44,21 +47,31 @@ export function StripeButton({
 
   if (confirming) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-ink-900/60 p-6">
-        <h2 className="text-base font-semibold text-white">Stripe</h2>
-        <p className="mt-4 text-sm text-mist-400">
+      <div className="flex flex-col gap-4">
+        <MethodHeader
+          icon={CreditCard}
+          title="Stripe"
+          description={dict.checkout.stripeInfo}
+        />
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-xl border border-gold-400/30 bg-gold-400/10 p-4 text-sm font-medium text-gold-400"
+        >
           {dict.checkout.checkingPayment}
-        </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-ink-900/60 p-6">
-      <h2 className="text-base font-semibold text-white">Stripe</h2>
-      <p className="mt-2 text-sm text-mist-400">{dict.checkout.stripeInfo}</p>
+    <div className="flex flex-col gap-4">
+      <MethodHeader
+        icon={CreditCard}
+        title="Stripe"
+        description={dict.checkout.stripeInfo}
+      />
 
-      <button
+      <Button
         type="button"
         disabled={redirecting}
         onClick={async () => {
@@ -76,12 +89,11 @@ export function StripeButton({
             setRedirecting(false);
           }
         }}
-        className="mt-4 w-full rounded-xl bg-brand-500 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-400 disabled:opacity-60"
+        className="w-full"
       >
-        {redirecting
-          ? dict.checkout.stripeRedirecting
-          : dict.checkout.payStripe}
-      </button>
+        <CreditCard size={16} aria-hidden="true" />
+        {redirecting ? dict.checkout.stripeRedirecting : dict.checkout.payStripe}
+      </Button>
     </div>
   );
 }

@@ -18,6 +18,8 @@ import { AdminCard } from "@/components/admin/page-header";
 import { Field, Select, ToggleRow } from "@/components/admin/fields";
 import { GenreSelect } from "@/components/admin/genre-select";
 import { ImageUploadField } from "@/components/admin/image-upload";
+import { FileUploadField } from "@/components/admin/file-upload";
+import { fileExtension } from "@/components/admin/uploads";
 
 const movieFormSchema = z.object({
   title: z.string().trim().min(1).max(300),
@@ -56,6 +58,7 @@ type FormState = {
   isFeatured: boolean;
   posterPath: string | null;
   backdropPath: string | null;
+  videoPath: string | null;
   genreIds: string[];
 };
 
@@ -76,7 +79,8 @@ function initialState(movie: AdminMovie | null, defaultKind?: MovieKind): FormSt
     isFeatured: movie?.is_featured ?? false,
     posterPath: movie?.poster_path ?? null,
     backdropPath: movie?.backdrop_path ?? null,
-    genreIds: movie ? movie.movie_genres.map((g) => g.genre_id) : [],
+    videoPath: movie?.video_path ?? null,
+    genreIds: movie?.movie_genres?.map((g) => g.genre_id) ?? [],
   };
 }
 
@@ -158,6 +162,7 @@ export function MovieForm({
       is_featured: parsed.data.isFeatured,
       poster_path: form.posterPath,
       backdrop_path: form.backdropPath,
+      video_path: form.videoPath,
       genre_ids: parsed.data.genreIds,
     };
 
@@ -344,6 +349,21 @@ export function MovieForm({
             buildPath={() => `movies/${mediaSlug()}-backdrop.jpg`}
           />
         </div>
+      </AdminCard>
+
+      <AdminCard className="flex flex-col gap-4">
+        <h2 className="text-base font-semibold text-white">{dict.admin.videoFile}</h2>
+        <FileUploadField
+          label={dict.admin.videoFile}
+          value={form.videoPath}
+          onChange={(path) => update("videoPath", path)}
+          accept="video/*,.mp4,.webm,.mkv,.mov"
+          buttonLabel={dict.admin.videoFileUpload}
+          buildPath={(file) =>
+            `movies/${mediaSlug()}-video.${fileExtension(file, "mp4")}`
+          }
+        />
+        <p className="text-xs text-mist-500">{dict.admin.videoFileHint}</p>
       </AdminCard>
 
       <AdminCard className="flex flex-col gap-4">

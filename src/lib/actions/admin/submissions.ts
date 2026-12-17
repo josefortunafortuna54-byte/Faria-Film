@@ -37,6 +37,8 @@ const movieSchema = z.object({
   release_year: optionalYear,
   duration_minutes: optionalPositiveInt,
   age_rating: z.string().trim().max(20).nullable().optional(),
+  trailer_url: z.string().trim().max(500).nullable().optional(),
+  // Legado: submissões antigas gravavam o link como youtube_url.
   youtube_url: z.string().trim().max(500).nullable().optional(),
   poster_path: fileField,
   genre_ids: genreIds,
@@ -47,6 +49,7 @@ const seriesSchema = z.object({
   synopsis: optionalText,
   release_year: optionalYear,
   age_rating: z.string().trim().max(20).nullable().optional(),
+  trailer_url: z.string().trim().max(500).nullable().optional(),
   poster_path: fileField,
   genre_ids: genreIds,
 });
@@ -134,8 +137,10 @@ async function cleanupUploaded(
 
 /**
  * Aprova uma submissão: valida o payload, promove os ficheiros para os
- * buckets definitivos e cria o registo já PUBLICADO no catálogo.
- * Só marca como aprovada se a criação no catálogo correr bem.
+ * buckets definitivos e cria o registo no catálogo.
+ * Filme/Série são criados como RASCUNHO com o trailer — só o admin
+ * publica o conteúdo completo (YouTube/episódios). Livro/Autor publicam
+ * de imediato. Só marca como aprovada se a criação no catálogo correr bem.
  */
 export async function approveSubmission(id: string): Promise<ActionResult> {
   const guard = await requireAdmin();
@@ -183,11 +188,12 @@ export async function approveSubmission(id: string): Promise<ActionResult> {
           release_year: data.release_year ?? null,
           duration_minutes: data.duration_minutes ?? null,
           age_rating: data.age_rating ?? null,
-          youtube_url: data.youtube_url ?? null,
+          youtube_url: null,
+          trailer_url: data.trailer_url ?? data.youtube_url ?? null,
           poster_path: poster.path,
           rating: 0,
           access: "free",
-          status: "published",
+          status: "draft",
           is_featured: false,
         })
         .select("id")
@@ -231,10 +237,11 @@ export async function approveSubmission(id: string): Promise<ActionResult> {
           synopsis: data.synopsis ?? null,
           release_year: data.release_year ?? null,
           age_rating: data.age_rating ?? null,
+          trailer_url: data.trailer_url ?? null,
           poster_path: poster.path,
           rating: 0,
           access: "free",
-          status: "published",
+          status: "draft",
           is_featured: false,
         })
         .select("id")

@@ -41,6 +41,7 @@ const movieSchema = z.object({
   age_rating: z.string().max(20).nullable(),
   youtube_url: z.string().max(500).nullable(),
   trailer_url: z.string().max(500).nullable(),
+  video_path: z.string().max(500).nullable(),
   rating: ratingSchema,
   access: accessSchema,
   status: statusSchema,
@@ -57,6 +58,7 @@ const seriesSchema = z.object({
   synopsis: z.string().max(20000).nullable(),
   release_year: z.number().int().min(1900).max(2100).nullable(),
   age_rating: z.string().max(20).nullable(),
+  trailer_url: z.string().max(500).nullable(),
   rating: ratingSchema,
   access: accessSchema,
   status: statusSchema,
@@ -82,6 +84,7 @@ const episodeSchema = z.object({
   duration_minutes: z.number().int().min(1).max(10000).nullable(),
   poster_path: z.string().max(500).nullable(),
   youtube_url: z.string().max(500).nullable(),
+  video_path: z.string().max(500).nullable(),
   access: accessSchema,
   status: statusSchema,
 });
@@ -143,6 +146,7 @@ export async function saveMovie(input: MoviePayload): Promise<ActionResult> {
       "age_rating",
       "youtube_url",
       "trailer_url",
+      "video_path",
       "poster_path",
       "backdrop_path",
     ],
@@ -169,6 +173,7 @@ export async function saveMovie(input: MoviePayload): Promise<ActionResult> {
     age_rating: data.age_rating,
     youtube_url: data.youtube_url,
     trailer_url: data.trailer_url,
+    video_path: data.video_path,
     rating: data.rating,
     access: data.access,
     status: data.status,
@@ -178,13 +183,16 @@ export async function saveMovie(input: MoviePayload): Promise<ActionResult> {
   };
 
   let id = data.id;
-  let previous: { poster_path: string | null; backdrop_path: string | null } | null =
-    null;
+  let previous: {
+    poster_path: string | null;
+    backdrop_path: string | null;
+    video_path: string | null;
+  } | null = null;
 
   if (id) {
     const { data: existing } = await supabase
       .from("movies")
-      .select("poster_path, backdrop_path")
+      .select("poster_path, backdrop_path, video_path")
       .eq("id", id)
       .limit(1)
       .maybeSingle();
@@ -219,6 +227,9 @@ export async function saveMovie(input: MoviePayload): Promise<ActionResult> {
       previous.poster_path !== row.poster_path ? previous.poster_path : null,
       previous.backdrop_path !== row.backdrop_path ? previous.backdrop_path : null,
     ]);
+    if (previous.video_path && previous.video_path !== row.video_path) {
+      await removeMediaFiles(supabase, [previous.video_path]);
+    }
   }
 
   return ok(id);
@@ -231,7 +242,7 @@ export async function deleteMovie(id: string): Promise<ActionResult> {
 
   const { data: existing } = await supabase
     .from("movies")
-    .select("id, poster_path, backdrop_path")
+    .select("id, poster_path, backdrop_path, video_path")
     .eq("id", id)
     .limit(1)
     .maybeSingle();
@@ -241,6 +252,7 @@ export async function deleteMovie(id: string): Promise<ActionResult> {
   if (error) return dbError(error);
 
   await removeCovers(supabase, [existing.poster_path, existing.backdrop_path]);
+  await removeMediaFiles(supabase, [existing.video_path]);
   return ok(id);
 }
 
@@ -256,6 +268,7 @@ export async function saveSeries(input: SeriesPayload): Promise<ActionResult> {
   const raw = emptyToNull(trimPayload(input), [
     "synopsis",
     "age_rating",
+    "trailer_url",
     "poster_path",
     "backdrop_path",
   ]);
@@ -277,6 +290,7 @@ export async function saveSeries(input: SeriesPayload): Promise<ActionResult> {
     synopsis: data.synopsis,
     release_year: data.release_year,
     age_rating: data.age_rating,
+    trailer_url: data.trailer_url,
     rating: data.rating,
     access: data.access,
     status: data.status,
@@ -424,6 +438,7 @@ export async function saveEpisode(input: EpisodePayload): Promise<ActionResult> 
     "synopsis",
     "poster_path",
     "youtube_url",
+    "video_path",
   ]);
   const parsed = episodeSchema.safeParse(raw);
   if (!parsed.success) return fail("validation", firstIssue(parsed.error));
@@ -437,6 +452,7 @@ export async function saveEpisode(input: EpisodePayload): Promise<ActionResult> 
     duration_minutes: data.duration_minutes,
     poster_path: data.poster_path,
     youtube_url: data.youtube_url,
+    video_path: data.video_path,
     access: data.access,
     status: data.status,
   };
@@ -444,7 +460,7 @@ export async function saveEpisode(input: EpisodePayload): Promise<ActionResult> 
   if (data.id) {
     const { data: existing } = await supabase
       .from("episodes")
-      .select("poster_path")
+      .select("poster_path, video_path")
       .eq("id", data.id)
       .limit(1)
       .maybeSingle();
@@ -459,6 +475,9 @@ export async function saveEpisode(input: EpisodePayload): Promise<ActionResult> 
 
     if (existing && existing.poster_path !== row.poster_path) {
       await removeCovers(supabase, [existing.poster_path]);
+    }
+    if (existing && existing.video_path && existing.video_path !== row.video_path) {
+      await removeMediaFiles(supabase, [existing.video_path]);
     }
     return ok(data.id);
   }
@@ -479,7 +498,7 @@ export async function deleteEpisode(id: string): Promise<ActionResult> {
 
   const { data: existing } = await supabase
     .from("episodes")
-    .select("id, poster_path")
+    .select("id, poster_path, video_path")
     .eq("id", id)
     .limit(1)
     .maybeSingle();
@@ -489,6 +508,7 @@ export async function deleteEpisode(id: string): Promise<ActionResult> {
   if (error) return dbError(error);
 
   await removeCovers(supabase, [existing.poster_path]);
+  await removeMediaFiles(supabase, [existing.video_path]);
   return ok(id);
 }
 
