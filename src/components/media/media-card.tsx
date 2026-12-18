@@ -233,7 +233,6 @@ export function MediaCard({
                 src={`https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${ytId}&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&fs=0`}
                 title=""
                 tabIndex={-1}
-                loading="lazy"
                 className="pointer-events-none absolute left-1/2 top-1/2 h-[140%] w-[185%] -translate-x-1/2 -translate-y-1/2"
                 allow="autoplay; encrypted-media; picture-in-picture"
               />
@@ -257,7 +256,7 @@ export function MediaCard({
             )}
           >
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-black shadow-xl transition-transform duration-300 group-hover:scale-110">
-              {aspect === "book" ? (
+              {subtitleIcon === "book" || aspect === "book" ? (
                 <BookOpen size={20} aria-hidden="true" />
               ) : (
                 <Play size={20} fill="currentColor" aria-hidden="true" />

@@ -25,7 +25,7 @@ import {
 import { getMovieGenres, getRelatedMovies } from "@/lib/streaming-data";
 import { mediaFileUrl } from "@/lib/media-files";
 import { publicCoverUrl } from "@/lib/storage";
-import { formatMinutes } from "@/lib/format";
+import { formatMinutes, previewSource } from "@/lib/format";
 import type { Genre, Movie } from "@/types/database";
 
 type Props = {
@@ -310,7 +310,7 @@ export default async function MovieDetailPage({ params }: Props) {
                     title={item.title}
                     subtitle={item.release_year ? String(item.release_year) : null}
                     imageUrl={publicCoverUrl(item.poster_path)}
-                    previewUrl={item.trailer_url}
+                    previewUrl={previewSource(item)}
                     access={item.access}
                     rating={item.rating}
                   />

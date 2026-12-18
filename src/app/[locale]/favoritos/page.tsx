@@ -10,6 +10,7 @@ import { isLocale } from "@/i18n/config";
 import { localizeContentList } from "@/i18n/content";
 import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
+import { previewSource } from "@/lib/format";
 import { getFavoritesResolved } from "@/lib/streaming-data";
 import { publicCoverUrl } from "@/lib/storage";
 
@@ -114,7 +115,7 @@ export default async function FavoritesPage({ params }: Props) {
                         title={movie.title}
                         subtitle={movie.release_year ? String(movie.release_year) : null}
                         imageUrl={publicCoverUrl(movie.poster_path)}
-                        previewUrl={movie.trailer_url}
+                        previewUrl={previewSource(movie)}
                         access={movie.access}
                         rating={movie.rating}
                       />
@@ -135,7 +136,7 @@ export default async function FavoritesPage({ params }: Props) {
                         title={item.title}
                         subtitle={item.release_year ? String(item.release_year) : null}
                         imageUrl={publicCoverUrl(item.poster_path)}
-                        previewUrl={item.trailer_url}
+                        previewUrl={previewSource(item)}
                         access={item.access}
                         rating={item.rating}
                       />

@@ -13,7 +13,7 @@ import { localizeContentList, localizeGenres } from "@/i18n/content";
 import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
 import { getGenres, searchAll, type SearchResults, type SearchTipo } from "@/lib/queries";
-import { parsePage } from "@/lib/format";
+import { parsePage, previewSource } from "@/lib/format";
 import { publicCoverUrl } from "@/lib/storage";
 import type { Genre } from "@/types/database";
 
@@ -230,7 +230,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
                         title={movie.title}
                         subtitle={movie.release_year ? String(movie.release_year) : null}
                         imageUrl={publicCoverUrl(movie.poster_path)}
-                        previewUrl={movie.trailer_url}
+                        previewUrl={previewSource(movie)}
                         access={movie.access}
                         rating={movie.rating}
                       />
@@ -251,7 +251,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
                         title={item.title}
                         subtitle={item.release_year ? String(item.release_year) : null}
                         imageUrl={publicCoverUrl(item.poster_path)}
-                        previewUrl={item.trailer_url}
+                        previewUrl={previewSource(item)}
                         access={item.access}
                         rating={item.rating}
                       />

@@ -95,17 +95,59 @@ export function escapeLikeValue(value: string): string {
     .slice(0, 120);
 }
 
+/** Fonte para o preview no hover do card: trailer oficial e, na falta dele, o vídeo do título. */
+export function previewSource(item: {
+  trailer_url?: string | null;
+  youtube_url?: string | null;
+}): string | null {
+  return item.trailer_url ?? item.youtube_url ?? null;
+}
+
 export function extractYouTubeId(url: string): string | null {
+  const trimmed = url.trim();
+  if (trimmed === "") return null;
+  if (/^[\w-]{11}$/.test(trimmed)) return trimmed;
+
+  const isId = (value: string | null): value is string =>
+    Boolean(value && /^[\w-]{11}$/.test(value));
+
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.replace(/^www\./, "");
+    if (host === "youtu.be") {
+      const id = parsed.pathname.split("/").filter(Boolean)[0];
+      return isId(id ?? null) ? id : null;
+    }
+    if (
+      host === "youtube.com" ||
+      host === "m.youtube.com" ||
+      host === "music.youtube.com" ||
+      host === "youtube-nocookie.com"
+    ) {
+      const queryId = parsed.searchParams.get("v");
+      if (isId(queryId)) return queryId;
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      const first = parts[0];
+      if (
+        (first === "embed" || first === "shorts" || first === "live" || first === "v") &&
+        isId(parts[1] ?? null)
+      ) {
+        return parts[1];
+      }
+    }
+  } catch {
+    // URL inválida — cai para os padrões regulares abaixo.
+  }
+
   const patterns = [
-    /(?:youtube\.com\/watch\?v=)([\w-]{11})/,
+    /(?:youtube\.com\/watch\?(?:[^#]*&)?v=)([\w-]{11})/,
     /(?:youtu\.be\/)([\w-]{11})/,
     /(?:youtube\.com\/embed\/)([\w-]{11})/,
     /(?:youtube\.com\/shorts\/)([\w-]{11})/,
   ];
   for (const pattern of patterns) {
-    const match = url.match(pattern);
+    const match = trimmed.match(pattern);
     if (match) return match[1];
   }
-  if (/^[\w-]{11}$/.test(url)) return url;
   return null;
 }

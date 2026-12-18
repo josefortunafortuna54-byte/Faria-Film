@@ -17,6 +17,7 @@ import { isLocale } from "@/i18n/config";
 import { localizeContentList, localizeGenres, localizedTitle } from "@/i18n/content";
 import { createClient } from "@/lib/supabase/server";
 import { publicCoverUrl } from "@/lib/storage";
+import { previewSource } from "@/lib/format";
 import {
   getFeaturedTitles,
   getGenres,
@@ -220,7 +221,7 @@ export default async function HomePage({
     title: item.title,
     subtitle: item.release_year ? String(item.release_year) : null,
     imageUrl: publicCoverUrl(item.poster_path),
-    previewUrl: "trailer_url" in item ? item.trailer_url : null,
+    previewUrl: previewSource(item),
     rating: item.rating,
     genreIds: genreLinks.get(`${kind}-${item.id}`) ?? [],
   }));
@@ -333,7 +334,7 @@ export default async function HomePage({
                     title={movie.title}
                     subtitle={movie.release_year ? String(movie.release_year) : null}
                     imageUrl={publicCoverUrl(movie.poster_path)}
-                    previewUrl={movie.trailer_url}
+                    previewUrl={previewSource(movie)}
                     access={movie.access}
                     rating={movie.rating}
                   />
@@ -358,7 +359,7 @@ export default async function HomePage({
                     title={movie.title}
                     subtitle={movie.release_year ? String(movie.release_year) : null}
                     imageUrl={publicCoverUrl(movie.poster_path)}
-                    previewUrl={movie.trailer_url}
+                    previewUrl={previewSource(movie)}
                     access={movie.access}
                     rating={movie.rating}
                   />
@@ -391,6 +392,7 @@ export default async function HomePage({
                     imageUrl={publicCoverUrl(
                       item.backdrop_path ?? item.poster_path,
                     )}
+                    previewUrl={previewSource(item)}
                     access={item.access}
                     rating={item.rating}
                     aspect="landscape"

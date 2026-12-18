@@ -12,7 +12,7 @@ import { localizeContentList, localizeGenres } from "@/i18n/content";
 import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
 import { getGenres, listSeries } from "@/lib/queries";
-import { parsePage } from "@/lib/format";
+import { parsePage, previewSource } from "@/lib/format";
 import { publicCoverUrl } from "@/lib/storage";
 import type { Genre, Series } from "@/types/database";
 
@@ -187,7 +187,7 @@ export default async function SeriesPage({ params, searchParams }: Props) {
                     title={item.title}
                     subtitle={item.release_year ? String(item.release_year) : null}
                     imageUrl={publicCoverUrl(item.poster_path)}
-                    previewUrl={item.trailer_url}
+                    previewUrl={previewSource(item)}
                     access={item.access}
                     rating={item.rating}
                     priority={index < 4}

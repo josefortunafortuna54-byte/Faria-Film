@@ -12,7 +12,7 @@ import { localizeContentList, localizeGenres } from "@/i18n/content";
 import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
 import { getGenres, listMovies } from "@/lib/queries";
-import { parseMovieKind, parsePage } from "@/lib/format";
+import { parseMovieKind, parsePage, previewSource } from "@/lib/format";
 import { publicCoverUrl } from "@/lib/storage";
 import type { Genre, Movie, MovieKind } from "@/types/database";
 
@@ -227,7 +227,7 @@ export default async function MoviesPage({ params, searchParams }: Props) {
                     title={movie.title}
                     subtitle={movie.release_year ? String(movie.release_year) : null}
                     imageUrl={publicCoverUrl(movie.poster_path)}
-                    previewUrl={movie.trailer_url}
+                    previewUrl={previewSource(movie)}
                     access={movie.access}
                     rating={movie.rating}
                     priority={index < 4}

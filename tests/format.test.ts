@@ -11,6 +11,7 @@ import {
   formatProgress,
   formatUsd,
   parsePage,
+  previewSource,
   slugify,
 } from "../src/lib/format.ts";
 
@@ -189,5 +190,47 @@ describe("extractYouTubeId", () => {
     assert.equal(extractYouTubeId("https://example.com/video"), null);
     assert.equal(extractYouTubeId(""), null);
     assert.equal(extractYouTubeId("tooshort"), null);
+  });
+
+  it("extrai quando o id não é o primeiro parâmetro", () => {
+    assert.equal(
+      extractYouTubeId("https://www.youtube.com/watch?feature=share&v=dQw4w9WgXcQ"),
+      "dQw4w9WgXcQ",
+    );
+  });
+
+  it("extrai de youtube-nocookie.com e m.youtube.com", () => {
+    assert.equal(
+      extractYouTubeId("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"),
+      "dQw4w9WgXcQ",
+    );
+    assert.equal(
+      extractYouTubeId("https://m.youtube.com/watch?v=dQw4w9WgXcQ&t=42"),
+      "dQw4w9WgXcQ",
+    );
+  });
+});
+
+describe("previewSource", () => {
+  it("prefere o trailer oficial", () => {
+    assert.equal(
+      previewSource({
+        trailer_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        youtube_url: "https://youtu.be/abcdefghijk",
+      }),
+      "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    );
+  });
+
+  it("usa o vídeo do título quando não há trailer", () => {
+    assert.equal(
+      previewSource({ trailer_url: null, youtube_url: "https://youtu.be/abcdefghijk" }),
+      "https://youtu.be/abcdefghijk",
+    );
+  });
+
+  it("devolve null quando não há nenhuma fonte", () => {
+    assert.equal(previewSource({}), null);
+    assert.equal(previewSource({ trailer_url: null, youtube_url: null }), null);
   });
 });
