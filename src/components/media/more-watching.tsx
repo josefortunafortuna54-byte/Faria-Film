@@ -90,7 +90,11 @@ export function MoreWatching({
                 )}
                 <span className="absolute inset-0 flex items-center justify-center">
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white ring-1 ring-white/40 backdrop-blur-sm transition-transform duration-300 group-hover:scale-110 group-hover:bg-black/70">
-                    <Play size={14} fill="currentColor" aria-hidden="true" />
+                    {item.kind === "book" ? (
+                      <BookOpen size={14} aria-hidden="true" />
+                    ) : (
+                      <Play size={14} fill="currentColor" aria-hidden="true" />
+                    )}
                   </span>
                 </span>
                 {typeof item.progress === "number" && item.progress > 0 && (

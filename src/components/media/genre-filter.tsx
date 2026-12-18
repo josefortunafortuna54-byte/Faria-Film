@@ -36,6 +36,7 @@ export type BrowseItem = {
   title: string;
   subtitle: string | null;
   imageUrl: string | null;
+  previewUrl?: string | null;
   rating: number | null;
   genreIds: string[];
 };
@@ -158,6 +159,7 @@ export function BrowseSections({
                 title={item.title}
                 subtitle={item.subtitle}
                 imageUrl={item.imageUrl}
+                previewUrl={item.previewUrl ?? null}
                 rating={item.rating}
               />
             </CardSlot>

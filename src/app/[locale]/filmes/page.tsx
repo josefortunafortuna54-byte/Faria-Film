@@ -227,6 +227,7 @@ export default async function MoviesPage({ params, searchParams }: Props) {
                     title={movie.title}
                     subtitle={movie.release_year ? String(movie.release_year) : null}
                     imageUrl={publicCoverUrl(movie.poster_path)}
+                    previewUrl={movie.trailer_url}
                     access={movie.access}
                     rating={movie.rating}
                     priority={index < 4}

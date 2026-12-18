@@ -220,6 +220,7 @@ export default async function HomePage({
     title: item.title,
     subtitle: item.release_year ? String(item.release_year) : null,
     imageUrl: publicCoverUrl(item.poster_path),
+    previewUrl: "trailer_url" in item ? item.trailer_url : null,
     rating: item.rating,
     genreIds: genreLinks.get(`${kind}-${item.id}`) ?? [],
   }));
@@ -332,6 +333,7 @@ export default async function HomePage({
                     title={movie.title}
                     subtitle={movie.release_year ? String(movie.release_year) : null}
                     imageUrl={publicCoverUrl(movie.poster_path)}
+                    previewUrl={movie.trailer_url}
                     access={movie.access}
                     rating={movie.rating}
                   />
@@ -356,6 +358,7 @@ export default async function HomePage({
                     title={movie.title}
                     subtitle={movie.release_year ? String(movie.release_year) : null}
                     imageUrl={publicCoverUrl(movie.poster_path)}
+                    previewUrl={movie.trailer_url}
                     access={movie.access}
                     rating={movie.rating}
                   />

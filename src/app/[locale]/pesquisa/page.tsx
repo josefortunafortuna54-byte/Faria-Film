@@ -230,6 +230,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
                         title={movie.title}
                         subtitle={movie.release_year ? String(movie.release_year) : null}
                         imageUrl={publicCoverUrl(movie.poster_path)}
+                        previewUrl={movie.trailer_url}
                         access={movie.access}
                         rating={movie.rating}
                       />
@@ -250,6 +251,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
                         title={item.title}
                         subtitle={item.release_year ? String(item.release_year) : null}
                         imageUrl={publicCoverUrl(item.poster_path)}
+                        previewUrl={item.trailer_url}
                         access={item.access}
                         rating={item.rating}
                       />

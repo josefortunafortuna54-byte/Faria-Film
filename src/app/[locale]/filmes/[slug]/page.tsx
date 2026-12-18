@@ -310,6 +310,7 @@ export default async function MovieDetailPage({ params }: Props) {
                     title={item.title}
                     subtitle={item.release_year ? String(item.release_year) : null}
                     imageUrl={publicCoverUrl(item.poster_path)}
+                    previewUrl={item.trailer_url}
                     access={item.access}
                     rating={item.rating}
                   />
