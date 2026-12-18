@@ -1,7 +1,7 @@
 # Continuação — Faria Film (estado)
 
 > Exportado de: sessão opencode `ses_da2603f81ffew0O68EtLOqUA5Q` + trabalho posterior sobre capas + 16 mensagens 10/12/2026.
-> Data: 2026-12-10 · **Actualizado: 2026-12-18** (sessão opencode — extract WhatsApp 16-17/12 + `git pull` + reconstrução cronológica do extract)
+> Data: 2026-12-10 · **Actualizado: 2026-12-18** (extract reconstruído + push; 2.ª ronda capas/DOCX parada a meio)
 > Directório: `C:\Users\Noturno\Desktop\DEV\Faria-Film` → `C:\Users\Fortuna\Desktop\Nova pasta\Faria Film\faria-film`
 
 ## Objetivo geral
@@ -68,11 +68,19 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
   - Última mensagem do chat = 17/12 11:22 (nada mais novo às 01:06 de 18/12).
 - **Site**: link `XBH68apaA4k` **já está** no `seed.sql` (sinopse EN já lá) — sem alteração. **Poster PT/EN não está no chat** (não há imagem para lá das nossas) — pedir ao Fidel/procurar noutro canal. HandBrake = ferramenta, sem acção.
 - **Lacunas**: mensagens de 10/12 (livros 12–13) **não aparecem** no DOM actual (possivelmente apagadas) — conteúdo já no site e preservado em `chat.md`/`whatsapp/*.md`; 11/12 tem 1 registo de chamada; anomalia de separadores de data duplicados no DOM = artefacto de virtualização (diagnosticado, usar cronologia lógica).
+- **Commit/push da ronda**: `4a91839` (extract reconstruído + esta nota) — **push feito**.
+
+### Trabalho 18/12/2026 — 2.ª ronda (capas + DOCX, parada a meio)
+
+- **Capa Polyglots melhorada localmente**: `fetch-new-covers.js` gravou Amazon `I/71Vr7QUHFNL` = 126 KB (estava ~1500px SL). **Falta upload** para o bucket `covers` (service key, x-upsert).
+- **Capa 40 Days — fontes esgotadas** (mantém placeholder 406×500 / 26 KB local): Amazon `P/9371391421.01` devolve sempre a mesma 26 KB; `9789371391429` → GIF 43 B; OpenLibrary vazio; Google Books API *quota exceeded*; blueroseone 403. **ISBN correcto: 9789371391429** (antes estava guess ...426). Próxima hipótese: página Kinokuniya/WorldOfBooks/StrandBooks ou pedir ao Fidel.
+- **DOCX Fast and Pray — 2.ª tentativa**: script novo `FilmesConteudo/scripts/baixar/baixar-fast-and-pray.js` (CDP 9222). **Mensagem ENCONTRADA no DOM** (scroll localizou "Fast and Pray" — as msgs de 10/12 às vezes carregam), mas clique no `document-thumb` deu timeout 3× (viewer não abre / botão inacessível — mesmo problema antigo). Script fica pronto para retry com ajuste de selector.
+- **WhatsApp CDP**: reaberto com `node scripts/abrir/whatsapp.js` (perfil `FilmesConteudo/profile`, porta 9222) — pode ainda estar aberto.
 
 ### Pendente / bloqueado (excluindo DOCX→PDF)
 
-1. **DOCX `Fast and Pray (1) (1).docx`** — não descarregou do WhatsApp (viewer não expõe botão download estável). Guardar manualmente em `FilmesConteudo/extracao/Fidel Vado/documentos/Fast-and-Pray-40-days.docx` e upload para `media/livros/40-days-nights-prayer-fast-full-moon/livro-original.docx`.
-2. **Capa 40 Days** — placeholder 500px; rebuscar imagem melhor se houver fonte.
+1. **DOCX `Fast and Pray (1) (1).docx`** — mensagem visível no DOM mas download falha (thumb timeout). Retry: `node FilmesConteudo/scripts/baixar/baixar-fast-and-pray.js` (CDP 9222 tem de estar ativo); ou guardar manualmente em `FilmesConteudo/extracao/Fidel Vado/documentos/Fast-and-Pray-40-days.docx` e upload para `media/livros/40-days-nights-prayer-fast-full-moon/livro-original.docx`.
+2. **Capa 40 Days** — placeholder 406×500; fontes online esgotadas (ver 2.ª ronda); opções: Kinokuniya/outras livrarias, ou pedido ao Fidel. **ISBN 9789371391429**.
 3. **Capa de `fixing-women`** — sem fonte fiável.
 4. **Autores por confirmar**: `fixing-women` e `lets-have-a-baby-children-special` com `author_id = null`.
 5. **`plans` e `series` vazios** — pendente de preços/dados do utilizador.
@@ -81,7 +89,9 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 8. **Poster PT/EN** do «A virgem princesa» — Fidel disse ter mandado (17/12 11:22) mas **não está no chat**; pedir ou procurar noutro canal.
 9. **Nota de voz 16/12 22:23 (0:54)** — conteúdo não transcrito; pedir por texto se for informação útil.
 10. ~~**Extract WhatsApp**: reconstruir `mensagens.md`/`mensagens.json` em ordem cronológica~~ — **FEITO 18/12** (161 msgs, 10 secções; ver «Trabalho 18/12»).
-11. **`git push`** — pendente até terminar a ronda (após test/lint/build e alterações ao site, se houver).
+11. ~~**`git push`**~~ — **FEITO 18/12** (`4a91839` + follow-ups).
+12. **Upload capa Polyglots** (126 KB local) para bucket `covers` via service key.
+13. **`scripts/baixar/baixar-fast-and-pray.js`** — afinar selector do thumb/viewer e repetir.
 
 ## Decisões importantes
 
@@ -143,9 +153,9 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 
 ## Como retomar noutro chat
 
-> Continua o projecto Faria Film a partir de `CONTINUACAO.md`. Estado: 13 livros no remoto; pagamentos online (Stripe/PayPal/Multicaixa) + trailers de séries + es/fr **puxados dos colegas** (`0af40ab`, `npm install` feito); extract WhatsApp **reconstruído em ordem cronológica** (161 msgs / 10 secções, 18/12); test 97/97 ✓ lint ✓ build 129 rotas ✓; falta: poster PT/EN, DOCX 40 Days, capa fixing-women, autores/planos, vars Vercel, `git push` final. DOCX→PDF excluído.
+> Continua o projecto Faria Film a partir de `CONTINUACAO.md`. Estado: 13 livros no remoto; pagamentos online + trailers + es/fr dos colegas (`0af40ab`, `npm install` feito); extract WhatsApp **reconstruído e pushed** (`4a91839`, 161 msgs / 10 secções); test/lint/build ✓; 2.ª ronda **parada**: capa Polyglots melhorada local (falta upload), capa 40 Days sem fonte, DOCX Fast and Pray com script pronto mas download a falhar. Falta: poster PT/EN, capa fixing-women, autores/planos, vars Vercel. DOCX→PDF excluído.
 
-Passos rápidos: (1) `npm install` se o pull for novo, (2) verificar pendentes em cima, (3) `npm test && npm run lint && npm run build`, (4) actualizar esta nota, (5) `git push` quando a ronda terminar.
+Passos rápidos: (1) CDP WhatsApp: `node FilmesConteudo/scripts/abrir/whatsapp.js` se precisar, (2) pendentes 1–3 em cima (DOCX retry → `baixar-fast-and-pray.js`, upload capa Polyglots, capa 40 Days), (3) `npm test && npm run lint && npm run build` se houver alterações ao site, (4) actualizar esta nota, (5) commit + `git push`.
 
 Ou exporta a sessão:
 
