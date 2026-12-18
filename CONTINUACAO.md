@@ -1,7 +1,7 @@
 # Continuação — Faria Film (estado)
 
 > Exportado de: sessão opencode `ses_da2603f81ffew0O68EtLOqUA5Q` + trabalho posterior sobre capas + 16 mensagens 10/12/2026.
-> Data: 2026-12-10 · **Actualizado: 2026-12-16** (sessões `ses_d80dc930…`, `ses_d8042e7f…`)
+> Data: 2026-12-10 · **Actualizado: 2026-12-18** (sessão opencode — extract WhatsApp 16-17/12 + `git pull` + reconstrução cronológica do extract)
 > Directório: `C:\Users\Noturno\Desktop\DEV\Faria-Film` → `C:\Users\Fortuna\Desktop\Nova pasta\Faria Film\faria-film`
 
 ## Objetivo geral
@@ -57,6 +57,18 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 - **Polimento SEO/erros**: `src/app/not-found.tsx` (404 i18n via root-params), `src/app/[locale]/error.tsx` (boundary com retry), `src/app/robots.ts`, `src/app/sitemap.ts` (estáticos + slugs publicados), `metadataBase` no layout (via `src/lib/site.ts` — `siteBaseUrl` movido de `payments/config`).
 - **Limpeza**: SVGs default do Next removidos de `public/` (só `logo.png` + `favicon.ico`).
 
+### Trabalho 18/12/2026 (extract WhatsApp + git pull)
+
+- **`git pull` feito**: `a0a4ae5 → 0af40ab` (fast-forward, 3 commits dos colegas — pagamentos Stripe/PayPal/Multicaixa, trailers de séries, i18n es/fr, SEO). **`npm install` necessário** após o pull (42 pacotes novos: `stripe`, `@paypal/*`).
+- **Extract WhatsApp corrido** (`FilmesConteudo/scripts/extrair/extrair.js`, CDP 9222): `mensagens.json`/`mensagens.md` = 145 mensagens na altura (103 passo B + 42 órfãs desbaralhadas).
+- **Extract reconstruído em ordem cronológica** (`FilmesConteudo/scripts/extrair/reconstruir.js`): **161 mensagens, 10 secções com datas absolutas** — 02/12 (1), 03/12 (1), 04/12 projecto (36), 05/12 filmes+livros 1–3 (28), 06/12 livros 4–5 (14), 07/12 livros 6–9 (40), 08/12 livros 10–11 (17), 10/12 livros 12–13 (16, de `chat.md`), 16/12 chamadas+HandBrake (4), 17/12 placeholder+poster (4). Datas atribuídas por cronologia lógica (anomalia do DOM descartada); horários verificados ascendentes em todas as secções. Depois: `organizar.js` → `separar-por-data.js` → `organizar-links.js` corridos (textos/ = 10 ficheiros; links = 25 únicos — 13 YouTube, 11 lojas, 1 outro).
+- **Mensagens novas 16–17/12/2026** (detalhe completo em `FilmesConteudo/extracao/Fidel Vado/whatsapp/02_estado-18-12-2026.md`):
+  - 16/12: chamadas perdidas 11:24/11:27/17:34 (IN), 21:45 (OUT 12 min), foto OUT 22:06 + "Foto / Quanto a videos privados!" 22:07, link HandBrake 22:08 (IN), nota de voz 0:54 às 22:23 (IN, não transcrita).
+  - 17/12: chamadas 10:43/11:17 (OUT), "Bom dia irmão" 10:44 (OUT), YouTube `XBH68apaA4k` 11:21 (IN), "filme a virgem princesa em ingles" 11:21, "tambem ja mandei o poster em portugues e ingles" 11:22.
+  - Última mensagem do chat = 17/12 11:22 (nada mais novo às 01:06 de 18/12).
+- **Site**: link `XBH68apaA4k` **já está** no `seed.sql` (sinopse EN já lá) — sem alteração. **Poster PT/EN não está no chat** (não há imagem para lá das nossas) — pedir ao Fidel/procurar noutro canal. HandBrake = ferramenta, sem acção.
+- **Lacunas**: mensagens de 10/12 (livros 12–13) **não aparecem** no DOM actual (possivelmente apagadas) — conteúdo já no site e preservado em `chat.md`/`whatsapp/*.md`; 11/12 tem 1 registo de chamada; anomalia de separadores de data duplicados no DOM = artefacto de virtualização (diagnosticado, usar cronologia lógica).
+
 ### Pendente / bloqueado (excluindo DOCX→PDF)
 
 1. **DOCX `Fast and Pray (1) (1).docx`** — não descarregou do WhatsApp (viewer não expõe botão download estável). Guardar manualmente em `FilmesConteudo/extracao/Fidel Vado/documentos/Fast-and-Pray-40-days.docx` e upload para `media/livros/40-days-nights-prayer-fast-full-moon/livro-original.docx`.
@@ -66,6 +78,10 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 5. **`plans` e `series` vazios** — pendente de preços/dados do utilizador.
 6. **Livros sem `file_path`** (esperado sem DOCX→PDF): `threesome`, `fixing-women`, `wedding-day`, `marry-virgin-in-your-twenties`, `40-days-nights-prayer-fast-full-moon`.
 7. **Marcas/planos de pagamento AOA** vazios (ocultos por desenho).
+8. **Poster PT/EN** do «A virgem princesa» — Fidel disse ter mandado (17/12 11:22) mas **não está no chat**; pedir ou procurar noutro canal.
+9. **Nota de voz 16/12 22:23 (0:54)** — conteúdo não transcrito; pedir por texto se for informação útil.
+10. ~~**Extract WhatsApp**: reconstruir `mensagens.md`/`mensagens.json` em ordem cronológica~~ — **FEITO 18/12** (161 msgs, 10 secções; ver «Trabalho 18/12»).
+11. **`git push`** — pendente até terminar a ronda (após test/lint/build e alterações ao site, se houver).
 
 ## Decisões importantes
 
@@ -98,18 +114,24 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 - `scripts/fetch-new-covers.js` — capas Amazon/OpenLibrary dos livros novos.
 - `src/lib/storage.ts`, `src/lib/books-data.ts`, `src/lib/company.ts`.
 - `FilmesConteudo/chat.md` / `chat.txt` — export WhatsApp completo (fonte preferida).
-- `FilmesConteudo/extracao/Fidel Vado/whatsapp/` — extract + notas das 16 msgs novas.
+- `FilmesConteudo/extracao/Fidel Vado/whatsapp/` — extract + notas (01 = livros 10/12; **02 = estado extract 18/12**).
 - `FilmesConteudo/extracao/Fidel Vado/documentos/` — PDFs e DOCX originais.
 
 ## Próximos passos sugeridos
 
-1. Descarregar à mão o DOCX do 40 Days e carregar para o bucket `media`.
-2. Melhorar capa do 40 Days (500px).
-3. Pedir ao Fidel a **capa do Fixing Women**.
-4. Confirmar **autores** de `fixing-women` e `lets-have-a-baby`.
-5. Pedir **preços dos planos** e dados de **séries**.
-6. Quando quiser DOCX→PDF: LibreOffice via winget.
-7. Correr `npm test && npm run lint && npm run build` após qualquer alteração.
+1. ~~**Extract**: reconstruir `mensagens.md`/`mensagens.json` em ordem cronológica e correr os organizadores~~ — **FEITO 18/12**.
+2. Descarregar à mão o DOCX do 40 Days e carregar para o bucket `media`.
+3. Melhorar capa do 40 Days (500px).
+4. Pedir ao Fidel a **capa do Fixing Women** e o **poster PT/EN** do filme (diz ter mandado 17/12 — não chegou ao chat).
+5. Confirmar **autores** de `fixing-women` e `lets-have-a-baby`.
+6. Pedir **preços dos planos** e dados de **séries**.
+7. Quando quiser DOCX→PDF: LibreOffice via winget.
+8. Correr `npm test && npm run lint && npm run build` após qualquer alteração.
+9. Quando a ronda terminar: **`git push`**.
+
+### Verificações 18/12/2026 (após reconstrução)
+
+- `npm test` 97/97 ✓ · `npm run lint` 0 erros ✓ · `npm run build` 129 rotas, 0 avisos ✓ (requereu `npm install` primeiro pelas deps dos colegas).
 
 ## Inventario conversa (referência)
 
@@ -121,7 +143,9 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 
 ## Como retomar noutro chat
 
-> Continua o projecto Faria Film a partir de `CONTINUACAO.md`. Estado: 13 livros no remoto; migrações stripe+search-indexes aplicadas; polimento (404/error/sitemap/robots) feito; falta DOCX 40 Days + capa fixing-women + autores/planos + vars Vercel. DOCX→PDF excluído.
+> Continua o projecto Faria Film a partir de `CONTINUACAO.md`. Estado: 13 livros no remoto; pagamentos online (Stripe/PayPal/Multicaixa) + trailers de séries + es/fr **puxados dos colegas** (`0af40ab`, `npm install` feito); extract WhatsApp **reconstruído em ordem cronológica** (161 msgs / 10 secções, 18/12); test 97/97 ✓ lint ✓ build 129 rotas ✓; falta: poster PT/EN, DOCX 40 Days, capa fixing-women, autores/planos, vars Vercel, `git push` final. DOCX→PDF excluído.
+
+Passos rápidos: (1) `npm install` se o pull for novo, (2) verificar pendentes em cima, (3) `npm test && npm run lint && npm run build`, (4) actualizar esta nota, (5) `git push` quando a ronda terminar.
 
 Ou exporta a sessão:
 
