@@ -1,7 +1,7 @@
 # Continuação — Faria Film (estado)
 
 > Exportado de: sessão opencode `ses_da2603f81ffew0O68EtLOqUA5Q` + trabalho posterior sobre capas + 16 mensagens 10/12/2026.
-> Data: 2026-12-10 · **Actualizado: 2026-12-18** (extract reconstruído + push; 2.ª ronda capas/DOCX parada a meio)
+> Data: 2026-12-10 · **Actualizado: 2026-12-18** (3.ª ronda: pendentes 1/2/8/12/13 resolvidos; extrato bancário removido)
 > Directório: `C:\Users\Noturno\Desktop\DEV\Faria-Film` → `C:\Users\Fortuna\Desktop\Nova pasta\Faria Film\faria-film`
 
 ## Objetivo geral
@@ -17,7 +17,7 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 - **Storage livros**: 16/16 ficheiros originais + **PDF Polyglots** (13 MB) em `media/livros/polyglots-bible-study-book-of-mark/livro.pdf`.
 - **Contactos**: `src/lib/company.ts` — `filmesamc@gmail.com`, `+244 973 984 035`, PayPal `africandreaminvestments@gmail.com`.
 - **Página de contacto** actualizada (tel:/mailto:) + chaves i18n pt/en.
-- **Capas de filmes**: `a-virgem-princesa-africana` com poster+backdrop no bucket; restantes usam thumbs YouTube no seed.
+- **Capas de filmes**: `a-virgem-princesa-africana` — **poster = cartaz PT** (`001_image.jpg`, 720×1600) e **backdrop = cartaz EN** (`002_image.jpg`, 720×1600), ambos no bucket (corrigido 18/12 — antes o backdrop era o extrato bancário, removido). Restantes filmes usam thumbs YouTube no seed. Poster “novo” de 17/12 continua fora do chat (as versões de 04/12 são as válidas).
 - **Capas de livros — 12/13 carregadas** (`fixing-women` continua sem):
 
 | slug | resolução | origem |
@@ -32,15 +32,15 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 | learn-abc-countries-and-bible-sentences | 938×1500 | AbeBooks ISBN 9789357410076 |
 | lets-have-a-baby-children-special | 2550×3300 | extraída do PDF da conversa |
 | jesus-manual-of-life-family-unite | 1080×1200 | AbeBooks ISBN 9789370187375 |
-| **polyglots-bible-study-book-of-mark** | ~1500 (SL) | Amazon `I/71Vr7QUHFNL` |
-| **40-days-nights-prayer-fast-full-moon** | 500 (placeholder) | Amazon P/9371391421 — **melhorar se possível** |
+| **polyglots-bible-study-book-of-mark** | 126 KB (~1500 SL) | Amazon `I/71Vr7QUHFNL` — **upload feito** |
+| **40-days-nights-prayer-fast-full-moon** | **1217×1500** (115 KB) | AbeBooks `pictures.abebooks.com/isbn/9789371391429-us._SL1500_.jpg` — **upload feito 18/12** |
 
 ### Livros novos (10/12/2026 — 16 msgs WhatsApp)
 
 | # | slug | ficheiro | capa | autor | BD |
 |---|------|----------|------|-------|-----|
 | 12 | `polyglots-bible-study-book-mark` → `polyglots-bible-study-book-of-mark` | PDF 13 MB ✓ local + bucket `media` | ✓ bucket `covers` | A.D.I. Books | ✓ 201 |
-| 13 | `40-days-nights-prayer-fast-full-moon` | DOCX 694 kB — **não descarregado** (visualizador WA); `file_path = null` | ✓ (fraca) | Faria F. Valdemir | ✓ 201 |
+| 13 | `40-days-nights-prayer-fast-full-moon` | DOCX 710 kB ✓ local + bucket `media` (`livro-original.docx`) | ✓ **1217×1500** (AbeBooks) | Faria F. Valdemir | ✓ 201 |
 
 - Fonte: `FilmesConteudo/chat.md` / `chat.txt` (export oficial) + `whatsapp/01_novas-16-mensagens.md` + extract Playwright.
 - URLs públicas capas novas: GET 200.
@@ -70,28 +70,38 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 - **Lacunas**: mensagens de 10/12 (livros 12–13) **não aparecem** no DOM actual (possivelmente apagadas) — conteúdo já no site e preservado em `chat.md`/`whatsapp/*.md`; 11/12 tem 1 registo de chamada; anomalia de separadores de data duplicados no DOM = artefacto de virtualização (diagnosticado, usar cronologia lógica).
 - **Commit/push da ronda**: `4a91839` (extract reconstruído + esta nota) — **push feito**.
 
-### Trabalho 18/12/2026 — 2.ª ronda (capas + DOCX, parada a meio)
+### Trabalho 18/12/2026 — 2.ª ronda (capas + DOCX)
 
-- **Capa Polyglots melhorada localmente**: `fetch-new-covers.js` gravou Amazon `I/71Vr7QUHFNL` = 126 KB (estava ~1500px SL). **Falta upload** para o bucket `covers` (service key, x-upsert).
-- **Capa 40 Days — fontes esgotadas** (mantém placeholder 406×500 / 26 KB local): Amazon `P/9371391421.01` devolve sempre a mesma 26 KB; `9789371391429` → GIF 43 B; OpenLibrary vazio; Google Books API *quota exceeded*; blueroseone 403. **ISBN correcto: 9789371391429** (antes estava guess ...426). Próxima hipótese: página Kinokuniya/WorldOfBooks/StrandBooks ou pedir ao Fidel.
-- **DOCX Fast and Pray — 2.ª tentativa**: script novo `FilmesConteudo/scripts/baixar/baixar-fast-and-pray.js` (CDP 9222). **Mensagem ENCONTRADA no DOM** (scroll localizou "Fast and Pray" — as msgs de 10/12 às vezes carregam), mas clique no `document-thumb` deu timeout 3× (viewer não abre / botão inacessível — mesmo problema antigo). Script fica pronto para retry com ajuste de selector.
-- **WhatsApp CDP**: reaberto com `node scripts/abrir/whatsapp.js` (perfil `FilmesConteudo/profile`, porta 9222) — pode ainda estar aberto.
+- **Capa Polyglots**: Amazon `I/71Vr7QUHFNL` = 126 KB — **upload OK** (verificado remoto).
+- **DOCX Fast and Pray**: já existia local (`Fast-and-Pray-40-days.docx`, 710 458 B) e **já estava no bucket `media`** — pendentes 1/13 por verificar (download concluído em sessão anterior).
+- **Capa 40 Days**: fontes Amazon/OpenLibrary esgotadas na 2.ª ronda; **resolvido na 3.ª** via AbeBooks ISBN `9789371391429` (`_SL1500_` = 1217×1500).
+- **WhatsApp CDP**: `node FilmesConteudo/scripts/abrir/whatsapp.js` (perfil `FilmesConteudo/profile`, porta 9222).
+
+### Trabalho 18/12/2026 — 3.ª ronda (pendentes 1–13)
+
+- **P1 + P13 DOCX Fast and Pray**: **FEITO** — ficheiro local 710 458 B + remoto `media/livros/40-days-nights-prayer-fast-full-moon/livro-original.docx` (GET 200, mesmo tamanho). Script `baixar-fast-and-pray.js` já não é necessário para este ficheiro.
+- **P2 Capa 40 Days**: **FEITO** — AbeBooks ISBN `9789371391429` devolveu capa correcta («40 DAYS AND NIGHTS PRAYER FAST START AT FULL MOON», Faria f / Yeshua Nzambi) 1217×1500 / 115 KB; local + upload `covers` (200). Substituiu placeholder 406×500.
+- **P12 Upload Polyglots**: **FEITO** — remoto 126 353 B = local.
+- **P8 Poster PT/EN**: **FEITO (versões 04/12)** — `001_image.jpg` = cartaz PT → `poster.jpg`; `002_image.jpg` = cartaz EN → `backdrop.jpg` (local + remoto). **O backdrop anterior era o extrato bancário (`004_image.jpg`) — corrigido e ficheiro removido.** Reenvio de 17/12 continua fora do chat; pedir ao Fidel se houver versões mais novas.
+- **Extrato bancário removido**: `imagens/004_image.jpg` apagado; referências em `mensagens.json`/`mensagens.md`/`textos/03_04-12-2026.md` substituídas por «[imagem removida — extrato bancário]». `FilmesConteudo/` e `supabase/storage/` são gitignored — só o estado remoto/importa para o site.
+- **P3 Capa `fixing-women`**: **continua sem fonte** — imagens do DOCX são fotos pessoais (não capa); AbeBooks «Fixing Women Faria» devolve livros alheios (Mommy Mafia, etc.). Pedir ao Fidel.
+- **P4 Autores**: `fixing-women` e `lets-have-a-baby-children-special` continuam com `author_id = null` no remoto. Conversa não atribui autor explicitamente (seed diz «por confirmar»); `download-covers.js` sugere Faria Valdemiro / Fidelino mas é guess — **não aplicar sem confirmação**.
 
 ### Pendente / bloqueado (excluindo DOCX→PDF)
 
-1. **DOCX `Fast and Pray (1) (1).docx`** — mensagem visível no DOM mas download falha (thumb timeout). Retry: `node FilmesConteudo/scripts/baixar/baixar-fast-and-pray.js` (CDP 9222 tem de estar ativo); ou guardar manualmente em `FilmesConteudo/extracao/Fidel Vado/documentos/Fast-and-Pray-40-days.docx` e upload para `media/livros/40-days-nights-prayer-fast-full-moon/livro-original.docx`.
-2. **Capa 40 Days** — placeholder 406×500; fontes online esgotadas (ver 2.ª ronda); opções: Kinokuniya/outras livrarias, ou pedido ao Fidel. **ISBN 9789371391429**.
-3. **Capa de `fixing-women`** — sem fonte fiável.
-4. **Autores por confirmar**: `fixing-women` e `lets-have-a-baby-children-special` com `author_id = null`.
+1. ~~**DOCX `Fast and Pray (1) (1).docx`**~~ — **FEITO 18/12** (local + bucket `media`).
+2. ~~**Capa 40 Days**~~ — **FEITO 18/12** (AbeBooks 1217×1500).
+3. **Capa de `fixing-women`** — sem fonte fiável (DOCX sem capa; AbeBooks sem resultado). **Pedir ao Fidel.**
+4. **Autores por confirmar**: `fixing-women` e `lets-have-a-baby-children-special` com `author_id = null` — **pedir ao Fidel** (não guess).
 5. **`plans` e `series` vazios** — pendente de preços/dados do utilizador.
 6. **Livros sem `file_path`** (esperado sem DOCX→PDF): `threesome`, `fixing-women`, `wedding-day`, `marry-virgin-in-your-twenties`, `40-days-nights-prayer-fast-full-moon`.
 7. **Marcas/planos de pagamento AOA** vazios (ocultos por desenho).
-8. **Poster PT/EN** do «A virgem princesa» — Fidel disse ter mandado (17/12 11:22) mas **não está no chat**; pedir ou procurar noutro canal.
+8. ~~**Poster PT/EN** do «A virgem princesa»~~ — **FEITO 18/12** com as versões de 04/12 (PT=poster, EN=backdrop). Reenvio 17/12 não chegou ao chat — se Fidel tiver versões novas, substituir.
 9. **Nota de voz 16/12 22:23 (0:54)** — conteúdo não transcrito; pedir por texto se for informação útil.
 10. ~~**Extract WhatsApp**: reconstruir `mensagens.md`/`mensagens.json` em ordem cronológica~~ — **FEITO 18/12** (161 msgs, 10 secções; ver «Trabalho 18/12»).
 11. ~~**`git push`**~~ — **FEITO 18/12** (`4a91839` + follow-ups).
-12. **Upload capa Polyglots** (126 KB local) para bucket `covers` via service key.
-13. **`scripts/baixar/baixar-fast-and-pray.js`** — afinar selector do thumb/viewer e repetir.
+12. ~~**Upload capa Polyglots**~~ — **FEITO** (remoto = local 126 353 B).
+13. ~~**`scripts/baixar/baixar-fast-and-pray.js`**~~ — **N/A** (DOCX já obtido por outra via).
 
 ## Decisões importantes
 
@@ -130,18 +140,23 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 ## Próximos passos sugeridos
 
 1. ~~**Extract**: reconstruir `mensagens.md`/`mensagens.json` em ordem cronológica e correr os organizadores~~ — **FEITO 18/12**.
-2. Descarregar à mão o DOCX do 40 Days e carregar para o bucket `media`.
-3. Melhorar capa do 40 Days (500px).
-4. Pedir ao Fidel a **capa do Fixing Women** e o **poster PT/EN** do filme (diz ter mandado 17/12 — não chegou ao chat).
-5. Confirmar **autores** de `fixing-women` e `lets-have-a-baby`.
+2. ~~Descarregar DOCX do 40 Days e carregar para `media`~~ — **FEITO**.
+3. ~~Melhorar capa do 40 Days~~ — **FEITO** (AbeBooks 1217×1500).
+4. Pedir ao Fidel a **capa do Fixing Women** (e confirmar se há poster novo de 17/12).
+5. Confirmar **autores** de `fixing-women` e `lets-have-a-baby` com o Fidel.
 6. Pedir **preços dos planos** e dados de **séries**.
 7. Quando quiser DOCX→PDF: LibreOffice via winget.
-8. Correr `npm test && npm run lint && npm run build` após qualquer alteração.
-9. Quando a ronda terminar: **`git push`**.
+8. Correr `npm test && npm run lint && npm run build` após qualquer alteração ao site.
+9. Quando a ronda terminar: **`git push`** (só `CONTINUACAO.md` e código rastreado — storage/FilmesConteudo são gitignored).
 
 ### Verificações 18/12/2026 (após reconstrução)
 
 - `npm test` 97/97 ✓ · `npm run lint` 0 erros ✓ · `npm run build` 129 rotas, 0 avisos ✓ (requereu `npm install` primeiro pelas deps dos colegas).
+
+### Verificações 18/12/2026 (3.ª ronda — só storage/remoto, sem alterações de código)
+
+- Remoto verificado por HEAD: capa 40 Days 115 231 B · Polyglots 126 353 B · poster PT 103 966 B · backdrop EN 80 142 B · DOCX 40 Days 710 458 B · `fixing-women` cover = 404 (esperado).
+- Extrato bancário removido do extract local; backdrop remoto já não o contém.
 
 ## Inventario conversa (referência)
 
@@ -153,9 +168,9 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 
 ## Como retomar noutro chat
 
-> Continua o projecto Faria Film a partir de `CONTINUACAO.md`. Estado: 13 livros no remoto; pagamentos online + trailers + es/fr dos colegas (`0af40ab`, `npm install` feito); extract WhatsApp **reconstruído e pushed** (`4a91839`, 161 msgs / 10 secções); test/lint/build ✓; 2.ª ronda **parada**: capa Polyglots melhorada local (falta upload), capa 40 Days sem fonte, DOCX Fast and Pray com script pronto mas download a falhar. Falta: poster PT/EN, capa fixing-women, autores/planos, vars Vercel. DOCX→PDF excluído.
+> Continua o projecto Faria Film a partir de `CONTINUACAO.md`. Estado: 13 livros no remoto; pagamentos online + trailers + es/fr dos colegas (`0af40ab`); extract WhatsApp reconstruído (`4a91839`); **3.ª ronda 18/12 fechada**: DOCX 40 Days ✓ media, capa 40 Days 1217×1500 ✓, Polyglots upload ✓, poster PT/backdrop EN corrigidos (extrato bancário removido). Pendentes abertos: capa `fixing-women`, autores (2), planos/séries, nota de voz, vars Vercel. DOCX→PDF excluído. `supabase/storage/` e `FilmesConteudo/` são gitignored (só remoto importa para capas).
 
-Passos rápidos: (1) CDP WhatsApp: `node FilmesConteudo/scripts/abrir/whatsapp.js` se precisar, (2) pendentes 1–3 em cima (DOCX retry → `baixar-fast-and-pray.js`, upload capa Polyglots, capa 40 Days), (3) `npm test && npm run lint && npm run build` se houver alterações ao site, (4) actualizar esta nota, (5) commit + `git push`.
+Passos rápidos: (1) pedir ao Fidel capa Fixing Women + autores + preços, (2) se precisar CDP WhatsApp: `node FilmesConteudo/scripts/abrir/whatsapp.js`, (3) `npm test && npm run lint && npm run build` se houver alterações ao site, (4) actualizar esta nota, (5) commit + `git push`.
 
 Ou exporta a sessão:
 
