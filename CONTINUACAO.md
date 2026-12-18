@@ -1,7 +1,7 @@
 # Continuação — Faria Film (estado)
 
 > Exportado de: sessão opencode `ses_da2603f81ffew0O68EtLOqUA5Q` + trabalho posterior sobre capas + 16 mensagens 10/12/2026.
-> Data: 2026-12-10 · **Actualizado: 2026-12-18** (3.ª ronda: pendentes 1/2/8/12/13 resolvidos; extrato bancário removido)
+> Data: 2026-12-10 · **Actualizado: 2026-12-18** (3.ª ronda: pendentes 1/2/8/12/13 resolvidos; extrato bancário removido; push `9d7c852`)
 > Directório: `C:\Users\Noturno\Desktop\DEV\Faria-Film` → `C:\Users\Fortuna\Desktop\Nova pasta\Faria Film\faria-film`
 
 ## Objetivo geral
@@ -158,6 +158,12 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 - Remoto verificado por HEAD: capa 40 Days 115 231 B · Polyglots 126 353 B · poster PT 103 966 B · backdrop EN 80 142 B · DOCX 40 Days 710 458 B · `fixing-women` cover = 404 (esperado).
 - Extrato bancário removido do extract local; backdrop remoto já não o contém.
 
+### Verificações 18/12/2026 (após rebase + push)
+
+- `git pull --rebase` integrou 3 commits dos colegas (`6eca7de`, `1668cf9`, `3991bfa` — auth redirects, media card hover, trailer fallback) sem conflitos; **push `9d7c852` OK** (main = origin/main).
+- `npm test` **102/102** ✓ (5 testes novos de `format` vindos dos colegas) · `npm run lint` 0 erros ✓ · `npm run build` 129 rotas, 0 avisos ✓.
+- `package.json`/`package-lock.json` inalterados pelos colegas — `npm install` não foi preciso nesta ronda.
+
 ## Inventario conversa (referência)
 
 - **8 filmes** (12 links YouTube = 8 filmes + 4 trailers).
@@ -168,7 +174,7 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 
 ## Como retomar noutro chat
 
-> Continua o projecto Faria Film a partir de `CONTINUACAO.md`. Estado: 13 livros no remoto; pagamentos online + trailers + es/fr dos colegas (`0af40ab`); extract WhatsApp reconstruído (`4a91839`); **3.ª ronda 18/12 fechada**: DOCX 40 Days ✓ media, capa 40 Days 1217×1500 ✓, Polyglots upload ✓, poster PT/backdrop EN corrigidos (extrato bancário removido). Pendentes abertos: capa `fixing-women`, autores (2), planos/séries, nota de voz, vars Vercel. DOCX→PDF excluído. `supabase/storage/` e `FilmesConteudo/` são gitignored (só remoto importa para capas).
+> Continua o projecto Faria Film a partir de `CONTINUACAO.md`. Estado: 13 livros no remoto; pagamentos online + trailers + es/fr dos colegas (`0af40ab`); extract WhatsApp reconstruído (`4a91839`); **3.ª ronda 18/12 fechada e pushed (`9d7c852`)**: DOCX 40 Days ✓ media, capa 40 Days 1217×1500 ✓, Polyglots upload ✓, poster PT/backdrop EN corrigidos (extrato bancário removido); rebase com commits dos colegas (`3991bfa`) validado com 102/102 testes. Pendentes abertos: capa `fixing-women`, autores (2), planos/séries, nota de voz, vars Vercel. DOCX→PDF excluído. `supabase/storage/` e `FilmesConteudo/` são gitignored (só remoto importa para capas).
 
 Passos rápidos: (1) pedir ao Fidel capa Fixing Women + autores + preços, (2) se precisar CDP WhatsApp: `node FilmesConteudo/scripts/abrir/whatsapp.js`, (3) `npm test && npm run lint && npm run build` se houver alterações ao site, (4) actualizar esta nota, (5) commit + `git push`.
 
