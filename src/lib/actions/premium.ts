@@ -33,7 +33,7 @@ export async function subscribeToPlan(formData: FormData): Promise<void> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect(localePath(locale, "/entrar"));
+  if (!user) redirect(localePath(locale, `/entrar?next=${encodeURIComponent(localePath(locale, `/premium/checkout/${parsed.data.planId}`))}`));
 
   const plan = await getActivePlanById(supabase, parsed.data.planId);
   if (!plan) redirect(home);

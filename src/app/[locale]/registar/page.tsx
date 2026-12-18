@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { UserPlus, Mail, Lock, User } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -31,9 +32,17 @@ function mapAuthError(message: string, fallback: string): string {
   return fallback;
 }
 
-export default function RegisterPage() {
+function safeNext(value: string | null, fallback: string): string {
+  if (!value) return fallback;
+  if (!value.startsWith("/") || value.startsWith("//")) return fallback;
+  return value;
+}
+
+function RegisterInner() {
   const dict = useDict();
   const locale = useLocale();
+  const searchParams = useSearchParams();
+  const nextPath = safeNext(searchParams.get("next"), localePath(locale, "/"));
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -96,7 +105,7 @@ export default function RegisterPage() {
         setNotice(dict.auth.confirmEmail);
         return;
       }
-      window.location.href = localePath(locale, "/");
+      window.location.href = nextPath;
     } catch {
       setError(dict.auth.genericError);
     } finally {
@@ -223,7 +232,7 @@ export default function RegisterPage() {
         <p className="mt-6 text-center text-sm text-mist-400">
           {dict.auth.hasAccount}{" "}
           <Link
-            href={localePath(locale, "/entrar")}
+            href={localePath(locale, `/entrar?next=${encodeURIComponent(nextPath)}`)}
             className="font-semibold text-brand-400 transition-colors hover:text-brand-500"
           >
             {dict.auth.loginButton}
@@ -231,5 +240,13 @@ export default function RegisterPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense>
+      <RegisterInner />
+    </Suspense>
   );
 }

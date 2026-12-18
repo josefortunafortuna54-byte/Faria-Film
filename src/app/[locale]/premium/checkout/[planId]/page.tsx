@@ -50,7 +50,7 @@ export default async function CheckoutPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect(localePath(locale, "/entrar"));
+  if (!user) redirect(localePath(locale, `/entrar?next=${encodeURIComponent(localePath(locale, `/premium/checkout/${planId}`))}`));
 
   const plan = await getActivePlanById(supabase, planId);
   if (!plan) notFound();

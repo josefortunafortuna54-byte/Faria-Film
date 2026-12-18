@@ -54,7 +54,7 @@ export default async function FavoritesPage({ params }: Props) {
     failed = true;
   }
 
-  if (needsLogin) redirect(href("/entrar"));
+  if (needsLogin) redirect(localePath(locale, `/entrar?next=${encodeURIComponent(href("/favoritos"))}`));
 
   if (failed || !favorites) {
     return (

@@ -55,7 +55,7 @@ export default async function HistoryPage({ params, searchParams }: Props) {
     failed = true;
   }
 
-  if (needsLogin) redirect(href("/entrar"));
+  if (needsLogin) redirect(localePath(locale, `/entrar?next=${encodeURIComponent(href("/historico"))}`));
 
   async function handleClear() {
     "use server";

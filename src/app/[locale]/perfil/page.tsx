@@ -40,7 +40,7 @@ export default async function ProfilePage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect(localePath(locale, "/entrar"));
+  if (!user) redirect(localePath(locale, `/entrar?next=${encodeURIComponent(localePath(locale, "/perfil"))}`));
 
   const [
     { data: profileRow },

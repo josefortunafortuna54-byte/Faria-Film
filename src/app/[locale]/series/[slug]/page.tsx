@@ -258,7 +258,7 @@ export default async function SeriesDetailPage({ params, searchParams }: Props) 
                 <p className="max-w-md text-base font-semibold text-white">
                   {userId ? dict.streaming.premiumToWatch : dict.streaming.loginToWatch}
                 </p>
-                <Link href={href(userId ? "/premium" : "/entrar")}>
+                <Link href={userId ? href("/premium") : localePath(locale, `/entrar?next=${encodeURIComponent(localePath(locale, `/series/${series.slug}`))}`)}>
                   <Button size="lg">
                     {userId ? dict.premium.subscribe : dict.nav.login}
                   </Button>

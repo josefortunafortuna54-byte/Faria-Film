@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { useDict, useLocale, localePath } from "@/i18n/LocaleProvider";
@@ -25,6 +25,7 @@ export function FavoriteButton({
   const dict = useDict();
   const locale = useLocale();
   const router = useRouter();
+  const pathname = usePathname();
   const [favorite, setFavorite] = useState(initialFavorite);
   const [busy, setBusy] = useState(false);
 
@@ -36,7 +37,7 @@ export function FavoriteButton({
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) {
-      router.push(localePath(locale, "/entrar"));
+      router.push(localePath(locale, `/entrar?next=${encodeURIComponent(pathname)}`));
       return;
     }
 

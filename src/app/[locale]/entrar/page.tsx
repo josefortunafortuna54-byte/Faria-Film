@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { LogIn, Mail, Lock } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -52,9 +53,17 @@ function GoogleIcon() {
   );
 }
 
-export default function LoginPage() {
+function safeNext(value: string | null, fallback: string): string {
+  if (!value) return fallback;
+  if (!value.startsWith("/") || value.startsWith("//")) return fallback;
+  return value;
+}
+
+function LoginInner() {
   const dict = useDict();
   const locale = useLocale();
+  const searchParams = useSearchParams();
+  const nextPath = safeNext(searchParams.get("next"), localePath(locale, "/"));
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -103,7 +112,7 @@ export default function LoginPage() {
         setError(resolveError(mapAuthError(authError.message, dict.auth.genericError)));
         return;
       }
-      window.location.href = localePath(locale, "/");
+      window.location.href = nextPath;
     } catch {
       setError(dict.auth.genericError);
     } finally {
@@ -116,11 +125,10 @@ export default function LoginPage() {
     setPendingGoogle(true);
     try {
       const supabase = createClient();
-      const next = localePath(locale, "/");
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
         },
       });
       if (oauthError) setError(dict.auth.genericError);
@@ -222,7 +230,7 @@ export default function LoginPage() {
         <p className="mt-6 text-center text-sm text-mist-400">
           {dict.auth.noAccount}{" "}
           <Link
-            href={localePath(locale, "/registar")}
+            href={localePath(locale, `/registar?next=${encodeURIComponent(nextPath)}`)}
             className="font-semibold text-brand-400 transition-colors hover:text-brand-500"
           >
             {dict.auth.registerButton}
@@ -230,5 +238,13 @@ export default function LoginPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginInner />
+    </Suspense>
   );
 }

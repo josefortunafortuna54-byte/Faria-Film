@@ -233,7 +233,7 @@ export default async function MovieDetailPage({ params }: Props) {
               <p className="max-w-md text-base font-semibold text-white">
                 {userId ? dict.streaming.premiumToWatch : dict.streaming.loginToWatch}
               </p>
-              <Link href={href(userId ? "/premium" : "/entrar")}>
+              <Link href={userId ? href("/premium") : localePath(locale, `/entrar?next=${encodeURIComponent(localePath(locale, `/filmes/${movie.slug}`))}`)}>
                 <Button size="lg">
                   {userId ? dict.premium.subscribe : dict.nav.login}
                 </Button>

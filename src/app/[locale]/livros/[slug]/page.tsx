@@ -246,7 +246,7 @@ export default async function BookDetailPage({ params }: Props) {
                 <p className="text-base font-semibold text-white">
                   {userId ? dict.books.premiumToRead : dict.books.loginToRead}
                 </p>
-                <Link href={href(userId ? "/premium" : "/entrar")}>
+                <Link href={userId ? href("/premium") : localePath(locale, `/entrar?next=${encodeURIComponent(localePath(locale, `/livros/${book.slug}`))}`)}>
                   <Button size="lg">
                     {userId ? dict.premium.subscribe : dict.nav.login}
                   </Button>
