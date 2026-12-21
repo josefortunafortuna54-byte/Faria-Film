@@ -95,6 +95,7 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 - **Previews YouTube removidos do `media-card`** (só ficheiros próprios fazem hover-preview) — o embed não pode expor vídeo/canal fora do paywall. `youtube-player` com `iv_load_policy=3&playsinline=1`.
 - **Novo plano «Vez única»**: 1 500 AOA / 24 h (`seed.sql` + `scripts/seed-plans-remote.js`, já semado no remoto — 4 planos activos). Plural «dia/dias» corrigido (`premium.day` em pt/en/es/fr).
 - **Séries**: continua 0 registos no remoto (depende do cliente).
+- **Deploy de produção (21/12)**: https://faria-film.vercel.app — projecto Vercel `samas-projects-9fc3c506/faria-film`, CLI autenticado (`jeronimosamaina239898-7469`), env vars de produção definidas (Supabase + admin + `NEXT_PUBLIC_SITE_URL`), Google OAuth activo no Supabase. Verificado no ar: `/`, `/pt`, `/en`, filmes/livros/premium/séries/entrar, robots, sitemap = 200; plano «Vez única» visível; 8 capas `covers` e 0 `i.ytimg.com`. **Sem chaves Stripe/PayPal/Multicaixa** (checkout inoperante até chegarem). Redirect URLs do Auth só se confirmam no dashboard.
 - **Verificações 21/12**: `npm test` **102/102** ✓ · `npm run lint` 0 erros ✓ · `npm run build` 0 erros/0 avisos ✓ · remoto verificado (access, posters, planos).
 
 ### Pendente / bloqueado (excluindo DOCX→PDF)
@@ -130,6 +131,7 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 ## Credenciais / config
 
 - `.env.local` (gitignored) tem `NEXT_PUBLIC_SUPABASE_URL`, anon key e `SUPABASE_SERVICE_ROLE_KEY`.
+- **AVISO 21/12**: `ADMIN_ACCESS_PASSWORD` em `.env.local` está com um valor curto (`239898`, 6 caracteres) e **diferente** do que está no Vercel (valor secreto definido a 18/12). Definir o mesmo valor nos dois lotes — o painel /admin usa-o.
 - Ref projecto: `cgpbmuxklmggcxjkdsru`.
 
 ## Ficheiros relevantes
@@ -184,9 +186,9 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 
 ## Como retomar noutro chat
 
-> Continua o projecto Faria Film a partir de `CONTINUACAO.md`. Estado: 13 livros + 8 filmes no remoto, **tudo `premium`** (paywall total); capas dos filmes próprias no bucket `covers` (9/9 GET 200); 4 planos semados (inclui «Vez única» 1 500 AOA/24 h, por confirmar); trailers de filmes/séries só para subscritores; previews YouTube removidos do hover. 4.ª ronda 21/12 fechada. Pendentes abertos: capa `fixing-women`, autores (2), preços oficiais, séries, morada/conta AOA, nota de voz, vars Vercel. DOCX→PDF excluído. `supabase/storage/` e `FilmesConteudo/` são gitignored (só remoto importa para capas).
+> Continua o projecto Faria Film a partir de `CONTINUACAO.md`. Estado: 13 livros + 8 filmes no remoto, **tudo `premium`** (paywall total); capas dos filmes próprias no bucket `covers` (9/9 GET 200); 4 planos semados (inclui «Vez única» 1 500 AOA/24 h, por confirmar); trailers de filmes/séries só para subscritores; previews YouTube removidos do hover. 4.ª ronda 21/12 fechada e **deploy de produção no ar** (https://faria-film.vercel.app). Pendentes abertos: capa `fixing-women`, autores (2), preços oficiais, séries, morada/conta AOA, **chaves Stripe/PayPal/Multicaixa**, redirect URLs do Auth, nota de voz. DOCX→PDF excluído. `supabase/storage/` e `FilmesConteudo/` são gitignored (só remoto importa para capas).
 
-Passos rápidos: (1) pedir ao Fidel capa Fixing Women + autores + preços + séries (ver `PEDIDO-CLIENTE.md`), (2) se precisar CDP WhatsApp: `node FilmesConteudo/scripts/abrir/whatsapp.js`, (3) `npm test && npm run lint && npm run build` se houver alterações ao site, (4) actualizar esta nota, (5) commit + `git push`.
+Passos rápidos: (1) pedir ao Fidel capa Fixing Women + autores + preços + séries + chaves de pagamento (ver `PEDIDO-CLIENTE.md`), (2) deploy: `npx vercel --prod` (projecto já ligado; variáveis já no Vercel), (3) se precisar CDP WhatsApp: `node FilmesConteudo/scripts/abrir/whatsapp.js`, (4) `npm test && npm run lint && npm run build` se houver alterações ao site, (5) actualizar esta nota, (6) commit + `git push`.
 
 Ou exporta a sessão:
 

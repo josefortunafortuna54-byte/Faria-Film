@@ -42,15 +42,16 @@
 
 ## 4. Fica do nosso lado (não depende do cliente)
 
-- [ ] Definir variáveis de ambiente no **Vercel**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_ACCESS_PASSWORD` (48 hex, já em `.env.local`), `ADMIN_EMAIL`, `NEXT_PUBLIC_SITE_URL` (ver `.env.example`)
-- [ ] Confirmar **Redirect URLs** do Supabase (`/auth/callback`) e provider **Google OAuth** em produção
-- [ ] Fazer **deploy** e testar de ponta a ponta: registo/login Google, checkout real (Stripe/PayPal/Multicaixa), webhook, paywall, admin
+- [x] Definir variáveis de ambiente no **Vercel** — feito 21/12: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_ACCESS_PASSWORD`, `ADMIN_EMAIL`, `NEXT_PUBLIC_SITE_URL=https://faria-film.vercel.app` (Stripe/PayPal/Multicaixa continuam por definir)
+- [ ] Confirmar **Redirect URLs / Site URL** do Supabase (`https://faria-film.vercel.app/auth/callback`) no dashboard — Google OAuth já está activado ✓
+- [x] **Deploy de produção** — feito 21/12: https://faria-film.vercel.app (200 em `/`, `/pt`, `/en`, filmes, livros, premium, séries, entrar, robots, sitemap; plano «Vez única» e capas próprias confirmados no ar)
+- [ ] Testar de ponta a ponta depois das chaves de pagamento: registo/login Google, checkout (Stripe/PayPal/Multicaixa), webhook, paywall, admin
 - [ ] Rever textos legais depois da morada da empresa chegar
-- [ ] Limpar ficheiros avulsos não rastreados (`i.txt`, `ia.txt`, captura de ecrã) — não devem seguir para o repositório
+- [x] Limpar ficheiros avulsos não rastreados (`i.txt`, `ia.txt`, capturas) — feito 21/12
 
 ## 5. Registo de estado (21/12/2026)
 
 - Testes **102/102** ✓ · Lint **0 erros** ✓ · Build **129 rotas, 0 avisos** ✓
-- Último commit: `dc011c2` (main = origin/main) — paywall total (8 filmes + 13 livros `premium`), capas próprias dos filmes no bucket `covers` (9/9 GET 200), plano «Vez única» 1 500 AOA/24 h semado, trailers só para subscritores, previews YouTube removidos
-- Pendentes anteriores já fechados: DOCX 40 Days, capa 40 Days, upload Polyglots, poster PT/backdrop EN (extrato bancário removido), extract WhatsApp cronológico, migrations Stripe/search-indexes
+- **Deploy de produção no ar**: https://faria-film.vercel.app (projecto Vercel `samas-projects-9fc3c506/faria-film`, CLI autenticado, env vars de produção definidas)
+- Pendentes anteriores já fechados: DOCX 40 Days, capa 40 Days, upload Polyglots, poster PT/backdrop EN (extrato bancário removido), extract WhatsApp cronológico, migrations Stripe/search-indexes, paywall total, capas dos filmes próprias
 - DOCX→PDF: **excluído a pedido do utilizador**
