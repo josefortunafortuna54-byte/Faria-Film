@@ -11,6 +11,7 @@ const url = env.NEXT_PUBLIC_SUPABASE_URL;
 const key = env.SUPABASE_SERVICE_ROLE_KEY;
 
 const plans = [
+  { name: "Vez única", description: "Acesso total por 24 horas — para quem vai ver uma só vez.", price: 1500.0, currency: "AOA", duration_days: 1, features: ["Acesso total a filmes e livros por 24 horas", "Sem compromisso — paga só o que usa"], is_active: true, is_most_popular: false, sort_order: 0 },
   { name: "Mensal", description: "Acesso premium durante 30 dias.", price: 5000.0, currency: "AOA", duration_days: 30, features: ["Catálogo completo de filmes e livros", "Leitura sem limites", "Sem interrupções"], is_active: true, is_most_popular: false, sort_order: 1 },
   { name: "Trimestral", description: "Acesso premium durante 90 dias. Poupa mais.", price: 12000.0, currency: "AOA", duration_days: 90, features: ["Catálogo completo de filmes e livros", "Leitura sem limites", "Melhor preço por mês"], is_active: true, is_most_popular: true, sort_order: 2 },
   { name: "Mensal (USD)", description: "Acesso premium durante 30 dias.", price: 5.0, currency: "USD", duration_days: 30, features: ["Catálogo completo de filmes e livros", "Leitura sem limites", "Sem interrupções"], is_active: true, is_most_popular: false, sort_order: 3 },

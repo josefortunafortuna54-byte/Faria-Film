@@ -156,7 +156,8 @@
     "noPlans": "Plans unavailable right now.",
     "duration": "Duration",
     "features": "Includes",
-    "days": "days"
+    "days": "days",
+    "day": "day"
   },
   "checkout": {
     "title": "Checkout",

@@ -156,7 +156,8 @@
     "noPlans": "Planos indisponíveis no momento.",
     "duration": "Duração",
     "features": "Inclui",
-    "days": "dias"
+    "days": "dias",
+    "day": "dia"
   },
   "checkout": {
     "title": "Finalizar compra",

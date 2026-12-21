@@ -107,7 +107,7 @@ export function SeasonsManager({
       poster: null,
       youtube: "",
       video: null,
-      access: "free",
+      access: "premium",
       status: "draft",
     });
   }

@@ -63,6 +63,13 @@ on conflict do nothing;
 
 insert into public.plans
   (name, description, price, currency, duration_days, features, is_active, is_most_popular, sort_order)
+select 'Vez única', 'Acesso total por 24 horas — para quem vai ver uma só vez.', 1500.00, 'AOA', 1,
+       '["Acesso total a filmes e livros por 24 horas", "Sem compromisso — paga só o que usa"]'::jsonb,
+       true, false, 0
+where not exists (select 1 from public.plans where name = 'Vez única' and currency = 'AOA');
+
+insert into public.plans
+  (name, description, price, currency, duration_days, features, is_active, is_most_popular, sort_order)
 select 'Mensal', 'Acesso premium durante 30 dias.', 5000.00, 'AOA', 30,
        '["Catálogo completo de filmes e livros", "Leitura sem limites", "Sem interrupções"]'::jsonb,
        true, false, 1
@@ -86,7 +93,7 @@ where not exists (select 1 from public.plans where name = 'Mensal (USD)' and cur
 -- ----------------------------------------------------------------------------
 -- 3. FILMES — catálogo real (canal: amor a Jesus e ao proximo / Turma dos bonecos)
 -- ----------------------------------------------------------------------------
--- posters: thumbnail YouTube enquanto não houver capa no bucket "covers".
+-- posters: capas próprias no bucket "covers" (migradas de i.ytimg.com a 21/12/2026).
 -- títulos confirmados nos títulos reais dos vídeos (YouTube oEmbed).
 
 insert into public.movies
@@ -102,84 +109,84 @@ values
     'filmes/a-virgem-princesa-africana/backdrop.jpg',
     'https://www.youtube.com/watch?v=XBH68apaA4k',
     'https://www.youtube.com/watch?v=PuQt-dOqD00',
-    0, 'free', 'published', true
+    0, 'premium', 'published', true
   ),
   (
     'Top dos mais queridos de semba e Campeonato de oração',
     'top-mais-queridos-semba-campeonato-oracao',
     'Top dos mais queridos de semba e Campeonato de oração (Turma dos bonecos).',
     null, null, null,
-    'https://i.ytimg.com/vi/-8dllCqyWnk/hqdefault.jpg',
+    'filmes/top-mais-queridos-semba-campeonato-oracao/poster.jpg',
     null,
     'https://www.youtube.com/watch?v=-8dllCqyWnk',
     null,
-    0, 'free', 'published', false
+    0, 'premium', 'published', false
   ),
   (
     'Geração de Oração: A Zungueira Maweza',
     'geracao-oracao-a-zungueira-maweza',
     'Filme Geração de Oração «A Zungueira Maweza» (Turma dos bonecos — as bonequinhas da escola 4).',
     null, null, null,
-    'https://i.ytimg.com/vi/918IEB-QCkw/hqdefault.jpg',
+    'filmes/geracao-oracao-a-zungueira-maweza/poster.jpg',
     null,
     'https://www.youtube.com/watch?v=918IEB-QCkw',
     null,
-    0, 'free', 'published', false
+    0, 'premium', 'published', false
   ),
   (
     'Romance na sanzala',
     'romance-na-sanzala',
     'Filme em kimbundu «Romance na sanzala» (Turma dos bonecos, MC Boneco, Brinquedo Yetu).',
     null, null, null,
-    'https://i.ytimg.com/vi/5g3eBQl99vc/hqdefault.jpg',
+    'filmes/romance-na-sanzala/poster.jpg',
     null,
     'https://www.youtube.com/watch?v=5g3eBQl99vc',
     'https://www.youtube.com/watch?v=F6ZkmX8LsQU',
-    0, 'free', 'published', false
+    0, 'premium', 'published', false
   ),
   (
     'Filme Angola (Completo)',
     'filme-angola-completo',
     'Filme Angola completo — Turma dos bonecos.',
     null, null, null,
-    'https://i.ytimg.com/vi/8uyprZeRsG0/hqdefault.jpg',
+    'filmes/filme-angola-completo/poster.jpg',
     null,
     'https://www.youtube.com/watch?v=8uyprZeRsG0',
     'https://www.youtube.com/watch?v=9MWqFDYnK80',
-    0, 'free', 'published', false
+    0, 'premium', 'published', false
   ),
   (
     'Somos todos crianças para sempre',
     'somos-todos-criancas-para-sempre',
     'Filme «Somos todos crianças para sempre» (Turma dos bonecos / mona ya yesu).',
     null, null, null,
-    'https://i.ytimg.com/vi/Arp3YIcOJGk/hqdefault.jpg',
+    'filmes/somos-todos-criancas-para-sempre/poster.jpg',
     null,
     'https://www.youtube.com/watch?v=Arp3YIcOJGk',
     'https://www.youtube.com/watch?v=w_3MPvWjRH8',
-    0, 'free', 'published', false
+    0, 'premium', 'published', false
   ),
   (
     'Caravana da Alegria — Dança para Jesus, Quero Ser Criança de Novo',
     'caravana-da-alegria',
     'Vídeo enviado na conversa (12:39) com o título original «novo trailer — caravana da alegria, dança para Jesus, quero ser criança de novo». Primeiro vídeo partilhado do projeto.',
     null, null, null,
-    'https://i.ytimg.com/vi/w_qGpHorXJQ/hqdefault.jpg',
+    'filmes/caravana-da-alegria/poster.jpg',
     null,
     'https://www.youtube.com/watch?v=w_qGpHorXJQ',
     null,
-    0, 'free', 'published', false
+    0, 'premium', 'published', false
   ),
   (
     'Um Filme — Final Edits 1 (Português)',
     'um-filme-final-edits-1',
     '«Um Filme De Vídeo Final Edits 1 — Português, final entrega». Vídeo partilhado na conversa (17:19).',
     null, null, null,
-    'https://i.ytimg.com/vi/s93BFKmv3cQ/hqdefault.jpg',
+    'filmes/um-filme-final-edits-1/poster.jpg',
     null,
     'https://www.youtube.com/watch?v=s93BFKmv3cQ',
     null,
-    0, 'free', 'published', false
+    0, 'premium', 'published', false
   )
 on conflict (slug) do nothing;
 
@@ -288,7 +295,7 @@ values
     'Blue Rose Publishers',
     '2024-03-07',
     0,
-    'free',
+    'premium',
     'published',
     true
   ),
@@ -305,7 +312,7 @@ values
     null,
     '2025-01-01',
     0,
-    'free',
+    'premium',
     'published',
     true
   ),
@@ -322,7 +329,7 @@ values
     'Xulon Press',
     '2020-08-05',
     0,
-    'free',
+    'premium',
     'published',
     false
   ),
@@ -339,7 +346,7 @@ values
     null,
     null,
     0,
-    'free',
+    'premium',
     'published',
     false
   ),
@@ -356,7 +363,7 @@ values
     'Blue Rose Publishers',
     '2022-06-24',
     0,
-    'free',
+    'premium',
     'published',
     false
   ),
@@ -373,7 +380,7 @@ values
     'Blue Rose Publishers',
     '2020-10-16',
     0,
-    'free',
+    'premium',
     'published',
     false
   ),
@@ -390,7 +397,7 @@ values
     'Blue Rose Publishers',
     '2025-11-04',
     0,
-    'free',
+    'premium',
     'published',
     false
   ),
@@ -407,7 +414,7 @@ values
     'Blue Rose Publishers',
     '2025-07-18',
     0,
-    'free',
+    'premium',
     'published',
     false
   ),
@@ -424,7 +431,7 @@ values
     'Blue Rose Publishers',
     '2023-11-09',
     0,
-    'free',
+    'premium',
     'published',
     false
   ),
@@ -441,7 +448,7 @@ values
     null,
     null,
     0,
-    'free',
+    'premium',
     'published',
     false
   ),
@@ -458,7 +465,7 @@ values
     'Blue Rose Publishers',
     '2025-05-01',
     0,
-    'free',
+    'premium',
     'published',
     false
   ),
@@ -475,7 +482,7 @@ values
     null,
     '2023-04-07',
     0,
-    'free',
+    'premium',
     'published',
     false
   ),
@@ -492,7 +499,7 @@ values
     null,
     null,
     0,
-    'free',
+    'premium',
     'published',
     false
   )

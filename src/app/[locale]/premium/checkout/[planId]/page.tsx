@@ -114,7 +114,8 @@ export default async function CheckoutPage({
               {dict.premium.duration}
             </p>
             <p className="mt-1 text-sm text-mist-300">
-              {plan.duration_days} {dict.premium.days}
+              {plan.duration_days}{" "}
+              {plan.duration_days === 1 ? dict.premium.day : dict.premium.days}
             </p>
           </div>
 

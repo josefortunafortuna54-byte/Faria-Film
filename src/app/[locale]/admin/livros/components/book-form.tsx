@@ -75,7 +75,7 @@ function initialState(book: AdminBook | null): FormState {
     publisher: book?.publisher ?? "",
     publishedAt: book?.published_at ?? "",
     rating: book ? String(book.rating) : "0",
-    access: book?.access ?? "free",
+    access: book?.access ?? "premium",
     status: book?.status ?? "draft",
     isFeatured: book?.is_featured ?? false,
     genreIds: book?.book_genres?.map((g) => g.genre_id) ?? [],

@@ -51,7 +51,8 @@ export function PlanCard({
 
       <p className="mt-1 flex items-center gap-2 text-sm text-mist-400">
         <span>
-          {dict.premium.duration}: {plan.duration_days} {dict.premium.days}
+          {dict.premium.duration}: {plan.duration_days}{" "}
+          {plan.duration_days === 1 ? dict.premium.day : dict.premium.days}
         </span>
       </p>
 

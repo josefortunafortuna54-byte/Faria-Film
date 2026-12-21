@@ -1,7 +1,7 @@
 # Continuação — Faria Film (estado)
 
 > Exportado de: sessão opencode `ses_da2603f81ffew0O68EtLOqUA5Q` + trabalho posterior sobre capas + 16 mensagens 10/12/2026.
-> Data: 2026-12-10 · **Actualizado: 2026-12-18** (3.ª ronda: pendentes 1/2/8/12/13 resolvidos; extrato bancário removido; push `9d7c852`)
+> Data: 2026-12-10 · **Actualizado: 2026-12-21** (4.ª ronda: paywall total, capas próprias dos filmes, plano «Vez única»)
 > Directório: `C:\Users\Noturno\Desktop\DEV\Faria-Film` → `C:\Users\Fortuna\Desktop\Nova pasta\Faria Film\faria-film`
 
 ## Objetivo geral
@@ -87,13 +87,23 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 - **P3 Capa `fixing-women`**: **continua sem fonte** — imagens do DOCX são fotos pessoais (não capa); AbeBooks «Fixing Women Faria» devolve livros alheios (Mommy Mafia, etc.). Pedir ao Fidel.
 - **P4 Autores**: `fixing-women` e `lets-have-a-baby-children-special` continuam com `author_id = null` no remoto. Conversa não atribui autor explicitamente (seed diz «por confirmar»); `download-covers.js` sugere Faria Valdemiro / Fidelino mas é guess — **não aplicar sem confirmação**.
 
+### Trabalho 21/12/2026 — 4.ª ronda (paywall total + capas próprias)
+
+- **Paywall total**: todos os filmes e livros passaram de `free` → `premium` no remoto (8 filmes, 13 livros; verificado por REST). Defaults nos formulários admin (`movie-form`, `book-form`, `series-form`, `seasons-manager`) e nas submissões aprovadas (`submissions.ts`) passaram também a `premium`.
+- **Capas dos filmes migradas de `i.ytimg.com` para o bucket `covers`**: 8 posters em `covers/filmes/<slug>/poster.jpg` (+ backdrop PT/EN do «A virgem princesa») — locais em `supabase/storage/covers/filmes/**`, remoto GET 200 (9/9). `seed.sql` actualizado (poster_path próprio + `premium`); `scripts/entrega-remota.js` fez a migração remota (download maxres/sd/hqdefault → upload → PATCH BD).
+- **Trailers só para subscritores**: `filmes/[slug]` e `series/[slug]` só mostram o trailer com `hasPremium`; na home `trailerUrl` só é passado com subscrição activa.
+- **Previews YouTube removidos do `media-card`** (só ficheiros próprios fazem hover-preview) — o embed não pode expor vídeo/canal fora do paywall. `youtube-player` com `iv_load_policy=3&playsinline=1`.
+- **Novo plano «Vez única»**: 1 500 AOA / 24 h (`seed.sql` + `scripts/seed-plans-remote.js`, já semado no remoto — 4 planos activos). Plural «dia/dias» corrigido (`premium.day` em pt/en/es/fr).
+- **Séries**: continua 0 registos no remoto (depende do cliente).
+- **Verificações 21/12**: `npm test` **102/102** ✓ · `npm run lint` 0 erros ✓ · `npm run build` 0 erros/0 avisos ✓ · remoto verificado (access, posters, planos).
+
 ### Pendente / bloqueado (excluindo DOCX→PDF)
 
 1. ~~**DOCX `Fast and Pray (1) (1).docx`**~~ — **FEITO 18/12** (local + bucket `media`).
 2. ~~**Capa 40 Days**~~ — **FEITO 18/12** (AbeBooks 1217×1500).
 3. **Capa de `fixing-women`** — sem fonte fiável (DOCX sem capa; AbeBooks sem resultado). **Pedir ao Fidel.**
 4. **Autores por confirmar**: `fixing-women` e `lets-have-a-baby-children-special` com `author_id = null` — **pedir ao Fidel** (não guess).
-5. **`plans` e `series` vazios** — pendente de preços/dados do utilizador.
+5. **`plans` com preços oficiais** — 4 planos semados com valores de exemplo (Vez única 1 500 · Mensal 5 000 · Trimestral 12 000 Kz · Mensal 5 USD) — **confirmar com o Fidel**. **`series` vazias** — pendente de dados do utilizador (ou esconder o separador).
 6. **Livros sem `file_path`** (esperado sem DOCX→PDF): `threesome`, `fixing-women`, `wedding-day`, `marry-virgin-in-your-twenties`, `40-days-nights-prayer-fast-full-moon`.
 7. **Marcas/planos de pagamento AOA** vazios (ocultos por desenho).
 8. ~~**Poster PT/EN** do «A virgem princesa»~~ — **FEITO 18/12** com as versões de 04/12 (PT=poster, EN=backdrop). Reenvio 17/12 não chegou ao chat — se Fidel tiver versões novas, substituir.
@@ -174,9 +184,9 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 
 ## Como retomar noutro chat
 
-> Continua o projecto Faria Film a partir de `CONTINUACAO.md`. Estado: 13 livros no remoto; pagamentos online + trailers + es/fr dos colegas (`0af40ab`); extract WhatsApp reconstruído (`4a91839`); **3.ª ronda 18/12 fechada e pushed (`9d7c852`)**: DOCX 40 Days ✓ media, capa 40 Days 1217×1500 ✓, Polyglots upload ✓, poster PT/backdrop EN corrigidos (extrato bancário removido); rebase com commits dos colegas (`3991bfa`) validado com 102/102 testes. Pendentes abertos: capa `fixing-women`, autores (2), planos/séries, nota de voz, vars Vercel. DOCX→PDF excluído. `supabase/storage/` e `FilmesConteudo/` são gitignored (só remoto importa para capas).
+> Continua o projecto Faria Film a partir de `CONTINUACAO.md`. Estado: 13 livros + 8 filmes no remoto, **tudo `premium`** (paywall total); capas dos filmes próprias no bucket `covers` (9/9 GET 200); 4 planos semados (inclui «Vez única» 1 500 AOA/24 h, por confirmar); trailers de filmes/séries só para subscritores; previews YouTube removidos do hover. 4.ª ronda 21/12 fechada. Pendentes abertos: capa `fixing-women`, autores (2), preços oficiais, séries, morada/conta AOA, nota de voz, vars Vercel. DOCX→PDF excluído. `supabase/storage/` e `FilmesConteudo/` são gitignored (só remoto importa para capas).
 
-Passos rápidos: (1) pedir ao Fidel capa Fixing Women + autores + preços, (2) se precisar CDP WhatsApp: `node FilmesConteudo/scripts/abrir/whatsapp.js`, (3) `npm test && npm run lint && npm run build` se houver alterações ao site, (4) actualizar esta nota, (5) commit + `git push`.
+Passos rápidos: (1) pedir ao Fidel capa Fixing Women + autores + preços + séries (ver `PEDIDO-CLIENTE.md`), (2) se precisar CDP WhatsApp: `node FilmesConteudo/scripts/abrir/whatsapp.js`, (3) `npm test && npm run lint && npm run build` se houver alterações ao site, (4) actualizar esta nota, (5) commit + `git push`.
 
 Ou exporta a sessão:
 

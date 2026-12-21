@@ -192,7 +192,7 @@ export async function approveSubmission(id: string): Promise<ActionResult> {
           trailer_url: data.trailer_url ?? data.youtube_url ?? null,
           poster_path: poster.path,
           rating: 0,
-          access: "free",
+          access: "premium",
           status: "draft",
           is_featured: false,
         })
@@ -240,7 +240,7 @@ export async function approveSubmission(id: string): Promise<ActionResult> {
           trailer_url: data.trailer_url ?? null,
           poster_path: poster.path,
           rating: 0,
-          access: "free",
+          access: "premium",
           status: "draft",
           is_featured: false,
         })
@@ -324,7 +324,7 @@ export async function approveSubmission(id: string): Promise<ActionResult> {
           publisher: data.publisher ?? null,
           published_at: data.published_at ?? null,
           rating: 0,
-          access: "free",
+          access: "premium",
           status: "published",
           is_featured: false,
         })

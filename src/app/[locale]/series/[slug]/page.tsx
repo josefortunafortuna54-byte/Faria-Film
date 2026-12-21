@@ -317,7 +317,7 @@ export default async function SeriesDetailPage({ params, searchParams }: Props) 
             )}
           </div>
 
-          {series.trailer_url && (
+          {hasPremium && series.trailer_url && (
             <section aria-label={dict.streaming.trailer}>
               <SectionHeader title={dict.streaming.trailer} />
               <YoutubePlayer

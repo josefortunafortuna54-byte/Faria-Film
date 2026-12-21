@@ -74,7 +74,7 @@ function initialState(movie: AdminMovie | null, defaultKind?: MovieKind): FormSt
     youtubeUrl: movie?.youtube_url ?? "",
     trailerUrl: movie?.trailer_url ?? "",
     rating: movie ? String(movie.rating) : "0",
-    access: movie?.access ?? "free",
+    access: movie?.access ?? "premium",
     status: movie?.status ?? "draft",
     isFeatured: movie?.is_featured ?? false,
     posterPath: movie?.poster_path ?? null,

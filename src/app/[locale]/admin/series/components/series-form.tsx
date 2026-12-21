@@ -62,7 +62,7 @@ function initialState(series: AdminSeries | null): FormState {
     ageRating: series?.age_rating ?? "",
     trailerUrl: series?.trailer_url ?? "",
     rating: series ? String(series.rating) : "0",
-    access: series?.access ?? "free",
+    access: series?.access ?? "premium",
     status: series?.status ?? "draft",
     isFeatured: series?.is_featured ?? false,
     posterPath: series?.poster_path ?? null,

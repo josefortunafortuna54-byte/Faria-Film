@@ -156,7 +156,8 @@
     "noPlans": "Forfaits indisponibles pour le moment.",
     "duration": "Durée",
     "features": "Inclut",
-    "days": "jours"
+    "days": "jours",
+    "day": "jour"
   },
   "checkout": {
     "title": "Finaliser l'achat",

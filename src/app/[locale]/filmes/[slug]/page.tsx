@@ -242,7 +242,7 @@ export default async function MovieDetailPage({ params }: Props) {
           )}
         </div>
 
-        {movie.trailer_url && (
+        {hasPremium && movie.trailer_url && (
           <section aria-label={dict.streaming.trailer} className="max-w-5xl">
             <SectionHeader title={dict.streaming.trailer} />
             <YoutubePlayer url={movie.trailer_url} title={`${movie.title} — ${dict.streaming.trailer}`} />

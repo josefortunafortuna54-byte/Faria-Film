@@ -138,7 +138,9 @@ export function MediaCard({
   const canPreview = aspect !== "book" && Boolean(previewUrl) && !previewFailed;
   const ytId = canPreview && previewUrl ? youtubeId(previewUrl) : null;
   const isDirectVideo = canPreview && !ytId;
-  const showPreview = hovered && previewReady && canPreview;
+  // Previews do YouTube são ignorados de propósito: não podem expor o vídeo
+  // (nem o canal) fora do paywall. Só ficheiros próprios fazem preview.
+  const showPreview = hovered && previewReady && isDirectVideo;
 
   function clearHoverTimer() {
     if (hoverTimer.current) {
@@ -226,17 +228,6 @@ export function MediaCard({
               className="pointer-events-none absolute inset-0 h-full w-full object-cover"
               aria-hidden="true"
             />
-          ) : null}
-          {showPreview && ytId ? (
-            <span className="pointer-events-none absolute inset-0 overflow-hidden bg-black" aria-hidden="true">
-              <iframe
-                src={`https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${ytId}&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&fs=0`}
-                title=""
-                tabIndex={-1}
-                className="pointer-events-none absolute left-1/2 top-1/2 h-[140%] w-[185%] -translate-x-1/2 -translate-y-1/2"
-                allow="autoplay; encrypted-media; picture-in-picture"
-              />
-            </span>
           ) : null}
 
           <span
