@@ -53,5 +53,5 @@
 
 - Testes **102/102** ✓ · Lint **0 erros** ✓ · Build **129 rotas, 0 avisos** ✓
 - **Deploy de produção no ar**: https://faria-film.vercel.app (projecto Vercel `samas-projects-9fc3c506/faria-film`, CLI autenticado, env vars de produção definidas)
-- Pendentes anteriores já fechados: DOCX 40 Days, capa 40 Days, upload Polyglots, poster PT/backdrop EN (extrato bancário removido), extract WhatsApp cronológico, migrations Stripe/search-indexes, paywall total, capas dos filmes próprias
+- Pendentes anteriores já fechados: DOCX 40 Days, capa 40 Days, upload Polyglots, cartaz do «A virgem princesa» (comprovativo removido do hero a 21/12), extract WhatsApp cronológico, migrations Stripe/search-indexes, paywall total, capas dos filmes próprias
 - DOCX→PDF: **excluído a pedido do utilizador**

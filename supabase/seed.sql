@@ -29,9 +29,15 @@
 --     → converter DOCX → PDF, carregar para media/livros/<slug>/livro.pdf e
 --       repor file_path neste ficheiro.
 --
---   NÃO É CONTEÚDO DO SITE (mantidos apenas no arquivo FilmesConteudo):
---     imagens/001_image.jpg (screenshot de outra conversa)
---     imagens/003_image.jpg (comprovativo de transferência bancária)
+--   NÃO É CONTEÚDO DO SITE (arquivo FilmesConteudo):
+--     imagens/001_image.jpg (captura de WhatsApp)
+--     imagens/002_image.jpg (comprovativo Multicaixa — apagado a 21/12/2026)
+--     imagens/005_image.jpg (logótipo Angola Mbanza Congo Films, com marca de água)
+--
+--   CARTAZ real do "A virgem princesa Africana" = imagens/003_image.jpg (1066×1600)
+--     → covers/filmes/a-virgem-princesa-africana/poster.jpg e backdrop.jpg
+--       (a 18/12 foram carregados por engano 001/002 = screenshot + comprovativo;
+--        corrigido a 21/12/2026 com 003_image.jpg, local + remoto)
 --
 -- Re-executar: inserts usam ON CONFLICT (slug) DO NOTHING e os updates são
 -- idempotentes (WHERE ... IS DISTINCT FROM / NOT LIKE) — nunca duplica.
