@@ -48,9 +48,9 @@
 - [ ] Rever textos legais depois da morada da empresa chegar
 - [ ] Limpar ficheiros avulsos não rastreados (`i.txt`, `ia.txt`, captura de ecrã) — não devem seguir para o repositório
 
-## 5. Registo de estado (18/12/2026, continua válido)
+## 5. Registo de estado (21/12/2026)
 
 - Testes **102/102** ✓ · Lint **0 erros** ✓ · Build **129 rotas, 0 avisos** ✓
-- Último commit: `b489a1e` (main = origin/main)
+- Último commit: `dc011c2` (main = origin/main) — paywall total (8 filmes + 13 livros `premium`), capas próprias dos filmes no bucket `covers` (9/9 GET 200), plano «Vez única» 1 500 AOA/24 h semado, trailers só para subscritores, previews YouTube removidos
 - Pendentes anteriores já fechados: DOCX 40 Days, capa 40 Days, upload Polyglots, poster PT/backdrop EN (extrato bancário removido), extract WhatsApp cronológico, migrations Stripe/search-indexes
 - DOCX→PDF: **excluído a pedido do utilizador**
