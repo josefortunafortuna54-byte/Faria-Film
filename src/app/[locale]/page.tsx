@@ -19,7 +19,6 @@ import { createClient } from "@/lib/supabase/server";
 import { publicCoverUrl } from "@/lib/storage";
 import { previewSource } from "@/lib/format";
 import {
-  getActiveSubscription,
   getFeaturedTitles,
   getGenres,
   getLatestBooks,
@@ -59,7 +58,7 @@ export default async function HomePage({
       data: { user },
     } = await supabase.auth.getUser();
 
-    const [featuredData, moviesData, seriesData, booksData, history, reading, subscription] =
+    const [featuredData, moviesData, seriesData, booksData, history, reading] =
       await Promise.all([
         getFeaturedTitles(supabase),
         getLatestMovies(supabase, 24),
@@ -69,7 +68,6 @@ export default async function HomePage({
           ? getWatchHistoryResolved(supabase, user.id, locale)
           : Promise.resolve([]),
         user ? getReadingProgress(supabase, user.id) : Promise.resolve([]),
-        user ? getActiveSubscription(supabase, user.id) : Promise.resolve(null),
       ]);
 
     const [documentaryData, shortData] = await Promise.all([
@@ -150,8 +148,7 @@ export default async function HomePage({
       synopsis: item.synopsis,
       kind: item.kind,
       genreNames: namesFor(`${item.kind}-${item.id}`),
-      trailerUrl:
-        subscription && "trailer_url" in item ? item.trailer_url : null,
+      trailerUrl: "trailer_url" in item ? item.trailer_url : null,
       access: item.access,
     }));
 

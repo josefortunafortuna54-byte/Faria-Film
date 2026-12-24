@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { X } from "lucide-react";
-import { YoutubePlayer } from "@/components/player/youtube-player";
+import { TrailerPlayer } from "@/components/player/trailer-player";
 import { useDict } from "@/i18n/LocaleProvider";
 
 type Props = {
@@ -60,7 +60,7 @@ export function TrailerModal({ open, url, title, onClose }: Props) {
             <X size={18} aria-hidden="true" />
           </button>
         </div>
-        <YoutubePlayer url={url} title={title} />
+        <TrailerPlayer url={url} title={title} />
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ import { Crown, Lock, Play, Star, Tv } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FavoriteButton } from "@/components/favorite/favorite-button";
 import { YoutubePlayer } from "@/components/player/youtube-player";
+import { TrailerPlayer } from "@/components/player/trailer-player";
 import { FilePlayer } from "@/components/player/file-player";
 import { MediaCard } from "@/components/media/media-card";
 import { SectionHeader } from "@/components/media/row";
@@ -317,10 +318,10 @@ export default async function SeriesDetailPage({ params, searchParams }: Props) 
             )}
           </div>
 
-          {hasPremium && series.trailer_url && (
+          {series.trailer_url && (
             <section aria-label={dict.streaming.trailer}>
               <SectionHeader title={dict.streaming.trailer} />
-              <YoutubePlayer
+              <TrailerPlayer
                 url={series.trailer_url}
                 title={`${series.title} — ${dict.streaming.trailer}`}
               />

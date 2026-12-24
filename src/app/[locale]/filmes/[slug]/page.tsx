@@ -6,6 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { Clock, Crown, Film, Lock, Play, Star } from "lucide-react";
 import { FavoriteButton } from "@/components/favorite/favorite-button";
 import { YoutubePlayer } from "@/components/player/youtube-player";
+import { TrailerPlayer } from "@/components/player/trailer-player";
 import { FilePlayer } from "@/components/player/file-player";
 import { MediaCard } from "@/components/media/media-card";
 import { SectionHeader } from "@/components/media/row";
@@ -242,10 +243,10 @@ export default async function MovieDetailPage({ params }: Props) {
           )}
         </div>
 
-        {hasPremium && movie.trailer_url && (
+        {movie.trailer_url && (
           <section aria-label={dict.streaming.trailer} className="max-w-5xl">
             <SectionHeader title={dict.streaming.trailer} />
-            <YoutubePlayer url={movie.trailer_url} title={`${movie.title} — ${dict.streaming.trailer}`} />
+            <TrailerPlayer url={movie.trailer_url} title={`${movie.title} — ${dict.streaming.trailer}`} />
           </section>
         )}
 
