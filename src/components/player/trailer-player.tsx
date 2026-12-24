@@ -25,8 +25,10 @@ export function TrailerPlayer({ url, title }: Props) {
         src={url}
         aria-label={title}
         controls
+        controlsList="nodownload"
         playsInline
         preload="metadata"
+        onContextMenu={(event) => event.preventDefault()}
         className="absolute inset-0 h-full w-full"
       />
     </div>

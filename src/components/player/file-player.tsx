@@ -100,6 +100,7 @@ export function FilePlayer({ url, title, trackProgress = false, content }: Props
         src={url}
         aria-label={title}
         controls
+        controlsList="nodownload"
         playsInline
         preload="metadata"
         onMouseEnter={startPreview}
@@ -107,6 +108,7 @@ export function FilePlayer({ url, title, trackProgress = false, content }: Props
         onPointerDown={takeOver}
         onKeyDown={takeOver}
         onTimeUpdate={onTimeUpdate}
+        onContextMenu={(event) => event.preventDefault()}
         className="absolute inset-0 h-full w-full cursor-pointer"
       />
     </div>
