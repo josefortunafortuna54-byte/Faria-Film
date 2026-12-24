@@ -132,7 +132,10 @@ export function Footer() {
   return (
     <footer
       className="relative mt-16 bg-ink-950 bg-cover bg-bottom bg-no-repeat"
-      style={{ backgroundImage: "url('/fudo%20rodape.png')" }}
+      style={{
+        backgroundImage:
+          "linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('/fudo%20rodape.png')",
+      }}
     >
       <div className="mx-auto max-w-[1600px] px-4 pt-12 md:px-8 md:pt-16">
         <div className="grid gap-10 md:grid-cols-[1.7fr_1fr_1fr_1.1fr] md:gap-0">
