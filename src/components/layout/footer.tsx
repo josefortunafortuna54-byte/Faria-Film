@@ -134,7 +134,7 @@ export function Footer() {
       className="relative mt-16 bg-ink-950 bg-cover bg-bottom bg-no-repeat"
       style={{
         backgroundImage:
-          "linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('/fudo%20rodape.png')",
+          "linear-gradient(rgba(0,0,0,0.72), rgba(0,0,0,0.72)), url('/fudo%20rodape.png')",
       }}
     >
       <div className="mx-auto max-w-[1600px] px-4 pt-12 md:px-8 md:pt-16">
