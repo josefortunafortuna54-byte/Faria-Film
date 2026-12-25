@@ -11,7 +11,7 @@ import { isLocale } from "@/i18n/config";
 import { localizeContentList, localizeGenres } from "@/i18n/content";
 import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
-import { listBooks } from "@/lib/queries";
+import { isHiddenGenreSlug, listBooks } from "@/lib/queries";
 import { listBookGenres } from "@/lib/books-data";
 import { parsePage } from "@/lib/format";
 import { publicCoverUrl } from "@/lib/storage";
@@ -43,7 +43,8 @@ export default async function BooksPage({ params, searchParams }: Props) {
 
   const sp = await searchParams;
   const q = readParam(sp.q);
-  const genero = readParam(sp.genero);
+  const generoParam = readParam(sp.genero);
+  const genero = isHiddenGenreSlug(generoParam) ? "" : generoParam;
   const page = parsePage(sp.page);
 
   const dict = await getDictionary(locale);

@@ -39,6 +39,13 @@ async function execOrThrow<T>(
 export const CATALOG_PAGE_SIZE = 48;
 export const SEARCH_PAGE_SIZE = 24;
 
+/** Géneros existentes na BD mas escondidos da frente pública (admin mantém acesso). */
+const HIDDEN_GENRE_SLUGS = new Set(["terror"]);
+
+export function isHiddenGenreSlug(slug: string | null | undefined): boolean {
+  return Boolean(slug) && HIDDEN_GENRE_SLUGS.has(slug!);
+}
+
 export type Paged<T> = { items: T[]; hasMore: boolean };
 
 function paginate<T>(rows: T[], limit: number): Paged<T> {
@@ -223,7 +230,7 @@ export async function getGenres(supabase: SupabaseClient) {
   const { data } = await exec<Genre[]>(
     supabase.from("genres").select("*").order("name"),
   );
-  return data ?? [];
+  return (data ?? []).filter((genre) => !isHiddenGenreSlug(genre.slug));
 }
 
 // ---------------------------------------------------------------------------

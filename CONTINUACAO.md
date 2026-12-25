@@ -1,7 +1,7 @@
 # Continuação — Faria Film (estado)
 
 > Exportado de: sessão opencode `ses_da2603f81ffew0O68EtLOqUA5Q` + trabalho posterior sobre capas + 16 mensagens 10/12/2026.
-> Data: 2026-12-10 · **Actualizado: 2026-12-21** (4.ª ronda: paywall total, capas próprias dos filmes, plano «Vez única»)
+> Data: 2026-12-10 · **Actualizado: 2026-12-25** (5.ª ronda: géneros — Terror escondido no site, Teatro adicionado)
 > Directório: `C:\Users\Noturno\Desktop\DEV\Faria-Film` → `C:\Users\Fortuna\Desktop\Nova pasta\Faria Film\faria-film`
 
 ## Objetivo geral
@@ -12,7 +12,7 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 
 ### Concluído
 
-- **Supabase remoto** (`cgpbmuxklmggcxjkdsru`): schema + seed aplicados; 8 filmes, **13 livros**, 3 autores, 13 géneros, 0 duplicados.
+- **Supabase remoto** (`cgpbmuxklmggcxjkdsru`): schema + seed aplicados; 8 filmes, **13 livros**, 3 autores, **14 géneros** (Teatro acrescentado 25/12; Terror mantido na BD mas escondido do site), 0 duplicados.
 - **Buckets**: `covers` (público), `media` (privado), `proofs` (privado).
 - **Storage livros**: 16/16 ficheiros originais + **PDF Polyglots** (13 MB) em `media/livros/polyglots-bible-study-book-of-mark/livro.pdf`.
 - **Contactos**: `src/lib/company.ts` — `filmesamc@gmail.com`, `+244 973 984 035`, PayPal `africandreaminvestments@gmail.com`.
@@ -99,6 +99,14 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 - **Deploy de produção (21/12)**: https://faria-film.vercel.app — projecto Vercel `samas-projects-9fc3c506/faria-film`, CLI autenticado (`jeronimosamaina239898-7469`), env vars de produção definidas (Supabase + admin + `NEXT_PUBLIC_SITE_URL`), Google OAuth activo no Supabase. Verificado no ar: `/`, `/pt`, `/en`, filmes/livros/premium/séries/entrar, robots, sitemap = 200; plano «Vez única» visível; 8 capas `covers` e 0 `i.ytimg.com`. **Sem chaves Stripe/PayPal/Multicaixa** (checkout inoperante até chegarem). Redirect URLs do Auth só se confirmam no dashboard.
 - **Verificações 21/12**: `npm test` **102/102** ✓ · `npm run lint` 0 erros ✓ · `npm run build` 0 erros/0 avisos ✓ · remoto verificado (access, posters, planos).
 
+### Trabalho 25/12/2026 — 5.ª ronda (géneros)
+
+- **Terror escondido da frente pública, BD intacta**: constante `HIDDEN_GENRE_SLUGS` + `isHiddenGenreSlug()` em `src/lib/queries.ts`; filtrado em `getGenres()`, `listBookGenres()` e `getBookGenres()`. Chips de `/filmes`, `/livros`, `/series`, `/pesquisa`, formulário Submeter e home deixam de mostrar; **admin mantém** (usa `listAdminGenres`). Deep-link `?genero=terror` normalizado para vazio nas 4 páginas de lista. Reversível — para voltar a mostrar, remover `"terror"` do set.
+- **Novo género «Teatro»**: BD remota (14 géneros) via `scripts/add-genres.js` (idempotente, service key via Node — a chave é bloqueada em pedidos PowerShell/REST); `seed.sql` + dicionários pt/en/es/fr (`Teatro`/`Theater`/`Teatro`/`Théâtre`) + ícone `teatro: Theater` em `genre-filter.tsx` (comedia passou a `Smile`, drama a `Drama` para não duplicar ícones).
+- **Documentário**: já existia (BD + 4 idiomas + chip em `/filmes`) — sem acção; só não aparece na home porque nenhum filme está marcado com esse género.
+- **Capas reais de `public/capas-filmes`** (6 PNG) confirmadas publicadas: convertidas (sharp q88), no espelho local e no bucket `covers` byte-idênticas (MD5) — 4 posters substituíram as thumbs YouTube e `um-dia-de-fe` tem poster + backdrop próprios. **Por confirmar**: o ficheiro `Romance na sanzala.png` parecia conter o cartaz de «Um Dai de Fé» na visualização — verificar no site que o card de Romance na sanzala mostra a capa certa (se estiver trocado, corrigir o mapeamento em `scripts/add-covers.js` e correr de novo).
+- **Verificações 25/12**: `npm test` **104/104** ✓ · `npm run lint` 0 erros ✓ · `npm run build` 0 erros ✓ · SSR local confirmado (0 links `genero=terror` em `/pt/filmes`, `/pt/livros`, `/pt/pesquisa`, `/pt/submeter`; chip Teatro presente; BD remota com 14 slugs).
+
 ### Pendente / bloqueado (excluindo DOCX→PDF)
 
 1. ~~**DOCX `Fast and Pray (1) (1).docx`**~~ — **FEITO 18/12** (local + bucket `media`).
@@ -182,12 +190,12 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 - **8 filmes** (12 links YouTube = 8 filmes + 4 trailers).
 - **13 livros** (livros 1–11 + 12 Polyglots + 13 40 Days).
 - **3 autores**: Faria F. Valdemir, Yeshua Nzambi, A.D.I. Books.
-- **13 géneros**.
+- **14 géneros** (Terror escondido no site via `HIDDEN_GENRE_SLUGS`, mantido na BD/admin; Teatro novo 25/12).
 - Contactos e capas conforme acima.
 
 ## Como retomar noutro chat
 
-> Continua o projecto Faria Film a partir de `CONTINUACAO.md`. Estado: 13 livros + 8 filmes no remoto, **tudo `premium`** (paywall total); capas dos filmes próprias no bucket `covers` (9/9 GET 200); 4 planos semados (inclui «Vez única» 1 500 AOA/24 h, por confirmar); trailers de filmes/séries só para subscritores; previews YouTube removidos do hover. 4.ª ronda 21/12 fechada e **deploy de produção no ar** (https://faria-film.vercel.app). Pendentes abertos: capa `fixing-women`, autores (2), preços oficiais, séries, morada/conta AOA, **chaves Stripe/PayPal/Multicaixa**, redirect URLs do Auth, nota de voz. DOCX→PDF excluído. `supabase/storage/` e `FilmesConteudo/` são gitignored (só remoto importa para capas).
+> Continua o projecto Faria Film a partir de `CONTINUACAO.md`. Estado: 13 livros + 8 filmes no remoto, **tudo `premium`** (paywall total); capas dos filmes próprias no bucket `covers` (9/9 GET 200, + 6 capas reais de `public/capas-filmes` publicadas 25/12); 4 planos semados (inclui «Vez única» 1 500 AOA/24 h, por confirmar); trailers de filmes/séries só para subscritores; previews YouTube removidos do hover; **14 géneros** (Terror escondido no site, Teatro novo). 5.ª ronda 25/12 fechada (deploy pendente nesta ronda). Pendentes abertos: capa `fixing-women`, autores (2), preços oficiais, séries, morada/conta AOA, **chaves Stripe/PayPal/Multicaixa**, redirect URLs do Auth, nota de voz, confirmar capa de «Romance na sanzala» no site. DOCX→PDF excluído. `supabase/storage/` e `FilmesConteudo/` são gitignored (só remoto importa para capas).
 
 Passos rápidos: (1) pedir ao Fidel capa Fixing Women + autores + preços + séries + chaves de pagamento (ver `PEDIDO-CLIENTE.md`), (2) deploy: `npx vercel --prod` (projecto já ligado; variáveis já no Vercel), (3) se precisar CDP WhatsApp: `node FilmesConteudo/scripts/abrir/whatsapp.js`, (4) `npm test && npm run lint && npm run build` se houver alterações ao site, (5) actualizar esta nota, (6) commit + `git push`.
 

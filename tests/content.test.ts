@@ -66,6 +66,7 @@ const GENRE_SLUGS = [
   "religioso",
   "romance",
   "suspense",
+  "teatro",
   "terror",
 ];
 
@@ -96,7 +97,7 @@ describe("dicionários de mensagens", () => {
     }
   });
 
-  it("a secção genres cobre os 13 slugs com valores não vazios", () => {
+  it("a secção genres cobre os 14 slugs com valores não vazios", () => {
     for (const locale of LOCALES) {
       const dictionary = loadDictionary(locale) as {
         genres: Record<string, string>;
@@ -275,7 +276,7 @@ describe("localizeGenres / localizedGenreName", () => {
     assert.equal(localizedGenreName(genres[0]), "Ação");
   });
 
-  it("os 13 slugs do dicionário coincidem com os géneros da BD", () => {
+  it("os 14 slugs do dicionário coincidem com os géneros da BD", () => {
     for (const locale of LOCALES) {
       const dictionary = loadDictionary(locale) as {
         genres: Record<string, string>;

@@ -2,6 +2,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
+  getGenres,
+  isHiddenGenreSlug,
   listBooks,
   listMovies,
   listSeries,
@@ -82,6 +84,36 @@ function rows(count: number, prefix = "id"): Row[] {
     created_at: "2026-01-01T00:00:00Z",
   }));
 }
+
+// ---------------------------------------------------------------------------
+// Géneros escondidos da frente pública
+// ---------------------------------------------------------------------------
+
+describe("getGenres — géneros escondidos", () => {
+  it("exclui os slugs escondidos (terror) da lista pública", async () => {
+    const mock = createMock({
+      genres: [
+        { id: "1", name: "Ação", slug: "acao" },
+        { id: "2", name: "Terror", slug: "terror" },
+        { id: "3", name: "Teatro", slug: "teatro" },
+      ],
+    });
+
+    const genres = await getGenres(mock.client);
+
+    assert.deepEqual(
+      genres.map((genre) => genre.slug),
+      ["acao", "teatro"],
+    );
+  });
+
+  it("isHiddenGenreSlug só reconhece slugs escondidos", () => {
+    assert.equal(isHiddenGenreSlug("terror"), true);
+    assert.equal(isHiddenGenreSlug("teatro"), false);
+    assert.equal(isHiddenGenreSlug(""), false);
+    assert.equal(isHiddenGenreSlug(null), false);
+  });
+});
 
 // ---------------------------------------------------------------------------
 // Filtro de género aplicado na BD antes do limit

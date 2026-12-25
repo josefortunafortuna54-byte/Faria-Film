@@ -12,7 +12,7 @@ import { isLocale } from "@/i18n/config";
 import { localizeContentList, localizeGenres } from "@/i18n/content";
 import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
-import { getGenres, searchAll, type SearchResults, type SearchTipo } from "@/lib/queries";
+import { getGenres, isHiddenGenreSlug, searchAll, type SearchResults, type SearchTipo } from "@/lib/queries";
 import { parsePage, previewSource } from "@/lib/format";
 import { publicCoverUrl } from "@/lib/storage";
 import type { Genre } from "@/types/database";
@@ -51,7 +51,8 @@ export default async function SearchPage({ params, searchParams }: Props) {
 
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
-  const genero = typeof sp.genero === "string" ? sp.genero.trim() : "";
+  const generoRaw = typeof sp.genero === "string" ? sp.genero.trim() : "";
+  const genero = isHiddenGenreSlug(generoRaw) ? "" : generoRaw;
   const tipo = typeof sp.tipo === "string" ? parseTipo(sp.tipo) : undefined;
   const page = parsePage(sp.page);
 

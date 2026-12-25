@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Genre, ReadingProgress } from "@/types/database";
-import { getGenres } from "@/lib/queries";
+import { getGenres, isHiddenGenreSlug } from "@/lib/queries";
 import { signedMediaUrl } from "@/lib/storage";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -32,7 +32,8 @@ export async function getBookGenres(
   if (error) return [];
   return (data ?? [])
     .map((row) => row.genres as unknown as Genre | null)
-    .filter((genre): genre is Genre => Boolean(genre?.id));
+    .filter((genre): genre is Genre => Boolean(genre?.id))
+    .filter((genre) => !isHiddenGenreSlug(genre.slug));
 }
 
 export async function listBookGenres(
@@ -47,7 +48,7 @@ export async function listBookGenres(
   const unique = new Map<string, Genre>();
   for (const row of data ?? []) {
     const genre = row.genres as unknown as Genre | null;
-    if (genre?.id) unique.set(genre.id, genre);
+    if (genre?.id && !isHiddenGenreSlug(genre.slug)) unique.set(genre.id, genre);
   }
 
   return [...unique.values()].sort((a, b) => a.name.localeCompare(b.name));

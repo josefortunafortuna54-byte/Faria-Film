@@ -57,6 +57,7 @@ insert into public.genres (name, slug) values
   ('Ficção científica', 'ficcao-cientifica'),
   ('Romance', 'romance'),
   ('Suspense', 'suspense'),
+  ('Teatro', 'teatro'),
   ('Terror', 'terror'),
   ('Religioso', 'religioso'),
   ('Infantil', 'infantil')
