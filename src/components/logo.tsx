@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 export function MoonMark({ className }: { className?: string }) {
   return (
@@ -44,16 +47,24 @@ export function Logo({
   className?: string;
   priority?: boolean;
 }) {
+  const locale = useLocale();
+  const isForeign = locale !== "pt";
+
   return (
     <Image
-      src="/logo.png"
-      alt="Cinebooktunnel"
-      width={1766}
-      height={418}
+      src={
+        isForeign
+          ? "/American%20Movie%20Classics(LSA%20).png"
+          : "/logo.png"
+      }
+      alt={isForeign ? "American Movie Classics" : "Cinebooktunnel"}
+      width={isForeign ? 2172 : 1766}
+      height={isForeign ? 724 : 418}
       priority={priority}
       sizes="(min-width: 768px) 168px, 148px"
       className={cn(
         "h-auto w-[148px] object-contain md:w-[168px]",
+        isForeign && "w-[130px] md:w-[150px]",
         className,
       )}
     />
