@@ -45,6 +45,9 @@ export async function generateMetadata({
       template: `%s · Cinebook`,
     },
     description: dict.meta.description,
+    verification: {
+      google: "Z4ctJbxy-Ux4Z5GMB6XXWLLrv4uqP306myEycvzJNiA",
+    },
     icons: {
       icon: "/logo.png",
       apple: "/logo.png",

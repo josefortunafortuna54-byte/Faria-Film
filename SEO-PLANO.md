@@ -137,12 +137,17 @@ Ordem por impacto; cada item: o que, onde, como validar.
   (ex.: `a-virgem-princesa-africana` → `2026-12-24T13:47:42.652Z`).
   `npm run lint` 0 erros · `npm test` 104/104 · `npm run build` OK.
 
-### F3 — Google Search Console (precisa do usuário)
-- Criar propriedade no https://search.google.com/search-console (domínio
-  `cinebooktunnel.com` → verificação por DNS **ou** tag HTML).
-- Depois: adicionar `verification: { google: "TOKEN" }` em
-  `layout.tsx` **ou** o meta tag; e submeter `sitemap.xml` na GSC.
-- (Ação do usuário — não dá para eu criar a conta.)
+### F3 — Google Search Console — ✅ FEITO 2026-12-27
+- Propriedade `https://cinebooktunnel.com/` (prefixo de URL) criada e
+  **validada** por Tag de HTML (token em
+  `verification.google` no `src/app/[locale]/layout.tsx`).
+- Tag confirmada ao vivo em `https://cinebooktunnel.com/pt` e validação
+  concluída na GSC (conta Luar Studio Angola).
+- `sitemap.xml` submetido na GSC: estado **Sucesso**, 124 páginas
+  descobertas (27/12/2026).
+- Nota: existe também `sc-domain:cinebooktunnel.com` (domínio) por validar
+  via DNS — opcional; a propriedade prefixo já cobre o site.
+- (Feito via Playwright + Chrome com depuração CDP; conta do utilizador.)
 
 ### F4 — Structured data (JSON-LD) — ✅ FEITO 2026-12-27
 - Helper novo (ex.: `src/lib/jsonld.ts`) p/ montar objetos + `<script
