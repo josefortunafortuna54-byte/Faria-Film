@@ -27,7 +27,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   if (!isLocale(locale)) return {};
   const dict = await getDictionary(locale);
   return {
-    title: dict.streaming.series,
+    title: dict.meta.seriesTitle,
+    description: dict.meta.seriesDescription,
     alternates: localizedAlternates(locale, "/series"),
     openGraph: pageOpenGraph(locale, "/series"),
   };

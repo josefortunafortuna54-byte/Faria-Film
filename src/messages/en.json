@@ -1,7 +1,14 @@
 {
   "meta": {
-    "title": "Cinebook — Movies, Series and Books",
-    "description": "Streaming and digital library platform by Luar Company."
+    "title": "Cinebook — Movies, Series and Books Online in Angola",
+    "description": "Watch movies and series online in Angola on Cinebook, the Luar Company streaming and digital library platform: free and premium titles plus PDF and EPUB books.",
+    "moviesTitle": "Watch movies online — free and premium films",
+    "moviesDescription": "Every movie to watch online at Cinebook: features, documentaries and short films, with free and premium options.",
+    "seriesTitle": "Watch series online — free and premium shows",
+    "seriesDescription": "Series to watch online at Cinebook: seasons, episodes and trailers, with free and premium titles.",
+    "booksTitle": "Digital books online — read in PDF and EPUB",
+    "booksDescription": "Cinebook digital library: PDF and EPUB books to read online for free or with a premium plan.",
+    "searchTitle": "Search movies, series and books"
   },
   "nav": {
     "home": "Home",
@@ -41,7 +48,10 @@
     "shorts": "Short films",
     "filter": "Filter",
     "watchNow": "Watch now",
-    "moreInfo": "More information"
+    "moreInfo": "More information",
+    "aboutTitle": "About Cinebook — movies, series and books online in Angola",
+    "aboutP1": "Cinebook is the streaming and digital library platform by Luar Company, built for audiences in Angola and the wider Portuguese-speaking world. Watch movies, series and short films online whenever you want — with free and premium titles — and read digital books in PDF and EPUB on your phone, tablet or computer.",
+    "aboutP2": "From Angolan productions to international titles, we bring cinema, series and reading together in one place: create an account, browse by genre, watch trailers, keep your history and pick up where you left off. Discover new stories every day on Cinebook."
   },
   "common": {
     "seeAll": "See all",

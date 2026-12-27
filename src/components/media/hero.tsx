@@ -173,9 +173,9 @@ export function Hero({
                 )}
               </div>
 
-              <h1 className="mt-3 line-clamp-2 font-display text-4xl leading-[0.95] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)] sm:text-5xl lg:text-5xl xl:text-6xl">
+              <h2 className="mt-3 line-clamp-2 font-display text-4xl leading-[0.95] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)] sm:text-5xl lg:text-5xl xl:text-6xl">
                 {item.title}
-              </h1>
+              </h2>
 
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium text-mist-200 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
                 {item.year && <span>{item.year}</span>}

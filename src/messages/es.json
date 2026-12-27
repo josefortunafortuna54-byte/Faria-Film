@@ -1,7 +1,14 @@
 {
   "meta": {
-    "title": "Cinebook — Películas, series y libros",
-    "description": "Plataforma de streaming y biblioteca digital de Luar Company."
+    "title": "Cinebook — Películas, series y libros online en Angola",
+    "description": "Mira películas y series online en Angola en Cinebook: streaming y biblioteca digital de Luar Company con títulos gratis, premium y libros en PDF y EPUB.",
+    "moviesTitle": "Películas online — ver películas gratis",
+    "moviesDescription": "Todas las películas para ver online en Cinebook: largometrajes, documentales y cortometrajes, con opciones gratis y premium.",
+    "seriesTitle": "Series online — ver series gratis y premium",
+    "seriesDescription": "Series para ver online en Cinebook: temporadas, episodios y tráilers, con contenidos gratis y premium.",
+    "booksTitle": "Libros digitales online — leer en PDF y EPUB",
+    "booksDescription": "Biblioteca digital de Cinebook: libros en PDF y EPUB para leer online gratis o con plan premium.",
+    "searchTitle": "Búsqueda de películas, series y libros"
   },
   "nav": {
     "home": "Inicio",
@@ -41,7 +48,10 @@
     "shorts": "Cortometrajes",
     "filter": "Filtrados",
     "watchNow": "Ver ahora",
-    "moreInfo": "Más información"
+    "moreInfo": "Más información",
+    "aboutTitle": "Sobre Cinebook — películas, series y libros online en Angola",
+    "aboutP1": "Cinebook es la plataforma de streaming y biblioteca digital de Luar Company, pensada para el público de Angola y toda la comunidad lusófila. Disfruta de películas, series y cortometrajes online cuando quieras —con títulos gratuitos y premium— y lee libros digitales en PDF y EPUB en tu móvil, tablet u ordenador.",
+    "aboutP2": "De la producción angolana a los títulos internacionales, reunimos cine, series y lectura en un solo lugar: crea una cuenta, explora por género, mira los tráilers, conserva tu historial y retoma la lectura y la visualización donde lo dejaste. Descubre nuevas historias cada día en Cinebook."
   },
   "common": {
     "seeAll": "Ver todos",

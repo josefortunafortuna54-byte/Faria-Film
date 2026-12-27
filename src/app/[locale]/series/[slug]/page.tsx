@@ -6,6 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { Crown, Lock, Play, Star, Tv } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FavoriteButton } from "@/components/favorite/favorite-button";
+import { JsonLd } from "@/components/seo/jsonld";
 import { YoutubePlayer } from "@/components/player/youtube-player";
 import { TrailerPlayer } from "@/components/player/trailer-player";
 import { FilePlayer } from "@/components/player/file-player";
@@ -28,6 +29,7 @@ import { getRelatedSeries, getSeriesGenres } from "@/lib/streaming-data";
 import { mediaFileUrl } from "@/lib/media-files";
 import { publicCoverUrl } from "@/lib/storage";
 import { localizedAlternates, pageOpenGraph } from "@/lib/seo";
+import { breadcrumbJsonLd, tvSeriesJsonLd } from "@/lib/jsonld";
 import { formatMinutes, previewSource } from "@/lib/format";
 import type { Genre, Series, Season, Episode } from "@/types/database";
 
@@ -177,6 +179,25 @@ export default async function SeriesDetailPage({ params, searchParams }: Props) 
 
   return (
     <div className="pb-14">
+      <JsonLd
+        data={[
+          breadcrumbJsonLd(locale, [
+            { name: dict.nav.home, path: "/" },
+            { name: dict.nav.series, path: "/series" },
+            { name: series.title, path: `/series/${series.slug}` },
+          ]),
+          tvSeriesJsonLd({
+            locale,
+            slug: series.slug,
+            path: `/series/${series.slug}`,
+            title: series.title,
+            description: series.synopsis,
+            image: poster,
+            releaseYear: series.release_year,
+            genres: genres.map((genre) => genre.name),
+          }),
+        ]}
+      />
       <section className="relative isolate overflow-hidden">
         <div className="relative min-h-[44vh] w-full md:min-h-[52vh]">
           {backdrop ? (

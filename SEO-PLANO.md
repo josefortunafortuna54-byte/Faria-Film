@@ -1,7 +1,10 @@
 # SEO — cinebooktunnel.com (Faria Film) — plano detalhado
 
 > Sessão retomada 2026-12-27. **F1, F2 e F8 concluídos** (ver §2 e §5).
-> Próximo: F4 (JSON-LD) + F5 (h1/titles/texto) + F6/F7 (OG).
+> 2026-12-27 (2.ª ronda): **F4 concluído** (home + 3 páginas de detalhe) e
+> **F5 concluído** (titles/descriptions das listagens, h1 único da home,
+> texto "Sobre"; `alt=""` decidido manter — decorativos).
+> Próximo: F6/F7 (OG image + og:url/type/locale) e F3 (GSC, utilizador).
 
 ## 0. Contexto
 
@@ -141,7 +144,7 @@ Ordem por impacto; cada item: o que, onde, como validar.
   `layout.tsx` **ou** o meta tag; e submeter `sitemap.xml` na GSC.
 - (Ação do usuário — não dá para eu criar a conta.)
 
-### F4 — Structured data (JSON-LD)
+### F4 — Structured data (JSON-LD) — ✅ FEITO 2026-12-27
 - Helper novo (ex.: `src/lib/jsonld.ts`) p/ montar objetos + `<script
   type="application/ld+json">` nas páginas:
   - **Home:** `WebSite` + `PotentialAction: SearchAction`
@@ -156,7 +159,32 @@ Ordem por impacto; cada item: o que, onde, como validar.
   - **BreadcrumbList** nas páginas de detalhe (Home > Filmes > Título).
 - URLs absolutas via `absoluteUrl()`; usar `siteBaseUrl()`.
 
-### F5 — Titles/descriptions/h1/texto da home
+#### F4 — execução e validação (2026-12-27)
+- `src/lib/jsonld.ts` (builders: `breadcrumbJsonLd`, `websiteJsonLd`,
+  `movieJsonLd`, `tvSeriesJsonLd`, `bookJsonLd`, `isoDuration`) +
+  `src/components/seo/jsonld.tsx` (render `<script>` com `<` escapado).
+- Render: home (`page.tsx` → `WebSite`+SearchAction) e as 3 páginas de
+  detalhe (`filmes|series|livros/[slug]` → BreadcrumbList + entidade), com
+  nomes do breadcrumb vindos de `dict.nav.home/movies/series/books`.
+- **Sem `aggregateRating`** — rating é interno (não é média de reviews);
+  decisão documentada no próprio `movieJsonLd`.
+- **Séries na BD:** tabela `series` tem **0 linhas** → por isso o sitemap
+  não tem URLs de `/series/` (comportamento correto: só published) e não dá
+  para validar `TVSeries` com dados reais. Coberto por teste unitário
+  `tests/jsonld.test.ts` (7 testes: builders + isoDuration; regista
+  `registerHooks` p/ resolver o alias `@/*` — `@types/node` do projeto é v20
+  e não expõe `registerHooks`, por isso há um cast tipado).
+- Validação local (`npm run start` + Playwright/chromium headless — o
+  validador remoto W3C Nu devolve **403**, bloqueado): 6 páginas
+  (home, listagens filmes/series/livros, detalhe filme, detalhe livro) →
+  todas 200, `<title>`+meta description, canonical único
+  `https://cinebooktunnel.com/...`, **5 hreflang**, 1 h1, JSON-LD parseável
+  com `@type` esperados (`WebSite`; `BreadcrumbList`+`Movie`;
+  `BreadcrumbList`+`Book`) e sem erros de página. JSON-LD de detalhe com
+  URLs absolutas, image do Supabase, genre/author/publisher/datePublished.
+- `npm run lint` 0 erros · `npm test` **119/119** · `npm run build` OK.
+
+### F5 — Titles/descriptions/h1/texto da home — ✅ FEITO 2026-12-27
 - **h1 único de marca:** em `src/components/media/hero.tsx:176` trocar `h1`→`h2`
   (estilos mantidos) e em `WelcomeHero` (`page.tsx:469`) idem; adicionar um `h1`
   visível de marca/keyword na home (ex.: título do dict `meta.title` ou tagline
@@ -169,6 +197,20 @@ Ordem por impacto; cada item: o que, onde, como validar.
 - Melhorar titles de listagens (`filmes`, `series`, `livros`, `pesquisa` hoje =
   só a palavra do nav) com sufixo/descrição próprios.
 - Revisar `alt=""` das 8 imagens.
+
+#### F5 — execução (2026-12-27, 2 rondas)
+- Chaves novas `meta.{title,description,moviesTitle,moviesDescription,
+  seriesTitle,seriesDescription,booksTitle,booksDescription,searchTitle}`
+  em todos os 4 dicionários (pt/en/es/fr) com keywords de mercado.
+- Listagens: `filmes` (title+desc), `series` (title+desc), `livros`
+  (title+desc), `pesquisa` (title) — todas via `dict.meta.*`.
+- Home: h1 de marca (`dict.meta.title`) + h1s do `Hero`/`WelcomeHero` → `h2`
+  + secção "Sobre" (h2 + 2 parágrafos do dict `home.about*`).
+- **`alt=""` — conclusão: manter.** Todas as 11 ocorrências são decorativas
+  (backdrops de hero/detalhe, poster em trailer, thumbs de "ver depois",
+  tabelas admin) — texto alternativo repetiria o título já visível ao lado;
+  imagens de conteúdo (capa do livro/filme no detalhe) continuam com
+  `alt={title}`. Nenhuma alteração de código.
 
 ### F6 — OG image 1200×630
 - Gerar `public/og-cover.png` 1200×630 (fundo escuro do site + logo centralizado)
@@ -200,6 +242,10 @@ npm run build
 - Conferir no HTML gerado (`view-source` ou fetch local): canonical único,
   hreflang nos 4+x-default, JSON-LD válido (testar em
   https://search.google.com/test/rich-results depois do deploy).
+  - Nota: o validador remoto **W3C Nu devolve 403** (bloqueado) → validação
+    local feita com Playwright/chromium headless (script temporário):
+    título, description, canonical, hreflang, h1 único, JSON-LD parseável
+    com `@type` esperados e erros de página. Repetir no vivo pós-deploy.
 - Deploy: Vercel (git push) → conferir vivo:
   `curl -s https://cinebooktunnel.com/pt | findstr canonical`
 - Depois do deploy: GSC → submeter sitemap → "Solicitar indexação" da home.
@@ -208,24 +254,38 @@ npm run build
 
 1. ~~`F1` (helper seo.ts + alternates nas rotas + 301 host antigo).~~ **FEITO.**
 2. ~~`F2` (sitemap hreflang+lastmod).~~ **FEITO.**
-3. `F4` (JSON-LD) e `F5` (h1/titles/texto) e `F6/F7` (OG image + og tags).
-4. ~~`F8` (docs/env).~~ **FEITO 2026-12-27** (README, PEDIDO-CLIENTE,
+3. ~~`F4` (JSON-LD).~~ **FEITO 2026-12-27** (home + 3 detalhes + testes).
+   ~~`F5` (h1/titles/texto).~~ **FEITO 2026-12-27** (inclui conclusão do
+   `alt=""` → manter).
+4. `F6/F7` (OG image 1200×630 + og:url/type/locale) — **próximo**.
+5. ~~`F8` (docs/env).~~ **FEITO 2026-12-27** (README, PEDIDO-CLIENTE,
    CONTINUACAO, `.env.example` → todos em `cinebooktunnel.com`; i18n pt/en/es/fr
    no README). Única referência restante ao domínio antigo é o **308 em
    `next.config.ts`** — é ele que faz `faria-film.vercel.app` deixar de existir
    como site (não remover).
-5. lint + test + build (§3).
-6. Commit (repo do Faria-Film — verificar `git status` antes; não há regra de
+6. lint + test + build (§3). **FEITO 2026-12-27** — `eslint` 0 erros,
+   `node --test` **119/119**, `next build` OK, validação browser 6/6 OK.
+7. Commit (repo do Faria-Film — verificar `git status` antes; não há regra de
    stream aqui, mas commitar só arquivos do tema SEO) + push → deploy Vercel.
-7. Pedir ao usuário: conta Google Search Console (F3) e testar rich results.
+8. Pedir ao usuário: conta Google Search Console (F3) e testar rich results
+   (Movie/Book/BreadcrumbList) — usar a URL de detalhe que tiver séries
+   quando houver conteúdo na tabela `series`.
 
 ## 5. Estado do working tree
 
-- **Faria-Film:** F1 + F2 aplicados (`src/lib/seo.ts` novo, 15 páginas,
-  `next.config.ts`, `src/app/sitemap.ts`) + F8 (docs/env). Continuam por
-  commitar alterações pré-existentes de outra stream (`package.json`,
-  `layout.tsx`, `hero.tsx`, trailers/players, `src/messages/*`) + untracked
-  `FATURAS/`, `i.md`, `SEO-PLANO.md`.
+- **Faria-Film (2026-12-27, pós F4/F5 — tudo por commitar):**
+  - Já commitados (no `71dc35b`): `src/lib/seo.ts`, `src/lib/jsonld.ts`,
+    `src/components/seo/jsonld.tsx`, `src/app/sitemap.ts`, `next.config.ts`.
+  - Alterados — esta ronda (F4/F5): `filmes/[slug]`, `series/[slug]`,
+    `livros/[slug]` (JSON-LD), `series/page.tsx`, `livros/page.tsx`
+    (title/description), `SEO-PLANO.md`.
+  - Alterados — ronda anterior (F5, mesmo tema): `page.tsx` (home h1/Sobre/
+    WebSite JSON-LD), `filmes/page.tsx`, `pesquisa/page.tsx`, `hero.tsx`
+    (h1→h2), `src/messages/{pt,en,es,fr}.json` (chaves `meta.*`, `home.about*`).
+  - Novo não rastreado: `tests/jsonld.test.ts` (7 testes dos builders).
+  - Não tocar: untracked `FATURAS/`, `i.md` (de outra stream).
+  - ⚠️ Ainda sem commit: tudo acima é do tema SEO — commitar junto no
+    passo 7 de §4.
 - **Domínio antigo:** `faria-film.vercel.app` só sobrevive no comentário/value
   do 308 de `next.config.ts` (necessário). Docs, env example e README já não
   o citam.

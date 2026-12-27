@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookOpen, Calendar, Crown, Layers, Lock, Star, User } from "lucide-react";
 import { FavoriteButton } from "@/components/favorite/favorite-button";
+import { JsonLd } from "@/components/seo/jsonld";
 import { MediaCard } from "@/components/media/media-card";
 import { SectionHeader } from "@/components/media/row";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +24,7 @@ import {
 import { getBookGenres, getBookProgress } from "@/lib/books-data";
 import { publicCoverUrl } from "@/lib/storage";
 import { localizedAlternates, pageOpenGraph } from "@/lib/seo";
+import { bookJsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
 import { formatDate } from "@/lib/format";
 import type { Book, Genre, ReadingProgress } from "@/types/database";
 
@@ -132,6 +134,28 @@ export default async function BookDetailPage({ params }: Props) {
 
   return (
     <div className="pb-14">
+      <JsonLd
+        data={[
+          breadcrumbJsonLd(locale, [
+            { name: dict.nav.home, path: "/" },
+            { name: dict.nav.books, path: "/livros" },
+            { name: book.title, path: `/livros/${book.slug}` },
+          ]),
+          bookJsonLd({
+            locale,
+            slug: book.slug,
+            path: `/livros/${book.slug}`,
+            title: book.title,
+            description: book.synopsis,
+            image: cover,
+            author: author?.name ?? null,
+            pages: book.pages,
+            publisher: book.publisher,
+            publishedAt: book.published_at,
+            language: book.language,
+          }),
+        ]}
+      />
       <section className="relative isolate overflow-hidden border-b border-white/5 bg-gradient-to-b from-ink-800/70 via-ink-900 to-ink-950">
         <div className="mx-auto flex max-w-[1600px] flex-col gap-8 px-4 py-10 md:flex-row md:px-8 md:py-14">
           <div className="relative aspect-[2/3] w-40 shrink-0 overflow-hidden rounded-2xl bg-ink-800 ring-1 ring-white/10 md:w-56">

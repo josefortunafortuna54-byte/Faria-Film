@@ -265,7 +265,12 @@ export default async function HomePage({
 
   return (
     <div className="pb-8">
+      <JsonLd data={websiteJsonLd(locale)} />
       <div className="mx-auto flex max-w-[1600px] flex-col gap-10 px-4 pt-5 md:px-8 md:pt-6">
+        <h1 className="font-display text-3xl leading-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.7)] md:text-4xl">
+          {dict.meta.title}
+        </h1>
+
         <Reveal>
           {featured.length > 0 ? (
             <Hero
@@ -436,6 +441,24 @@ export default async function HomePage({
             }
           />
         )}
+
+        <Reveal>
+          <section
+            aria-labelledby="sobre-cinebook"
+            className="rounded-3xl border border-white/10 bg-ink-900/60 p-6 md:p-8"
+          >
+            <h2
+              id="sobre-cinebook"
+              className="text-lg font-bold text-white md:text-xl"
+            >
+              {dict.home.aboutTitle}
+            </h2>
+            <div className="mt-4 max-w-4xl space-y-4 text-sm leading-relaxed text-mist-300 md:text-base">
+              <p>{dict.home.aboutP1}</p>
+              <p>{dict.home.aboutP2}</p>
+            </div>
+          </section>
+        </Reveal>
       </div>
     </div>
   );
@@ -483,9 +506,9 @@ function WelcomeHero({
               {dict.nav.books}
             </span>
           </p>
-          <h1 className="mt-3 line-clamp-2 font-display text-4xl leading-[0.95] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)] sm:text-5xl lg:text-5xl xl:text-6xl">
+          <h2 className="mt-3 line-clamp-2 font-display text-4xl leading-[0.95] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)] sm:text-5xl lg:text-5xl xl:text-6xl">
             {dict.footer.tagline}
-          </h1>
+          </h2>
           <p className="mt-5 line-clamp-2 max-w-xl text-sm leading-relaxed text-mist-300 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] sm:text-base">
             {dict.meta.description}
           </p>

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Clock, Crown, Film, Lock, Play, Star } from "lucide-react";
 import { FavoriteButton } from "@/components/favorite/favorite-button";
+import { JsonLd } from "@/components/seo/jsonld";
 import { YoutubePlayer } from "@/components/player/youtube-player";
 import { TrailerPlayer } from "@/components/player/trailer-player";
 import { FilePlayer } from "@/components/player/file-player";
@@ -27,6 +28,7 @@ import { getMovieGenres, getRelatedMovies } from "@/lib/streaming-data";
 import { mediaFileUrl } from "@/lib/media-files";
 import { publicCoverUrl } from "@/lib/storage";
 import { localizedAlternates, pageOpenGraph } from "@/lib/seo";
+import { breadcrumbJsonLd, movieJsonLd } from "@/lib/jsonld";
 import { formatMinutes, previewSource } from "@/lib/format";
 import type { Genre, Movie } from "@/types/database";
 
@@ -138,6 +140,26 @@ export default async function MovieDetailPage({ params }: Props) {
 
   return (
     <div className="pb-14">
+      <JsonLd
+        data={[
+          breadcrumbJsonLd(locale, [
+            { name: dict.nav.home, path: "/" },
+            { name: dict.nav.movies, path: "/filmes" },
+            { name: movie.title, path: `/filmes/${movie.slug}` },
+          ]),
+          movieJsonLd({
+            locale,
+            slug: movie.slug,
+            path: `/filmes/${movie.slug}`,
+            title: movie.title,
+            description: movie.synopsis,
+            image: poster,
+            releaseYear: movie.release_year,
+            genres: genres.map((genre) => genre.name),
+            durationMinutes: movie.duration_minutes,
+          }),
+        ]}
+      />
       <section className="relative isolate overflow-hidden">
         <div className="relative min-h-[44vh] w-full md:min-h-[52vh]">
           {backdrop ? (

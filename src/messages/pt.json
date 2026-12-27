@@ -1,7 +1,14 @@
 {
   "meta": {
-    "title": "Cinebook — Filmes, Séries e Livros",
-    "description": "Plataforma de streaming e biblioteca digital da Luar Company."
+    "title": "Cinebook — Filmes, Séries e Livros online em Angola",
+    "description": "Filmes e séries online em Angola na Cinebook, plataforma de streaming e biblioteca digital da Luar Company: títulos grátis, premium e livros em PDF e EPUB.",
+    "moviesTitle": "Filmes online — ver filmes grátis e premium",
+    "moviesDescription": "Todos os filmes para ver online na Cinebook: longas, documentários e curtas-metragens, com opções grátis e premium.",
+    "seriesTitle": "Séries online — ver séries grátis e premium",
+    "seriesDescription": "Séries para ver online na Cinebook: temporadas, episódios e trailers, com conteúdos grátis e premium.",
+    "booksTitle": "Livros digitais online — ler em PDF e EPUB",
+    "booksDescription": "Biblioteca digital da Cinebook: livros em PDF e EPUB para ler online grátis ou com plano premium.",
+    "searchTitle": "Pesquisa de filmes, séries e livros"
   },
   "nav": {
     "home": "Início",
@@ -41,7 +48,10 @@
     "shorts": "Curtas-metragens",
     "filter": "Filtrados",
     "watchNow": "Ver agora",
-    "moreInfo": "Mais informações"
+    "moreInfo": "Mais informações",
+    "aboutTitle": "Sobre a Cinebook — filmes, séries e livros online em Angola",
+    "aboutP1": "A Cinebook é a plataforma de streaming e biblioteca digital da Luar Company, pensada para o público em Angola e para toda a comunidade lusófone. Aqui encontra filmes online, séries e curtas-metragens para ver quando quiser — com conteúdos gratuitos e opções premium — além de livros digitais em PDF e EPUB para ler no telemóvel, tablet ou computador.",
+    "aboutP2": "Da produção angolana aos títulos internacionais, reunimos cinema, séries e leitura num só lugar: crie conta, explore por género, veja trailers, acompanhe o seu histórico e continue a leitura e a visualização de onde parou. Descobre novas histórias todos os dias na Cinebook."
   },
   "common": {
     "seeAll": "Ver todos",

@@ -32,7 +32,8 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const dict = await getDictionary(locale);
   return {
-    title: dict.books.title,
+    title: dict.meta.booksTitle,
+    description: dict.meta.booksDescription,
     alternates: localizedAlternates(locale, "/livros"),
     openGraph: pageOpenGraph(locale, "/livros"),
   };
