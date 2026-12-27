@@ -67,7 +67,9 @@ function LoginInner() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    searchParams.get("error") === "oauth" ? "__GOOGLE_ERROR__" : null,
+  );
   const [pending, setPending] = useState(false);
   const [pendingGoogle, setPendingGoogle] = useState(false);
 
@@ -81,6 +83,8 @@ function LoginInner() {
         return dict.auth.passwordTooShort;
       case "__INVALID_EMAIL__":
         return dict.auth.invalidEmail;
+      case "__GOOGLE_ERROR__":
+        return dict.auth.googleError;
       default:
         return code;
     }

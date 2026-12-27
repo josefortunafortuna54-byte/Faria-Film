@@ -119,7 +119,8 @@
     "genericError": "Could not complete the operation. Please try again.",
     "currentPasswordWrong": "Current password is incorrect.",
     "or": "or",
-    "continueWithGoogle": "Continue with Google"
+    "continueWithGoogle": "Continue with Google",
+    "googleError": "Couldn't sign in with Google. Please try again."
   },
   "profile": {
     "title": "Profile",

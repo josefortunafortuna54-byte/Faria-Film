@@ -119,7 +119,8 @@
     "genericError": "Impossible de terminer l'opération. Réessaie.",
     "currentPasswordWrong": "Mot de passe actuel incorrect.",
     "or": "ou",
-    "continueWithGoogle": "Continuer avec Google"
+    "continueWithGoogle": "Continuer avec Google",
+    "googleError": "Impossible de se connecter avec Google. Réessaie."
   },
   "profile": {
     "title": "Profil",

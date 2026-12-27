@@ -9,8 +9,20 @@ const SAFE_PATH = new RegExp(
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
+  const oauthError =
+    searchParams.get("error") ?? searchParams.get("error_code");
+  const oauthErrorDescription = searchParams.get("error_description");
   const nextParam = searchParams.get("next") ?? "/pt";
   const next = SAFE_PATH.test(nextParam) ? nextParam : "/pt";
+
+  if (oauthError) {
+    console.error(
+      "[auth/callback] OAuth error:",
+      oauthError,
+      oauthErrorDescription ?? "",
+    );
+    return NextResponse.redirect(`${origin}/pt/entrar?error=oauth`);
+  }
 
   if (code) {
     const supabase = await createClient();
@@ -18,6 +30,12 @@ export async function GET(request: Request) {
     if (!error) {
       return NextResponse.redirect(`${origin}${next}`);
     }
+    console.error(
+      "[auth/callback] exchangeCodeForSession failed:",
+      error.message,
+      error.status,
+    );
+    return NextResponse.redirect(`${origin}/pt/entrar?error=oauth`);
   }
 
   return NextResponse.redirect(`${origin}/pt/entrar`);

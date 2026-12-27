@@ -119,7 +119,8 @@
     "genericError": "Não foi possível concluir a operação. Tenta novamente.",
     "currentPasswordWrong": "Palavra-passe atual incorreta.",
     "or": "ou",
-    "continueWithGoogle": "Continuar com Google"
+    "continueWithGoogle": "Continuar com Google",
+    "googleError": "Não foi possível iniciar sessão com Google. Tenta novamente."
   },
   "profile": {
     "title": "Perfil",

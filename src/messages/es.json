@@ -119,7 +119,8 @@
     "genericError": "No se pudo completar la operación. Inténtalo de nuevo.",
     "currentPasswordWrong": "Contraseña actual incorrecta.",
     "or": "o",
-    "continueWithGoogle": "Continuar con Google"
+    "continueWithGoogle": "Continuar con Google",
+    "googleError": "No se pudo iniciar sesión con Google. Inténtalo de nuevo."
   },
   "profile": {
     "title": "Perfil",
