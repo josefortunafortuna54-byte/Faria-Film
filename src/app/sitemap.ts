@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { locales } from "@/i18n/config";
 import { localePath } from "@/i18n/paths";
+import { localizedLanguages } from "@/lib/seo";
 import { siteBaseUrl } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -16,35 +17,45 @@ const STATIC_PATHS: Array<{ path: string; priority: number; changeFrequency: Met
   { path: "/termos", priority: 0.3, changeFrequency: "yearly" },
 ];
 
-async function publishedSlugs(table: "movies" | "series" | "books"): Promise<string[]> {
+type ContentItem = {
+  path: string;
+  priority: number;
+  lastModified?: Date;
+};
+
+async function publishedContent(
+  table: "movies" | "series" | "books",
+  prefix: string,
+): Promise<ContentItem[]> {
   const admin = createAdminClient();
-  const { data, error } = await admin.from(table).select("slug").eq("status", "published");
+  const { data, error } = await admin
+    .from(table)
+    .select("slug, updated_at")
+    .eq("status", "published");
   if (error || !data) return [];
-  return data.map((row) => row.slug as string);
+  return data.map((row: { slug: string; updated_at: string | null }) => ({
+    path: `${prefix}/${row.slug}`,
+    priority: 0.6,
+    lastModified: row.updated_at ? new Date(row.updated_at) : undefined,
+  }));
 }
 
-async function contentSlugs() {
+async function contentItems(): Promise<ContentItem[]> {
   try {
     const [movies, series, books] = await Promise.all([
-      publishedSlugs("movies"),
-      publishedSlugs("series"),
-      publishedSlugs("books"),
+      publishedContent("movies", "/filmes"),
+      publishedContent("series", "/series"),
+      publishedContent("books", "/livros"),
     ]);
-    return { movies, series, books };
+    return [...movies, ...series, ...books];
   } catch {
-    return { movies: [], series: [], books: [] };
+    return [];
   }
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteBaseUrl();
-  const { movies, series, books } = await contentSlugs();
-
-  const contentByPath = new Map<string, Array<{ path: string; priority: number }>>([
-    ["/filmes", movies.map((slug) => ({ path: `/filmes/${slug}`, priority: 0.6 }))],
-    ["/series", series.map((slug) => ({ path: `/series/${slug}`, priority: 0.6 }))],
-    ["/livros", books.map((slug) => ({ path: `/livros/${slug}`, priority: 0.6 }))],
-  ]);
+  const content = await contentItems();
 
   const entries: MetadataRoute.Sitemap = [];
 
@@ -54,17 +65,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: `${base}${localePath(locale, path)}`,
         changeFrequency,
         priority,
+        alternates: { languages: localizedLanguages(path) },
       });
     }
 
-    for (const items of contentByPath.values()) {
-      for (const { path, priority } of items) {
-        entries.push({
-          url: `${base}${localePath(locale, path)}`,
-          changeFrequency: "weekly",
-          priority,
-        });
-      }
+    for (const { path, priority, lastModified } of content) {
+      entries.push({
+        url: `${base}${localePath(locale, path)}`,
+        changeFrequency: "weekly",
+        priority,
+        lastModified,
+        alternates: { languages: localizedLanguages(path) },
+      });
     }
   }
 

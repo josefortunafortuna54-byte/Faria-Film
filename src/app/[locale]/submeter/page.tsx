@@ -6,6 +6,7 @@ import { localizeGenres } from "@/i18n/content";
 import { createClient } from "@/lib/supabase/server";
 import { getGenres } from "@/lib/queries";
 import type { Genre } from "@/types/database";
+import { localizedAlternates, pageOpenGraph } from "@/lib/seo";
 import { SubmitForm } from "./components/submit-form";
 
 export async function generateMetadata({
@@ -16,7 +17,12 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const dict = await getDictionary(locale);
-  return { title: dict.submit.title, description: dict.submit.subtitle };
+  return {
+    title: dict.submit.title,
+    description: dict.submit.subtitle,
+    alternates: localizedAlternates(locale, "/submeter"),
+    openGraph: pageOpenGraph(locale, "/submeter"),
+  };
 }
 
 export default async function SubmitPage({

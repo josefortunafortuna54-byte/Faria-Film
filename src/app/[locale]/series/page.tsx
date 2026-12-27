@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getGenres, isHiddenGenreSlug, listSeries } from "@/lib/queries";
 import { parsePage, previewSource } from "@/lib/format";
 import { publicCoverUrl } from "@/lib/storage";
+import { localizedAlternates, pageOpenGraph } from "@/lib/seo";
 import type { Genre, Series } from "@/types/database";
 
 type Props = {
@@ -25,7 +26,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const dict = await getDictionary(locale);
-  return { title: dict.streaming.series };
+  return {
+    title: dict.streaming.series,
+    alternates: localizedAlternates(locale, "/series"),
+    openGraph: pageOpenGraph(locale, "/series"),
+  };
 }
 
 function readParam(value: string | string[] | undefined): string {

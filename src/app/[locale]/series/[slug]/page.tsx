@@ -27,6 +27,7 @@ import {
 import { getRelatedSeries, getSeriesGenres } from "@/lib/streaming-data";
 import { mediaFileUrl } from "@/lib/media-files";
 import { publicCoverUrl } from "@/lib/storage";
+import { localizedAlternates, pageOpenGraph } from "@/lib/seo";
 import { formatMinutes, previewSource } from "@/lib/format";
 import type { Genre, Series, Season, Episode } from "@/types/database";
 
@@ -45,7 +46,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     const series = await getSeriesBySlug(supabase, slug);
     if (!series) return {};
     const localized = localizeContent(series, locale);
-    return { title: localized.title, description: localized.synopsis ?? undefined };
+    return {
+      title: localized.title,
+      description: localized.synopsis ?? undefined,
+      alternates: localizedAlternates(locale, `/series/${slug}`),
+      openGraph: pageOpenGraph(locale, `/series/${slug}`),
+    };
   } catch {
     return {};
   }
@@ -324,6 +330,7 @@ export default async function SeriesDetailPage({ params, searchParams }: Props) 
               <TrailerPlayer
                 url={series.trailer_url}
                 title={`${series.title} — ${dict.streaming.trailer}`}
+                poster={backdrop ?? poster}
               />
             </section>
           )}

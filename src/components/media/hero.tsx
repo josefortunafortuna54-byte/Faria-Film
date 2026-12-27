@@ -248,6 +248,7 @@ export function Hero({
         open={trailerOpen}
         url={item.trailerUrl ?? null}
         title={item.title}
+        poster={item.imageUrl}
         onClose={() => setTrailerIndex(null)}
       />
     </>

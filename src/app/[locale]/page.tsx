@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Sparkles, Crown, Film, Play } from "lucide-react";
 import { Hero, type HeroItem } from "@/components/media/hero";
@@ -17,6 +18,9 @@ import { isLocale } from "@/i18n/config";
 import { localizeContentList, localizeGenres, localizedTitle } from "@/i18n/content";
 import { createClient } from "@/lib/supabase/server";
 import { publicCoverUrl } from "@/lib/storage";
+import { localizedAlternates, pageOpenGraph } from "@/lib/seo";
+import { websiteJsonLd } from "@/lib/jsonld";
+import { JsonLd } from "@/components/seo/jsonld";
 import { previewSource } from "@/lib/format";
 import {
   getFeaturedTitles,
@@ -30,6 +34,19 @@ import { getWatchHistoryResolved } from "@/lib/streaming-data";
 import { formatMinutes } from "@/lib/format";
 import type { Movie } from "@/types/database";
 import { notFound } from "next/navigation";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  return {
+    alternates: localizedAlternates(locale, "/"),
+    openGraph: pageOpenGraph(locale, "/"),
+  };
+}
 
 export default async function HomePage({
   params,

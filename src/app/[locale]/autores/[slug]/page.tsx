@@ -13,6 +13,7 @@ import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthorBySlug, getBooksByAuthor } from "@/lib/queries";
 import { publicCoverUrl } from "@/lib/storage";
+import { localizedAlternates, pageOpenGraph } from "@/lib/seo";
 import type { Author, Book } from "@/types/database";
 
 type Props = {
@@ -26,7 +27,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const supabase = await createClient();
     const author = await getAuthorBySlug(supabase, slug);
     if (!author) return {};
-    return { title: author.name, description: author.bio ?? undefined };
+    return {
+      title: author.name,
+      description: author.bio ?? undefined,
+      alternates: localizedAlternates(locale, `/autores/${slug}`),
+      openGraph: pageOpenGraph(locale, `/autores/${slug}`),
+    };
   } catch {
     return {};
   }

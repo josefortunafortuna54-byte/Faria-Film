@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Faria Film — Films, séries et livres",
+    "title": "Cinebook — Films, séries et livres",
     "description": "Plateforme de streaming et bibliothèque numérique de la Luar Company."
   },
   "nav": {
@@ -487,6 +487,22 @@
     "withdrawConfirm": "Es-tu sûr de vouloir retirer cette soumission ?",
     "empty": "Tu n'as pas encore soumis de contenu.",
     "reviewNote": "Note de révision",
+    "questionnaireTitle": "Questionnaire d'évaluation du contenu",
+    "questionnaireIntro": "Pour les créateurs de vidéos, films, livres, etc. Tes réponses aident l'équipe à savoir quel type de contenu tu as soumis.",
+    "questions": [
+      "Le contenu présente, promeut ou normalise-t-il des thèmes liés à la sexualité LGBT, à l'identité de genre ou à d'autres questions contraires aux principes bibliques défendus par la plateforme ?",
+      "Le contenu présente-t-il des messages, enseignements ou pratiques qui contredisent les valeurs et principes de la Bible ?",
+      "Le contenu promeut-il la sorcellerie, la magie noire, l'occultisme, le spiritisme, l'invocation d'esprits ou des pratiques religieuses païennes ?",
+      "Le contenu contient-il de la nudité, de la pornographie, des scènes sexuelles explicites ou toute forme d'exploitation sexuelle ?",
+      "Le contenu promeut-il la violence gratuite, la criminalité, la corruption, le manque de respect, l'immoralité ou des comportements contraires à la morale civique et aux bonnes mœurs ?",
+      "Le contenu encourage-t-il la haine, l'usage de drogies, la discrimination, l'intolérance, l'exploitation ou le manque de respect de la dignité humaine ?",
+      "Le créateur confirme-t-il que les informations fournies sont véridiques et accepte-t-il que la plateforme analyse, approuve ou rejette le contenu conformément à sa politique éditoriale ?"
+    ],
+    "yes": "Oui",
+    "no": "Non",
+    "declarationLabel": "Déclaration du créateur",
+    "declaration": "Je déclare que les réponses fournies sont véritables et j'accepte que le contenu soumis soit évalué selon les critères et les règles éditoriales de la plateforme.",
+    "questionnaireRequired": "Réponds à toutes les questions et accepte la déclaration.",
     "footerLink": "Soumettre du contenu"
   },
   "footer": {

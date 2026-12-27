@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Faria Film — Filmes, Séries e Livros",
+    "title": "Cinebook — Filmes, Séries e Livros",
     "description": "Plataforma de streaming e biblioteca digital da Luar Company."
   },
   "nav": {
@@ -487,6 +487,22 @@
     "withdrawConfirm": "Tens a certeza que queres retirar esta submissão?",
     "empty": "Ainda não submeteste conteúdo.",
     "reviewNote": "Nota da revisão",
+    "questionnaireTitle": "Questionário de Avaliação de Conteúdo",
+    "questionnaireIntro": "Para criadores de vídeos, filmes e livros etc. As respostas ajudam a equipa a saber que tipo de conteúdo submeteste.",
+    "questions": [
+      "O conteúdo apresenta, promove ou normaliza temas relacionados com a sexualidade LGBT, identidade de género ou outras questões contrárias aos princípios bíblicos defendidos pela plataforma?",
+      "O conteúdo apresenta mensagens, ensinamentos ou práticas que contradizem os valores e princípios da Bíblia?",
+      "O conteúdo promove feitiçaria, bruxaria, ocultismo, espiritismo, invocação de espíritos ou práticas religiosas pagãs?",
+      "O conteúdo contém nudez, pornografia, cenas sexuais explícitas ou qualquer forma de exploração sexual?",
+      "O conteúdo promove violência gratuita, criminalidade, corrupção, desrespeito, imoralidade ou comportamentos contrários à moral cívica e aos bons costumes?",
+      "O conteúdo incentiva o ódio, uso de drogas, a discriminação, a intolerância, a exploração ou o desrespeito pela dignidade humana?",
+      "O criador confirma que as informações fornecidas são verdadeiras e aceita que a plataforma analise, aprove ou rejeite o conteúdo de acordo com a sua política editorial?"
+    ],
+    "yes": "Sim",
+    "no": "Não",
+    "declarationLabel": "Declaração do criador",
+    "declaration": "Declaro que as respostas fornecidas são verdadeiras e aceito que o conteúdo submetido seja avaliado de acordo com os critérios e as regras editoriais da plataforma.",
+    "questionnaireRequired": "Responde a todas as perguntas e aceita a declaração.",
     "footerLink": "Submeter conteúdo"
   },
   "footer": {

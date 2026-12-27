@@ -1,7 +1,7 @@
 # Continuação — Faria Film (estado)
 
 > Exportado de: sessão opencode `ses_da2603f81ffew0O68EtLOqUA5Q` + trabalho posterior sobre capas + 16 mensagens 10/12/2026.
-> Data: 2026-12-10 · **Actualizado: 2026-12-25** (5.ª ronda: géneros — Terror escondido no site, Teatro adicionado)
+> Data: 2026-12-10 · **Actualizado: 2026-12-27** (6.ª ronda: rebranding Cinebook, capa do trailer, extract WhatsApp, questionário de conteúdo TERMINADO + commit/push)
 > Directório: `C:\Users\Noturno\Desktop\DEV\Faria-Film` → `C:\Users\Fortuna\Desktop\Nova pasta\Faria Film\faria-film`
 
 ## Objetivo geral
@@ -96,7 +96,7 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 - **Novo plano «Vez única»**: 1 500 AOA / 24 h (`seed.sql` + `scripts/seed-plans-remote.js`, já semado no remoto — 4 planos activos). Plural «dia/dias» corrigido (`premium.day` em pt/en/es/fr).
 - **Séries**: continua 0 registos no remoto (depende do cliente).
 - **Hero com comprovativo (bug do fix de 18/12) — corrigido 21/12**: o backdrop do hero (`a-virgem-princesa-africana`) era o comprovativo Multicaixa e o poster era uma captura de WhatsApp, porque o fix de 18/12 usou `001`/`002` por engano. Substituídos pelo cartaz real `003_image.jpg` (1066×1600) em `poster.jpg` + `backdrop.jpg` (local + bucket, GET 200 / 391 026 B); `002_image.jpg` apagado do arquivo; as 8 capas dos filmes verificadas uma a uma (nenhuma outra com/screenshot). Home produção confirmada a apontar para os URLs `covers/...` certos, 0 `i.ytimg.com`.
-- **Deploy de produção (21/12)**: https://faria-film.vercel.app — projecto Vercel `samas-projects-9fc3c506/faria-film`, CLI autenticado (`jeronimosamaina239898-7469`), env vars de produção definidas (Supabase + admin + `NEXT_PUBLIC_SITE_URL`), Google OAuth activo no Supabase. Verificado no ar: `/`, `/pt`, `/en`, filmes/livros/premium/séries/entrar, robots, sitemap = 200; plano «Vez única» visível; 8 capas `covers` e 0 `i.ytimg.com`. **Sem chaves Stripe/PayPal/Multicaixa** (checkout inoperante até chegarem). Redirect URLs do Auth só se confirmam no dashboard.
+- **Deploy de produção (21/12)**: https://cinebooktunnel.com — projecto Vercel `samas-projects-9fc3c506/faria-film`, CLI autenticado (`jeronimosamaina239898-7469`), env vars de produção definidas (Supabase + admin + `NEXT_PUBLIC_SITE_URL`), Google OAuth activo no Supabase. (O domínio `faria-film.vercel.app` foi substituído pelo domínio oficial; 308 permanente para `cinebooktunnel.com`.) Verificado no ar: `/`, `/pt`, `/en`, filmes/livros/premium/séries/entrar, robots, sitemap = 200; plano «Vez única» visível; 8 capas `covers` e 0 `i.ytimg.com`. **Sem chaves Stripe/PayPal/Multicaixa** (checkout inoperante até chegarem). Redirect URLs do Auth só se confirmam no dashboard.
 - **Verificações 21/12**: `npm test` **102/102** ✓ · `npm run lint` 0 erros ✓ · `npm run build` 0 erros/0 avisos ✓ · remoto verificado (access, posters, planos).
 
 ### Trabalho 25/12/2026 — 5.ª ronda (géneros)
@@ -106,6 +106,36 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 - **Documentário**: já existia (BD + 4 idiomas + chip em `/filmes`) — sem acção; só não aparece na home porque nenhum filme está marcado com esse género.
 - **Capas reais de `public/capas-filmes`** (6 PNG) confirmadas publicadas: convertidas (sharp q88), no espelho local e no bucket `covers` byte-idênticas (MD5) — 4 posters substituíram as thumbs YouTube e `um-dia-de-fe` tem poster + backdrop próprios. **Por confirmar**: o ficheiro `Romance na sanzala.png` parecia conter o cartaz de «Um Dai de Fé» na visualização — verificar no site que o card de Romance na sanzala mostra a capa certa (se estiver trocado, corrigir o mapeamento em `scripts/add-covers.js` e correr de novo).
 - **Verificações 25/12**: `npm test` **104/104** ✓ · `npm run lint` 0 erros ✓ · `npm run build` 0 erros ✓ · SSR local confirmado (0 links `genero=terror` em `/pt/filmes`, `/pt/livros`, `/pt/pesquisa`, `/pt/submeter`; chip Teatro presente; BD remota com 14 slugs).
+
+### Trabalho 27/12/2026 — 6.ª ronda (Cinebook + capa trailer + extract + questionário INICIADO)
+
+**Estado: PARADO a pedido do utilizador ("salve tudo processo detalhado e para tudo") — retomar nos pontos marcados COMO NÃO FEITO abaixo.**
+
+1. **Rebranding do título do separador → "Cinebook"** — **FEITO** (utilizador escolheu "Cinebook" sobre "Cinebooktunnel"):
+   - `src/app/[locale]/layout.tsx`: `title.template` = `%s · Cinebook`, `openGraph.siteName` = `Cinebook`, alt da imagem OG = `Cinebook`.
+   - `src/messages/{pt,en,es,fr}.json` → `meta.title` = `Cinebook — …` (4 idiomas).
+   - NOTA: só mudou o TÍTULO/branding do separador. Menções a "Faria Film" em textos visíveis (logo `src/components/logo.tsx` alt, navbar aria-label, termos/privacidade, registerSubtitle, README, nome do repo) **continuam por mudar** — pedir confirmação ao utilizador se quer troca total.
+2. **Capa (poster) por cima do vídeo do trailer** — **FEITO**:
+   - `src/components/player/trailer-player.tsx`: reescrito — nova prop `poster?: string | null`. YouTube: mostra capa + botão play por cima; ao carregar, arranca o iframe (`started`). Vídeo direto: usa atributo `poster` do `<video>`.
+   - `src/components/player/youtube-player.tsx`: nova prop `autoplay?: boolean` → acrescenta `&autoplay=1` ao embed.
+   - Ligado em: `filmes/[slug]/page.tsx` (`poster={backdrop ?? poster}`), `series/[slug]/page.tsx` (idem), `trailer-modal.tsx` (nova prop `poster`), `hero.tsx` (passa `item.imageUrl`).
+   - Verificado: lint 0 erros, `tsc --noEmit` limpo, `npm test` **104/104** ✓ (corrido ANTES das alterações do questionário).
+3. **Extract WhatsApp 27/12** — **FEITO**:
+   - `playwright` instalado como devDependency (`npm install -D playwright`; usa `channel: "chrome"` — não descarrega browsers).
+   - `node scripts/whatsapp-extract.js Fidel 60` → 1.ª corrida 0 msgs (chat não carregou); 2.ª corrida → **15 mensagens** em `FilmesConteudo/extracao/Fidel Vado/whatsapp/mensagens-2026-12-27-00-42.md`.
+   - Conteúdo: airmore.ai / 4kvideoupscaler.com (ferramentas de upscale de vídeo), checkout `spaceship.com` (compra de domínio?), "Express: 926717730.", "Jeronimo D.", "Cinebooktunnel.com ?" + "cinebooktunnel.com" + "correto", "50 mil no iban do cleusio". Sem pedido novo de conteúdo para o site.
+   - Perfil Playwright: `%TEMP%\opencode\wa-profile` (login persistido, 2.ª corrida não pediu QR).
+4. **QUESTIONÁRIO DE AVALIAÇÃO DE CONTEÚDO (7 perguntas + declaração)** — **FEITO 27/12 (2.ª sessão)**:
+   - Utilizador forneceu o questionário completo (7 perguntas Sim/Não sobre temas LGBT, Bíblia, ocultismo, nudez, violência, ódio/drogas + confirmação de veracidade) e a DECLARAÇÃO DO CRIADOR. Objetivo: os criadores preenchem ao submeter, para a equipa saber que tipo de conteúdo foi posto.
+   - **FEITO**: textos adicionados aos 4 dicionários em `submit.*` (`questionnaireTitle`, `questionnaireIntro`, `questions[7]` array, `yes`, `no`, `declarationLabel`, `declaration`, `questionnaireRequired`) em `pt.json`, `en.json`, `es.json`, `fr.json`.
+   - **FEITO (27/12, 2.ª sessão)**:
+     a. UI no `src/app/[locale]/submeter/components/submit-form.tsx` — secção com as 7 perguntas em radios Sim/Não + checkbox da declaração; envio bloqueado com `dict.submit.questionnaireRequired` se incompleto (inclui pergunta 7 ≠ "Sim" e declaração por aceitar); `resetFields()` limpa respostas.
+     b. Respostas no `payload.questionnaire = { q1..q7: "yes"|"no", declaration: true }` + validação server-side em `src/lib/actions/submissions.ts` via `questionnaireSchema` (`src/lib/questionnaire.ts` — `strictObject`, q7 literal `"yes"`, declaration literal `true`). **Só no CREATE** — o approve (`admin/submissions.ts`) não exige, para submissões antigas continuarem a poder ser aprovadas.
+     c. `SubmissionDetail` em `src/app/[locale]/admin/submissoes/components/submissions-table.tsx` mostra o questionário formatado: cada pergunta + badge (q1–6 "Sim" = alerta âmbar, "Não" = verde; q7 "Sim" = verde) + declaração aceite/sim-não. Submissões antigas sem `questionnaire` não mostram a secção.
+     d. `npm test` **112/112** ✓ (8 novos em `tests/questionnaire.test.ts`) · `npm run lint` 0 erros ✓ · `npx tsc --noEmit` limpo ✓ (corrigido erro pré-existente em `src/lib/seo.ts`: Next 16 já não exporta `OpenGraph` de `next` — derivado de `NonNullable<Metadata["openGraph"]>`).
+   - **Decisão (utilizador, 27/12)**: perguntas 1–6 com "Sim" **não bloqueiam** — só alertam o admin (badge âmbar no detalhe). Pergunta 7 tem de ser "Sim" e a declaração tem de ser aceite (bloqueiam no cliente e no servidor).
+5. **Verificações 27/12** (após título + trailer, ANTES do questionário): `npm test` **104/104** ✓ · `npm run lint` 0 erros ✓ · `npx tsc --noEmit` limpo ✓.
+6. **git status (27/12)** — **COMMITADO + PUSH 27/12 (2.ª sessão)**: toda a árvore de trabalho foi commitada (inclui trabalho anterior a esta ronda — SEO, páginas, dicionários, etc.). Fora do commit: `FATURAS/`, `i.md` (lixo/pessoais — não commitar).
 
 ### Pendente / bloqueado (excluindo DOCX→PDF)
 
@@ -122,6 +152,10 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 11. ~~**`git push`**~~ — **FEITO 18/12** (`4a91839` + follow-ups).
 12. ~~**Upload capa Polyglots**~~ — **FEITO** (remoto = local 126 353 B).
 13. ~~**`scripts/baixar/baixar-fast-and-pray.js`**~~ — **N/A** (DOCX já obtido por outra via).
+14. ~~**QUESTIONÁRIO DE CONTEÚDO — terminar**~~ — **FEITO 27/12** (ver «Trabalho 27/12» ponto 4; testes 112/112 ✓ lint ✓ tsc ✓).
+15. ~~**Commit + push da 6.ª ronda**~~ — **FEITO 27/12** (questionário + Cinebook + capa trailer + playwright + SEO + dicionários; excluídos `FATURAS/` e `i.md`).
+16. **Decidir**: troca total de "Faria Film" → "Cinebook" no site (logo, navbar, termos, etc.) ou só o título do separador (feito).
+17. ~~**Decidir**: perguntas 1–6 com "Sim" no questionário — bloqueiam submissão ou só alertam o admin?~~ — **DECIDIDO 27/12**: só alertam o admin (não bloqueiam); bloqueiam só q7 ≠ "Sim" e declaração por aceitar.
 
 ## Decisões importantes
 
@@ -195,9 +229,9 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 
 ## Como retomar noutro chat
 
-> Continua o projecto Faria Film a partir de `CONTINUACAO.md`. Estado: 13 livros + 8 filmes no remoto, **tudo `premium`** (paywall total); capas dos filmes próprias no bucket `covers` (9/9 GET 200, + 6 capas reais de `public/capas-filmes` publicadas 25/12); 4 planos semados (inclui «Vez única» 1 500 AOA/24 h, por confirmar); trailers de filmes/séries só para subscritores; previews YouTube removidos do hover; **14 géneros** (Terror escondido no site, Teatro novo). 5.ª ronda 25/12 fechada (deploy pendente nesta ronda). Pendentes abertos: capa `fixing-women`, autores (2), preços oficiais, séries, morada/conta AOA, **chaves Stripe/PayPal/Multicaixa**, redirect URLs do Auth, nota de voz, confirmar capa de «Romance na sanzala» no site. DOCX→PDF excluído. `supabase/storage/` e `FilmesConteudo/` são gitignored (só remoto importa para capas).
+> Continua o projecto Faria Film a partir de `CONTINUACAO.md`. **Estado 27/12 (6.ª ronda, COMMITADA + PUSH)**: título do separador já é **Cinebook** (layout + 4 idiomas); **capa por cima do trailer** implementada (filmes, série, modal do hero); `playwright` instalado e extract WhatsApp de 27/12 feito (15 msgs em `mensagens-2026-12-27-00-42.md`); **questionário de avaliação de conteúdo TERMINADO** (UI radios Sim/Não + declaração no `submit-form.tsx`, `payload.questionnaire` validado no servidor via `src/lib/questionnaire.ts` só no CREATE, detalhe do admin com badges de alerta). Testes **112/112** ✓ lint ✓ tsc ✓. Pendentes anteriores mantêm-se: capa `fixing-women`, autores (2), preços, séries, chaves de pagamento, nota de voz, «Romance na sanzala». DOCX→PDF excluído. `supabase/storage/` e `FilmesConteudo/` gitignored. **Não commitar**: `FATURAS/`, `i.md`.
 
-Passos rápidos: (1) pedir ao Fidel capa Fixing Women + autores + preços + séries + chaves de pagamento (ver `PEDIDO-CLIENTE.md`), (2) deploy: `npx vercel --prod` (projecto já ligado; variáveis já no Vercel), (3) se precisar CDP WhatsApp: `node FilmesConteudo/scripts/abrir/whatsapp.js`, (4) `npm test && npm run lint && npm run build` se houver alterações ao site, (5) actualizar esta nota, (6) commit + `git push`.
+Passos rápidos: (1) ~~terminar o questionário~~ **FEITO**, (2) ~~commit + push~~ **FEITO**, (3) deploy `npx vercel --prod`, (4) pedir ao Fidel pendentes (ver `PEDIDO-CLIENTE.md`), (5) actualizar esta nota.
 
 Ou exporta a sessão:
 

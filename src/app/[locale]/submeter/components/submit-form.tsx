@@ -67,6 +67,10 @@ export function SubmitForm({ genres }: { genres: Genre[] }) {
   const [coverPath, setCoverPath] = useState<string | null>(null);
   const [filePath, setFilePath] = useState<string | null>(null);
   const [genreIds, setGenreIds] = useState<string[]>([]);
+  const [answers, setAnswers] = useState<
+    Record<number, "yes" | "no">
+  >({});
+  const [declaration, setDeclaration] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -126,6 +130,8 @@ export function SubmitForm({ genres }: { genres: Genre[] }) {
     setCoverPath(null);
     setFilePath(null);
     setGenreIds([]);
+    setAnswers({});
+    setDeclaration(false);
   }
 
   async function onWithdraw(id: string) {
@@ -154,7 +160,21 @@ export function SubmitForm({ genres }: { genres: Genre[] }) {
       return;
     }
 
-    const payload: Record<string, unknown> = {};
+    const questionnaire: Record<string, unknown> = {};
+    for (let i = 1; i <= dict.submit.questions.length; i++) {
+      const answer = answers[i];
+      if (!answer) {
+        setError(dict.submit.questionnaireRequired);
+        return;
+      }
+      questionnaire[`q${i}`] = answer;
+    }
+    if (questionnaire.q7 !== "yes" || !declaration) {
+      setError(dict.submit.questionnaireRequired);
+      return;
+    }
+
+    const payload: Record<string, unknown> = { questionnaire };
 
     if (type === "movie") {
       payload.title = title.trim();
@@ -426,6 +446,74 @@ export function SubmitForm({ genres }: { genres: Genre[] }) {
             </div>
           </div>
         )}
+
+        <section
+          aria-labelledby="questionnaire-title"
+          className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-ink-800/40 p-4"
+        >
+          <div>
+            <h2
+              id="questionnaire-title"
+              className="text-base font-bold text-white"
+            >
+              {dict.submit.questionnaireTitle}
+            </h2>
+            <p className="mt-1 text-sm text-mist-500">
+              {dict.submit.questionnaireIntro}
+            </p>
+          </div>
+          <ol className="flex flex-col gap-4">
+            {dict.submit.questions.map((question, index) => {
+              const qn = index + 1;
+              return (
+                <li key={qn}>
+                  <p className="text-sm text-mist-300">
+                    <span className="font-semibold text-white">{qn}.</span>{" "}
+                    {question}
+                  </p>
+                  <div className="mt-2 flex gap-6">
+                    {(["yes", "no"] as const).map((value) => (
+                      <label
+                        key={value}
+                        className="flex cursor-pointer items-center gap-2 text-sm font-medium text-white"
+                      >
+                        <input
+                          type="radio"
+                          name={`questionnaire-q${qn}`}
+                          checked={answers[qn] === value}
+                          onChange={() =>
+                            setAnswers((prev) => ({ ...prev, [qn]: value }))
+                          }
+                          className="size-4 accent-brand-500"
+                        />
+                        {value === "yes"
+                          ? dict.submit.yes
+                          : dict.submit.no}
+                      </label>
+                    ))}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="border-t border-white/10 pt-4">
+            <h3 className="text-sm font-bold text-white">
+              {dict.submit.declarationLabel}
+            </h3>
+            <p className="mt-1 text-sm text-mist-500">
+              {dict.submit.declaration}
+            </p>
+            <label className="mt-3 flex cursor-pointer items-start gap-2 text-sm font-medium text-white">
+              <input
+                type="checkbox"
+                checked={declaration}
+                onChange={(e) => setDeclaration(e.target.checked)}
+                className="mt-0.5 size-4 accent-brand-500"
+              />
+              {dict.submit.declarationLabel}
+            </label>
+          </div>
+        </section>
 
         {error && (
           <p role="alert" className="text-sm text-brand-400">

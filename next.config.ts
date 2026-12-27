@@ -19,6 +19,17 @@ const nextConfig: NextConfig = {
     ],
   },
   serverExternalPackages: ["react-pdf", "epubjs"],
+  async redirects() {
+    return [
+      // Domínio antigo (faria-film.vercel.app) → domínio oficial (308 permanente).
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "faria-film.vercel.app" }],
+        destination: "https://cinebooktunnel.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

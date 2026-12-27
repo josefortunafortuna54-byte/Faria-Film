@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/config";
 import { company } from "@/lib/company";
+import { localizedAlternates, pageOpenGraph } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -13,7 +14,11 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const dict = await getDictionary(locale);
-  return { title: dict.legal.contact.title };
+  return {
+    title: dict.legal.contact.title,
+    alternates: localizedAlternates(locale, "/contacto"),
+    openGraph: pageOpenGraph(locale, "/contacto"),
+  };
 }
 
 export default async function ContactPage({

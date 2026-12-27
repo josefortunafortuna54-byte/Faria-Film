@@ -14,6 +14,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { Table, TH, TD, TR } from "@/components/admin/table";
 import { PaymentStatusBadge } from "@/components/admin/badges";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/state";
@@ -258,8 +259,13 @@ function SubmissionDetail({
   if (!submission) return null;
 
   const payload = (submission.payload ?? {}) as Record<string, unknown>;
+  const questionnaire =
+    payload.questionnaire && typeof payload.questionnaire === "object"
+      ? (payload.questionnaire as Record<string, unknown>)
+      : null;
   const entries = Object.entries(payload).filter(
-    ([, value]) =>
+    ([key, value]) =>
+      key !== "questionnaire" &&
       value !== null &&
       value !== undefined &&
       value !== "" &&
@@ -305,6 +311,60 @@ function SubmissionDetail({
           </div>
         ))}
       </dl>
+
+      {questionnaire && (
+        <section className="mt-5 border-t border-white/10 pt-4">
+          <h3 className="text-sm font-bold text-white">
+            {dict.submit.questionnaireTitle}
+          </h3>
+          <ol className="mt-3 flex flex-col gap-2">
+            {dict.submit.questions.map((question, index) => {
+              const answer = questionnaire[`q${index + 1}`];
+              const isYes = answer === "yes";
+              // q7 é a confirmação: "Sim" é o esperado; nas 1–6, "Sim"
+              // é sinal de alerta para a equipa (não bloqueia a submissão).
+              const tone =
+                index + 1 === 7
+                  ? isYes
+                    ? ("success" as const)
+                    : ("danger" as const)
+                  : isYes
+                    ? ("warning" as const)
+                    : ("success" as const);
+              return (
+                <li
+                  key={index + 1}
+                  className="flex items-start justify-between gap-3 rounded-lg bg-ink-800/60 px-3 py-2"
+                >
+                  <span className="min-w-0 text-xs text-mist-400">
+                    <span className="font-semibold text-mist-300">
+                      {index + 1}.
+                    </span>{" "}
+                    {question}
+                  </span>
+                  <Badge tone={tone}>
+                    {isYes ? dict.submit.yes : dict.submit.no}
+                  </Badge>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="mt-3 text-xs text-mist-500">
+            {dict.submit.declarationLabel}:{" "}
+            <span
+              className={
+                questionnaire.declaration === true
+                  ? "font-semibold text-success-400"
+                  : "font-semibold text-brand-400"
+              }
+            >
+              {questionnaire.declaration === true
+                ? dict.submit.yes
+                : dict.submit.no}
+            </span>
+          </p>
+        </section>
+      )}
     </div>
   );
 }

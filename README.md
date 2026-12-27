@@ -2,6 +2,8 @@
 
 Plataforma de **streaming** e **biblioteca digital** (filmes, séries e livros) para Angola e mercados lusófonos. Built with Next.js 16 (App Router), Supabase e Tailwind CSS 4.
 
+**Site:** https://cinebooktunnel.com
+
 ## Stack
 
 | Camada | Tecnologia |
@@ -10,7 +12,7 @@ Plataforma de **streaming** e **biblioteca digital** (filmes, séries e livros) 
 | Base de dados / Auth | Supabase (PostgreSQL + RLS) |
 | Estilos | Tailwind CSS 4 |
 | Validação | Zod |
-| i18n | Português (pt) e Inglês (en) — rotas `/pt/*` e `/en/*` |
+| i18n | Português (pt), Inglês (en), Espanhol (es) e Francês (fr) — rotas `/pt/*`, `/en/*`, `/es/*`, `/fr/*` |
 | Media | YouTube embed, PDF (`react-pdf`), EPUB (`epubjs`) |
 
 ## Funcionalidades
@@ -79,11 +81,11 @@ faria-film/
 ├── supabase/schema.sql      # Schema + RLS + triggers
 ├── supabase/seed.sql        # Seed com placeholders (preencher dados reais)
 ├── src/
-│   ├── app/[locale]/        # Rotas (pt/en): filmes, series, livros, premium, admin...
+│   ├── app/[locale]/        # Rotas (pt/en/es/fr): filmes, series, livros, premium, admin...
 │   ├── components/          # UI partilhada (media, ui, layout)
 │   ├── i18n/                # Locale, paths, dicionários
 │   ├── lib/                 # Queries, actions, format, company, supabase clients
-│   ├── messages/            # pt.json / en.json
+│   ├── messages/            # pt.json / en.json / es.json / fr.json
 │   └── types/               # Tipos partilhados
 └── tests/                   # Testes unitários puros
 ```

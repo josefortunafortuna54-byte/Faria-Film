@@ -18,12 +18,13 @@ type Props = {
   title: string;
   trackProgress?: boolean;
   content?: PlayerContent;
+  autoplay?: boolean;
 };
 
 const REPORT_INTERVAL_SECONDS = 10;
 const YOUTUBE_ORIGINS = ["https://www.youtube.com", "https://www.youtube-nocookie.com"];
 
-export function YoutubePlayer({ url, title, trackProgress = false, content }: Props) {
+export function YoutubePlayer({ url, title, trackProgress = false, content, autoplay = false }: Props) {
   const dict = useDict();
   const videoId = url ? extractYouTubeId(url) : null;
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -108,7 +109,7 @@ export function YoutubePlayer({ url, title, trackProgress = false, content }: Pr
     );
   }
 
-  const embedSrc = `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&rel=0&modestbranding=1&iv_load_policy=3&playsinline=1`;
+  const embedSrc = `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&rel=0&modestbranding=1&iv_load_policy=3&playsinline=1${autoplay ? "&autoplay=1" : ""}`;
 
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black ring-1 ring-white/10">

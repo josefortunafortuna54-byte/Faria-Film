@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Faria Film — Películas, series y libros",
+    "title": "Cinebook — Películas, series y libros",
     "description": "Plataforma de streaming y biblioteca digital de Luar Company."
   },
   "nav": {
@@ -487,6 +487,22 @@
     "withdrawConfirm": "¿Seguro que quieres retirar este envío?",
     "empty": "Aún no has enviado contenido.",
     "reviewNote": "Nota de revisión",
+    "questionnaireTitle": "Cuestionario de evaluación de contenido",
+    "questionnaireIntro": "Para creadores de vídeos, películas, libros, etc. Tus respuestas ayudan al equipo a saber qué tipo de contenido enviaste.",
+    "questions": [
+      "¿El contenido presenta, promueve o normaliza temas relacionados con la sexualidad LGBT, la identidad de género u otras cuestiones contrarias a los principios bíblicos defendidos por la plataforma?",
+      "¿El contenido presenta mensajes, enseñanzas o prácticas que contradicen los valores y principios de la Biblia?",
+      "¿El contenido promueve la brujería, la hechicería, el ocultismo, el espiritismo, la invocación de espíritus o prácticas religiosas paganas?",
+      "¿El contenido contiene desnudez, pornografía, escenas sexuales explícitas o cualquier forma de explotación sexual?",
+      "¿El contenido promueve la violencia gratuita, la criminalidad, la corrupción, la falta de respeto, la inmoralidad o comportamientos contrarios a la moral cívica y las buenas costumbres?",
+      "¿El contenido incita al odio, al uso de drogas, a la discriminación, la intolerancia, la explotación o el desprecio por la dignidad humana?",
+      "¿El creador confirma que la información proporcionada es verdadera y acepta que la plataforma analice, apruebe o rechace el contenido de acuerdo con su política editorial?"
+    ],
+    "yes": "Sí",
+    "no": "No",
+    "declarationLabel": "Declaración del creador",
+    "declaration": "Declaro que las respuestas proporcionadas son verdaderas y acepto que el contenido enviado sea evaluado de acuerdo con los criterios y las normas editoriales de la plataforma.",
+    "questionnaireRequired": "Responde a todas las preguntas y acepta la declaración.",
     "footerLink": "Enviar contenido"
   },
   "footer": {

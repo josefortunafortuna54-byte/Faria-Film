@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { questionnaireSchema } from "@/lib/questionnaire";
 import { dbError } from "./admin/guard";
 import { fail, ok, type ActionResult } from "./admin/types";
 import type { SubmissionType } from "@/types/database";
@@ -120,7 +121,19 @@ export async function createSubmission(
   const parsed = schema.safeParse(input.payload);
   if (!parsed.success) return fail("validation", firstIssue(parsed.error));
 
-  const data = parsed.data as Record<string, unknown>;
+  // Questionário de avaliação: obrigatório no CREATE (submissões antigas
+  // não têm — por isso a validação fica só aqui e não no approve).
+  const questionnaire = questionnaireSchema.safeParse(
+    input.payload.questionnaire,
+  );
+  if (!questionnaire.success) {
+    return fail("validation", firstIssue(questionnaire.error));
+  }
+
+  const data: Record<string, unknown> = {
+    ...(parsed.data as Record<string, unknown>),
+    questionnaire: questionnaire.data,
+  };
   const owned = assertOwnedPaths(user.id, [
     data.poster_path as string | null | undefined,
     data.cover_path as string | null | undefined,

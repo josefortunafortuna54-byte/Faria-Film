@@ -15,6 +15,7 @@ import { isHiddenGenreSlug, listBooks } from "@/lib/queries";
 import { listBookGenres } from "@/lib/books-data";
 import { parsePage } from "@/lib/format";
 import { publicCoverUrl } from "@/lib/storage";
+import { localizedAlternates, pageOpenGraph } from "@/lib/seo";
 import type { Book, Genre } from "@/types/database";
 
 type Props = {
@@ -30,7 +31,11 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const dict = await getDictionary(locale);
-  return { title: dict.books.title };
+  return {
+    title: dict.books.title,
+    alternates: localizedAlternates(locale, "/livros"),
+    openGraph: pageOpenGraph(locale, "/livros"),
+  };
 }
 
 function readParam(value: string | string[] | undefined): string {

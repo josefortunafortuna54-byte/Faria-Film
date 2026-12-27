@@ -3,6 +3,7 @@ import { Scale } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale } from "@/i18n/config";
+import { localizedAlternates, pageOpenGraph } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -12,7 +13,11 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const dict = await getDictionary(locale);
-  return { title: dict.legal.terms.title };
+  return {
+    title: dict.legal.terms.title,
+    alternates: localizedAlternates(locale, "/termos"),
+    openGraph: pageOpenGraph(locale, "/termos"),
+  };
 }
 
 export default async function TermsPage({

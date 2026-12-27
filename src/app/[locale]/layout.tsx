@@ -10,6 +10,7 @@ import { Navbar, type NavbarUser } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { createClient } from "@/lib/supabase/server";
 import { siteBaseUrl } from "@/lib/site";
+import { OG_IMAGE, SITE_NAME, ogLocale } from "@/lib/seo";
 import "../globals.css";
 
 const inter = Inter({
@@ -41,7 +42,7 @@ export async function generateMetadata({
     metadataBase: new URL(siteBaseUrl()),
     title: {
       default: dict.meta.title,
-      template: `%s · Faria Film`,
+      template: `%s · Cinebook`,
     },
     description: dict.meta.description,
     icons: {
@@ -49,12 +50,14 @@ export async function generateMetadata({
       apple: "/logo.png",
     },
     openGraph: {
-      siteName: "Faria Film",
-      images: [{ url: "/logo.png", width: 1766, height: 418, alt: "Faria Film" }],
+      type: "website",
+      siteName: SITE_NAME,
+      locale: ogLocale(locale),
+      images: [{ ...OG_IMAGE }],
     },
     twitter: {
       card: "summary_large_image",
-      images: ["/logo.png"],
+      images: [OG_IMAGE.url],
     },
   };
 }

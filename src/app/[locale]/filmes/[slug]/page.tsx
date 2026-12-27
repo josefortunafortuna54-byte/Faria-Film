@@ -26,6 +26,7 @@ import {
 import { getMovieGenres, getRelatedMovies } from "@/lib/streaming-data";
 import { mediaFileUrl } from "@/lib/media-files";
 import { publicCoverUrl } from "@/lib/storage";
+import { localizedAlternates, pageOpenGraph } from "@/lib/seo";
 import { formatMinutes, previewSource } from "@/lib/format";
 import type { Genre, Movie } from "@/types/database";
 
@@ -41,7 +42,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const movie = await getMovieBySlug(supabase, slug);
     if (!movie) return {};
     const localized = localizeContent(movie, locale);
-    return { title: localized.title, description: localized.synopsis ?? undefined };
+    return {
+      title: localized.title,
+      description: localized.synopsis ?? undefined,
+      alternates: localizedAlternates(locale, `/filmes/${slug}`),
+      openGraph: pageOpenGraph(locale, `/filmes/${slug}`),
+    };
   } catch {
     return {};
   }
@@ -246,7 +252,7 @@ export default async function MovieDetailPage({ params }: Props) {
         {movie.trailer_url && (
           <section aria-label={dict.streaming.trailer} className="max-w-5xl">
             <SectionHeader title={dict.streaming.trailer} />
-            <TrailerPlayer url={movie.trailer_url} title={`${movie.title} — ${dict.streaming.trailer}`} />
+            <TrailerPlayer url={movie.trailer_url} title={`${movie.title} — ${dict.streaming.trailer}`} poster={backdrop ?? poster} />
           </section>
         )}
 

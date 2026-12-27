@@ -15,6 +15,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getGenres, isHiddenGenreSlug, searchAll, type SearchResults, type SearchTipo } from "@/lib/queries";
 import { parsePage, previewSource } from "@/lib/format";
 import { publicCoverUrl } from "@/lib/storage";
+import { localizedAlternates, pageOpenGraph } from "@/lib/seo";
 import type { Genre } from "@/types/database";
 
 type Props = {
@@ -42,7 +43,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const dict = await getDictionary(locale);
-  return { title: dict.streaming.searchTitle, description: dict.streaming.searchHint };
+  return {
+    title: dict.streaming.searchTitle,
+    description: dict.streaming.searchHint,
+    alternates: localizedAlternates(locale, "/pesquisa"),
+    openGraph: pageOpenGraph(locale, "/pesquisa"),
+  };
 }
 
 export default async function SearchPage({ params, searchParams }: Props) {

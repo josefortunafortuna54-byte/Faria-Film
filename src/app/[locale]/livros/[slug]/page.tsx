@@ -22,6 +22,7 @@ import {
 } from "@/lib/queries";
 import { getBookGenres, getBookProgress } from "@/lib/books-data";
 import { publicCoverUrl } from "@/lib/storage";
+import { localizedAlternates, pageOpenGraph } from "@/lib/seo";
 import { formatDate } from "@/lib/format";
 import type { Book, Genre, ReadingProgress } from "@/types/database";
 
@@ -37,7 +38,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const book = await getBookBySlug(supabase, slug);
     if (!book) return {};
     const localized = localizeContent(book, locale);
-    return { title: localized.title, description: localized.synopsis ?? undefined };
+    return {
+      title: localized.title,
+      description: localized.synopsis ?? undefined,
+      alternates: localizedAlternates(locale, `/livros/${slug}`),
+      openGraph: pageOpenGraph(locale, `/livros/${slug}`),
+    };
   } catch {
     return {};
   }

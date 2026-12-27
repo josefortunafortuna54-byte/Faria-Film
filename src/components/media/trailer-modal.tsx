@@ -9,10 +9,11 @@ type Props = {
   open: boolean;
   url: string | null;
   title: string;
+  poster?: string | null;
   onClose: () => void;
 };
 
-export function TrailerModal({ open, url, title, onClose }: Props) {
+export function TrailerModal({ open, url, title, poster, onClose }: Props) {
   const dict = useDict();
 
   useEffect(() => {
@@ -60,7 +61,7 @@ export function TrailerModal({ open, url, title, onClose }: Props) {
             <X size={18} aria-hidden="true" />
           </button>
         </div>
-        <TrailerPlayer url={url} title={title} />
+        <TrailerPlayer url={url} title={title} poster={poster} />
       </div>
     </div>
   );

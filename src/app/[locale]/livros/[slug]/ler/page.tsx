@@ -11,6 +11,7 @@ import { localePath } from "@/i18n/paths";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveSubscription, getBookBySlug } from "@/lib/queries";
 import { getBookFileUrl, getBookProgress } from "@/lib/books-data";
+import { localizedAlternates, pageOpenGraph } from "@/lib/seo";
 import type { Book, ReadingProgress } from "@/types/database";
 
 type Props = {
@@ -25,7 +26,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const supabase = await createClient();
     const book = await getBookBySlug(supabase, slug);
     if (!book) return { title: dict.books.reader };
-    return { title: `${localizeContent(book, locale).title} · ${dict.books.reader}` };
+    return {
+      title: `${localizeContent(book, locale).title} · ${dict.books.reader}`,
+      alternates: localizedAlternates(locale, `/livros/${slug}/ler`),
+      openGraph: pageOpenGraph(locale, `/livros/${slug}/ler`),
+    };
   } catch {
     return {};
   }

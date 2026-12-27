@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Faria Film — Movies, Series and Books",
+    "title": "Cinebook — Movies, Series and Books",
     "description": "Streaming and digital library platform by Luar Company."
   },
   "nav": {
@@ -487,6 +487,22 @@
     "withdrawConfirm": "Are you sure you want to withdraw this submission?",
     "empty": "You haven't submitted any content yet.",
     "reviewNote": "Review note",
+    "questionnaireTitle": "Content Evaluation Questionnaire",
+    "questionnaireIntro": "For creators of videos, films, books etc. Your answers help the team know what type of content you submitted.",
+    "questions": [
+      "Does the content present, promote or normalise themes related to LGBT sexuality, gender identity or other issues contrary to the biblical principles upheld by the platform?",
+      "Does the content present messages, teachings or practices that contradict the values and principles of the Bible?",
+      "Does the content promote witchcraft, sorcery, occultism, spiritism, invocation of spirits or pagan religious practices?",
+      "Does the content contain nudity, pornography, explicit sexual scenes or any form of sexual exploitation?",
+      "Does the content promote gratuitous violence, criminality, corruption, disrespect, immorality or behaviour contrary to civic morality and good customs?",
+      "Does the content encourage hatred, drug use, discrimination, intolerance, exploitation or disrespect for human dignity?",
+      "Does the creator confirm that the information provided is true and accepts that the platform may analyse, approve or reject the content according to its editorial policy?"
+    ],
+    "yes": "Yes",
+    "no": "No",
+    "declarationLabel": "Creator's declaration",
+    "declaration": "I declare that the answers provided are true and I accept that the submitted content will be evaluated in accordance with the platform's criteria and editorial rules.",
+    "questionnaireRequired": "Answer all questions and accept the declaration.",
     "footerLink": "Submit content"
   },
   "footer": {

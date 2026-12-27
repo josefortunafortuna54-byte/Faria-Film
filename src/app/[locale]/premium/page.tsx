@@ -8,6 +8,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveSubscription } from "@/lib/queries";
 import { listActivePlans } from "@/lib/premium-data";
+import { localizedAlternates, pageOpenGraph } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -17,7 +18,12 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const dict = await getDictionary(locale);
-  return { title: dict.premium.title, description: dict.premium.subtitle };
+  return {
+    title: dict.premium.title,
+    description: dict.premium.subtitle,
+    alternates: localizedAlternates(locale, "/premium"),
+    openGraph: pageOpenGraph(locale, "/premium"),
+  };
 }
 
 export default async function PremiumPage({
