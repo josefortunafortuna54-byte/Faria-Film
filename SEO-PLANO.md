@@ -1,10 +1,10 @@
 # SEO — cinebooktunnel.com (Faria Film) — plano detalhado
 
-> Sessão retomada 2026-12-27. **F1, F2 e F8 concluídos** (ver §2 e §5).
-> 2026-12-27 (2.ª ronda): **F4 concluído** (home + 3 páginas de detalhe) e
-> **F5 concluído** (titles/descriptions das listagens, h1 único da home,
-> texto "Sobre"; `alt=""` decidido manter — decorativos).
-> Próximo: F6/F7 (OG image + og:url/type/locale) e F3 (GSC, utilizador).
+> Sessão retomada 2026-12-27. **F1, F2, F4, F5, F6, F7 e F8 concluídos**
+> (ver §2 e §4). 2.ª ronda: F4 (JSON-LD) + F5 (titles/h1/texto; `alt=""`
+> decidido manter — decorativos) commitados em `1bdb794` e push.
+> **Só falta F3 (Google Search Console — utilizador) + validação no vivo
+> pós-deploy.**
 
 ## 0. Contexto
 
@@ -212,19 +212,26 @@ Ordem por impacto; cada item: o que, onde, como validar.
   imagens de conteúdo (capa do livro/filme no detalhe) continuam com
   `alt={title}`. Nenhuma alteração de código.
 
-### F6 — OG image 1200×630
+### F6 — OG image 1200×630 — ✅ FEITO (commit 71dc35b)
 - Gerar `public/og-cover.png` 1200×630 (fundo escuro do site + logo centralizado)
   — `sharp` está disponível no node_modules (script node rápido).
 - Trocar referência em `layout.tsx` openGraph/twitter images
   (width 1200, height 630).
+- Executado: `public/og-cover.png` (verificado 1200×630 com sharp) via
+  `scripts/generate-og-cover.js`; helper `OG_IMAGE` em `src/lib/seo.ts`
+  usado no layout (openGraph+twitter).
 
-### F7 — og:url/og:type/og:locale
+### F7 — og:url/og:type/og:locale — ✅ FEITO (commit 71dc35b)
 - No layout: `openGraph.type: "website"`, `og:locale` (via helper), e `url`
   **por página** (cuidado: openGraph do layout é substituído se a página definir
   openGraph — ver §1.3; alternativa: só definir `url` na página junto com
   re-incluir images/siteName, ou definir só no layout a home).
 - Decisão simples recomendada: layout define type/locale; páginas de detalhe
   ganham `openGraph.url` completo via helper `ogFor(locale, path)`.
+- Executado: layout define `type`+`locale`+images (`layout.tsx:52-57`); todas
+  as rotas públicas usam `pageOpenGraph(locale, path)` que inclui `url`
+  absoluta + siteName + images + locale. (A alternativa `ogFor` do plano virou
+  `pageOpenGraph`.)
 
 ### F8 — Docs/env
 - Atualizar `PEDIDO-CLIENTE.md`, `README.md` (domínio → cinebooktunnel.com,
@@ -257,7 +264,9 @@ npm run build
 3. ~~`F4` (JSON-LD).~~ **FEITO 2026-12-27** (home + 3 detalhes + testes).
    ~~`F5` (h1/titles/texto).~~ **FEITO 2026-12-27** (inclui conclusão do
    `alt=""` → manter).
-4. `F6/F7` (OG image 1200×630 + og:url/type/locale) — **próximo**.
+4. ~~`F6/F7` (OG image + og:url/type/locale).~~ **FEITO** (commit `71dc35b`;
+   verificado 2026-12-27: `og-cover.png` = 1200×630, layout com type/locale,
+   páginas com `url` via `pageOpenGraph`).
 5. ~~`F8` (docs/env).~~ **FEITO 2026-12-27** (README, PEDIDO-CLIENTE,
    CONTINUACAO, `.env.example` → todos em `cinebooktunnel.com`; i18n pt/en/es/fr
    no README). Única referência restante ao domínio antigo é o **308 em
