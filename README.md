@@ -1,4 +1,4 @@
-# Faria Film
+# Cinebooktunnel
 
 Plataforma de **streaming** e **biblioteca digital** (filmes, séries e livros) para Angola e mercados lusófonos. Built with Next.js 16 (App Router), Supabase e Tailwind CSS 4.
 
@@ -107,4 +107,4 @@ faria-film/
 
 ## Licença
 
-Projeto privado — Faria Film.
+Projeto privado — Cinebooktunnel.

@@ -1,5 +1,5 @@
 -- ============================================================================
--- FARIA FILM — Seed com conteúdo REAL (conversa WhatsApp "Fidel Vado")
+-- CINEBOOKTUNNEL — Seed com conteúdo REAL (conversa WhatsApp "Fidel Vado")
 -- ============================================================================
 -- Correr NO SUPABASE DEPOIS de schema.sql:
 --   SQL Editor → New query → colar este ficheiro → Run

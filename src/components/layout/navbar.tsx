@@ -143,7 +143,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
       <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-3 px-4 md:h-[72px] md:gap-6 md:px-8">
         <Link
           href={localePath(locale, "/")}
-          aria-label="Faria Film"
+          aria-label="Cinebooktunnel"
           className="shrink-0"
         >
           <Logo priority />

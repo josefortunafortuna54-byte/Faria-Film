@@ -1,4 +1,4 @@
-# SEO — cinebooktunnel.com (Faria Film) — plano detalhado
+# SEO — cinebooktunnel.com (Cinebooktunnel) — plano detalhado
 
 > Sessão retomada 2026-12-27. **F1, F2, F4, F5, F6, F7 e F8 concluídos**
 > (ver §2 e §4). 2.ª ronda: F4 (JSON-LD) + F5 (titles/h1/texto; `alt=""`
@@ -9,7 +9,7 @@
 ## 0. Contexto
 
 - **Site:** https://cinebooktunnel.com/pt — plataforma de streaming + biblioteca
-  digital (filmes/séries/livros) da Luar Company, público Angola/lusófono.
+  digital (filmes/séries/livros) da Angola Mbanza Filmes, público Angola/lusófono.
 - **Projeto local:** `C:\Users\Noturno\Desktop\DEV\Faria-Film` (Next.js 16.5 App
   Router, React 19, Tailwind 4, Supabase, deploy Vercel).
 - **i18n próprio:** locales `pt,en,es,fr` em `src/i18n/config.ts`; dicionários em
@@ -22,7 +22,7 @@
 ## 1. Auditoria feita (estado atual)
 
 ### 1.1 HTML ao vivo (`/pt`, fetch 2026-12-27)
-- ✅ `<title>` SSR: "Faria Film — Filmes, Séries e Livros"; `meta description` OK.
+- ✅ `<title>` SSR: "Cinebooktunnel — Filmes, Séries e Livros"; `meta description` OK.
 - ✅ SSR com texto (~2.5k chars), não é SPA vazia; `<html lang>` OK.
 - ✅ `og:title/description/site_name/image` + Twitter card (parcial).
 - ❌ **0 canonical, 0 hreflang** em toda rota.

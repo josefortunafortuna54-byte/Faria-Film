@@ -1,6 +1,6 @@
 # O que falta para entregar — checklist para o cliente
 
-> **Projecto:** Faria Film · **Data:** 21/12/2026 · **Estado do código:** pronto (102/102 testes ✓, lint 0 erros, build 129 rotas sem avisos)
+> **Projecto:** Cinebooktunnel · **Data:** 21/12/2026 · **Estado do código:** pronto (102/102 testes ✓, lint 0 erros, build 129 rotas sem avisos)
 >
 > Este ficheiro lista **tudo o que ainda bloqueia a entrega final**, separado por quem deve resolver.
 > Secção 1 pode ser enviada tal e qual ao cliente (Fidel Vado) por WhatsApp.

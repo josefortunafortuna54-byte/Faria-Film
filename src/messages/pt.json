@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "Cinebook — Filmes, Séries e Livros online em Angola",
-    "description": "Filmes e séries online em Angola na Cinebook, plataforma de streaming e biblioteca digital da Luar Company: títulos grátis, premium e livros em PDF e EPUB.",
+    "title": "Cinebooktunnel — Filmes, Séries e Livros online em Angola",
+    "description": "Filmes e séries online em Angola na Cinebooktunnel, plataforma de streaming e biblioteca digital da Angola Mbanza Filmes: títulos grátis, premium e livros em PDF e EPUB.",
     "moviesTitle": "Filmes online — ver filmes grátis e premium",
-    "moviesDescription": "Todos os filmes para ver online na Cinebook: longas, documentários e curtas-metragens, com opções grátis e premium.",
+    "moviesDescription": "Todos os filmes para ver online na Cinebooktunnel: longas, documentários e curtas-metragens, com opções grátis e premium.",
     "seriesTitle": "Séries online — ver séries grátis e premium",
-    "seriesDescription": "Séries para ver online na Cinebook: temporadas, episódios e trailers, com conteúdos grátis e premium.",
+    "seriesDescription": "Séries para ver online na Cinebooktunnel: temporadas, episódios e trailers, com conteúdos grátis e premium.",
     "booksTitle": "Livros digitais online — ler em PDF e EPUB",
-    "booksDescription": "Biblioteca digital da Cinebook: livros em PDF e EPUB para ler online grátis ou com plano premium.",
+    "booksDescription": "Biblioteca digital da Cinebooktunnel: livros em PDF e EPUB para ler online grátis ou com plano premium.",
     "searchTitle": "Pesquisa de filmes, séries e livros"
   },
   "nav": {
@@ -49,9 +49,9 @@
     "filter": "Filtrados",
     "watchNow": "Ver agora",
     "moreInfo": "Mais informações",
-    "aboutTitle": "Sobre a Cinebook — filmes, séries e livros online em Angola",
-    "aboutP1": "A Cinebook é a plataforma de streaming e biblioteca digital da Luar Company, pensada para o público em Angola e para toda a comunidade lusófone. Aqui encontra filmes online, séries e curtas-metragens para ver quando quiser — com conteúdos gratuitos e opções premium — além de livros digitais em PDF e EPUB para ler no telemóvel, tablet ou computador.",
-    "aboutP2": "Da produção angolana aos títulos internacionais, reunimos cinema, séries e leitura num só lugar: crie conta, explore por género, veja trailers, acompanhe o seu histórico e continue a leitura e a visualização de onde parou. Descobre novas histórias todos os dias na Cinebook."
+    "aboutTitle": "Sobre a Cinebooktunnel — filmes, séries e livros online em Angola",
+    "aboutP1": "A Cinebooktunnel é a plataforma de streaming e biblioteca digital da Angola Mbanza Filmes, pensada para o público em Angola e para toda a comunidade lusófone. Aqui encontra filmes online, séries e curtas-metragens para ver quando quiser — com conteúdos gratuitos e opções premium — além de livros digitais em PDF e EPUB para ler no telemóvel, tablet ou computador.",
+    "aboutP2": "Da produção angolana aos títulos internacionais, reunimos cinema, séries e leitura num só lugar: crie conta, explore por género, veja trailers, acompanhe o seu histórico e continue a leitura e a visualização de onde parou. Descobre novas histórias todos os dias na Cinebooktunnel."
   },
   "common": {
     "seeAll": "Ver todos",
@@ -99,7 +99,7 @@
     "loginTitle": "Bem-vindo de volta",
     "loginSubtitle": "Inicia sessão para continuar a ver.",
     "registerTitle": "Cria a tua conta",
-    "registerSubtitle": "Junta-te à Faria Film.",
+    "registerSubtitle": "Junta-te à Cinebooktunnel.",
     "email": "Email",
     "password": "Palavra-passe",
     "name": "Nome",
@@ -523,7 +523,7 @@
     "terms": "Termos de uso",
     "privacy": "Política de privacidade",
     "rights": "Todos os direitos reservados.",
-    "company": "Uma plataforma Luar Company."
+      "company": "Uma plataforma de Angola Mbanza Filmes."
   },
   "errors": {
     "notFound": "Página não encontrada",
@@ -535,7 +535,7 @@
     "terms": {
       "title": "Termos de uso",
       "updated": "Última atualização: dezembro de 2026",
-      "intro": "Estes termos descrevem as regras de utilização da plataforma Faria Film. Ao criar uma conta ou usar o serviço, aceitas estas condições.",
+      "intro": "Estes termos descrevem as regras de utilização da plataforma Cinebooktunnel. Ao criar uma conta ou usar o serviço, aceitas estas condições.",
       "sections": [
         {
           "heading": "Conta e segurança",
@@ -562,7 +562,7 @@
     "privacy": {
       "title": "Política de privacidade",
       "updated": "Última atualização: dezembro de 2026",
-      "intro": "Esta política explica como os teus dados são tratados quando usas a Faria Film.",
+      "intro": "Esta política explica como os teus dados são tratados quando usas a Cinebooktunnel.",
       "sections": [
         {
           "heading": "Dados recolhidos",

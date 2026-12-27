@@ -1,4 +1,4 @@
-# Plano — Home cinematográfico (Faria Film)
+# Plano — Home cinematográfico (Cinebooktunnel)
 
 > Data: 2026-12-10 · Estado: **planeado, por implementar**
 > Referência visual: `Nova UI.jpeg` (mockup ZSTREAM)

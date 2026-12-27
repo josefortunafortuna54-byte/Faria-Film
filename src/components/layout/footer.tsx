@@ -83,11 +83,11 @@ function SocialLink({
 }
 
 function highlightCompany(text: string) {
-  const [before, after] = text.split("Luar Company");
+  const [before, after] = text.split("Angola Mbanza Filmes");
   return (
     <>
       {before}
-      <span className="font-semibold text-gold-400">Luar Company</span>
+      <span className="font-semibold text-gold-400">Angola Mbanza Filmes</span>
       {after}
     </>
   );
@@ -194,7 +194,7 @@ export function Footer() {
         <div className="flex h-16 items-center justify-center text-center text-sm text-white md:h-[4.5rem] md:text-base">
           <p>
             © {new Date().getFullYear()}{" "}
-            <span className="font-semibold text-gold-400">Luar Company</span>.{" "}
+            <span className="font-semibold text-gold-400">Angola Mbanza Filmes</span>.{" "}
             {dict.footer.rights}
           </p>
         </div>

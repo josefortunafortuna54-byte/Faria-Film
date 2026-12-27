@@ -267,9 +267,7 @@ export default async function HomePage({
     <div className="pb-8">
       <JsonLd data={websiteJsonLd(locale)} />
       <div className="mx-auto flex max-w-[1600px] flex-col gap-10 px-4 pt-5 md:px-8 md:pt-6">
-        <h1 className="font-display text-3xl leading-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.7)] md:text-4xl">
-          {dict.meta.title}
-        </h1>
+        <h1 className="sr-only">{dict.meta.title}</h1>
 
         <Reveal>
           {featured.length > 0 ? (
@@ -444,11 +442,11 @@ export default async function HomePage({
 
         <Reveal>
           <section
-            aria-labelledby="sobre-cinebook"
+            aria-labelledby="sobre-cinebooktunnel"
             className="rounded-3xl border border-white/10 bg-ink-900/60 p-6 md:p-8"
           >
             <h2
-              id="sobre-cinebook"
+              id="sobre-cinebooktunnel"
               className="text-lg font-bold text-white md:text-xl"
             >
               {dict.home.aboutTitle}
@@ -496,7 +494,7 @@ function WelcomeHero({
           <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-400">
             <span className="inline-flex items-center gap-1.5">
               <Sparkles size={13} aria-hidden="true" />
-              Luar Company
+              Angola Mbanza Filmes
             </span>
             <span className="text-white/30" aria-hidden="true">
               /

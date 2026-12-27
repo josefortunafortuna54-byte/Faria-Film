@@ -1,5 +1,5 @@
 /**
- * Dados reais da empresa e pagamentos — Luar Company / Faria Film.
+ * Dados reais da empresa e pagamentos — Angola Mbanza Filmes / Cinebooktunnel.
  * Preencher com os valores oficiais antes do lançamento.
  * Deixar string vazia para ocultar o bloco no checkout.
  */
@@ -22,7 +22,7 @@ export type CompanyInfo = {
 };
 
 export const company: CompanyInfo = {
-  name: "Luar Company",
+  name: "Angola Mbanza Filmes",
   supportEmail: "filmesamc@gmail.com",
   phone: "+244 973 984 035",
   address: "",

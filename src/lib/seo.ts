@@ -7,7 +7,7 @@ import { siteBaseUrl } from "@/lib/site";
 type OpenGraph = NonNullable<Metadata["openGraph"]>;
 
 /** Nome do site usado em og:site_name e JSON-LD. */
-export const SITE_NAME = "Cinebook";
+export const SITE_NAME = "Cinebooktunnel";
 
 /** Imagem OG/Twitter 1200×630 (gerada por scripts/generate-og-cover.js). */
 export const OG_IMAGE = {

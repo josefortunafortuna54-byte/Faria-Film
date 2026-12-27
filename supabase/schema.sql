@@ -1,5 +1,5 @@
 -- ============================================================================
--- FARIA FILM — Schema Supabase (PostgreSQL)
+-- CINEBOOKTUNNEL — Schema Supabase (PostgreSQL)
 -- Executar no SQL Editor do Supabase (project → SQL Editor → New query → Run)
 -- ============================================================================
 

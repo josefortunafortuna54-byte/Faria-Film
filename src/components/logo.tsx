@@ -47,7 +47,7 @@ export function Logo({
   return (
     <Image
       src="/logo.png"
-      alt="Faria Film"
+      alt="Cinebooktunnel"
       width={1766}
       height={418}
       priority={priority}

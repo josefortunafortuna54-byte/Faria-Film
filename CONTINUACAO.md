@@ -1,4 +1,4 @@
-# Continuação — Faria Film (estado)
+# Continuação — Cinebooktunnel (estado)
 
 > Exportado de: sessão opencode `ses_da2603f81ffew0O68EtLOqUA5Q` + trabalho posterior sobre capas + 16 mensagens 10/12/2026.
 > Data: 2026-12-10 · **Actualizado: 2026-12-27** (6.ª ronda: rebranding Cinebook, capa do trailer, extract WhatsApp, questionário de conteúdo TERMINADO + commit/push)
@@ -6,7 +6,7 @@
 
 ## Objetivo geral
 
-Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fidel Vado** — filmes, livros, contactos e capas — organizado e **sem faltas nem repetições**. DOCX→PDF ficou **excluído a pedido do utilizador**.
+Aplicar ao site Cinebooktunnel tudo o que foi pedido na conversa WhatsApp com **Fidel Vado** — filmes, livros, contactos e capas — organizado e **sem faltas nem repetições**. DOCX→PDF ficou **excluído a pedido do utilizador**.
 
 ## Estado actual (verificado)
 
@@ -114,7 +114,7 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 1. **Rebranding do título do separador → "Cinebook"** — **FEITO** (utilizador escolheu "Cinebook" sobre "Cinebooktunnel"):
    - `src/app/[locale]/layout.tsx`: `title.template` = `%s · Cinebook`, `openGraph.siteName` = `Cinebook`, alt da imagem OG = `Cinebook`.
    - `src/messages/{pt,en,es,fr}.json` → `meta.title` = `Cinebook — …` (4 idiomas).
-   - NOTA: só mudou o TÍTULO/branding do separador. Menções a "Faria Film" em textos visíveis (logo `src/components/logo.tsx` alt, navbar aria-label, termos/privacidade, registerSubtitle, README, nome do repo) **continuam por mudar** — pedir confirmação ao utilizador se quer troca total.
+   - ~~NOTA: só mudou o TÍTULO/branding do separador~~ — **RESOLVIDO 27/12 (7.ª ronda)**: troca total feita (ver «Trabalho 27/12 — 7.ª ronda»).
 2. **Capa (poster) por cima do vídeo do trailer** — **FEITO**:
    - `src/components/player/trailer-player.tsx`: reescrito — nova prop `poster?: string | null`. YouTube: mostra capa + botão play por cima; ao carregar, arranca o iframe (`started`). Vídeo direto: usa atributo `poster` do `<video>`.
    - `src/components/player/youtube-player.tsx`: nova prop `autoplay?: boolean` → acrescenta `&autoplay=1` ao embed.
@@ -137,6 +137,16 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 5. **Verificações 27/12** (após título + trailer, ANTES do questionário): `npm test` **104/104** ✓ · `npm run lint` 0 erros ✓ · `npx tsc --noEmit` limpo ✓.
 6. **git status (27/12)** — **COMMITADO + PUSH 27/12 (2.ª sessão)**: toda a árvore de trabalho foi commitada (inclui trabalho anterior a esta ronda — SEO, páginas, dicionários, etc.). Fora do commit: `FATURAS/`, `i.md` (lixo/pessoais — não commitar).
 
+### Trabalho 27/12/2026 — 7.ª ronda (rebranding total: Cinebooktunnel + Angola Mbanza Filmes)
+
+**Decisão do utilizador (27/12)**: a marca é **Cinebooktunnel** (não "Cinebook") e a empresa responsável é **Angola Mbanza Filmes** (não "Luar Company"). "Faria Film" **não pode aparecer em lugar nenhum**.
+
+- **Marca "Cinebook" → "Cinebooktunnel"** em todo o `src/`: `SITE_NAME` (`src/lib/seo.ts`), template do título (`layout.tsx`), alt do logo, aria-label da navbar, `meta.title/description`, descrições de filmes/séries/livros, textos "Sobre", registerSubtitle, termos/privacidade e ids `sobre-cinebooktunnel` (4 idiomas).
+- **Empresa "Luar Company" → "Angola Mbanza Filmes"**: herói da home (`page.tsx`), footer (split de destaque + copyright), `company.name` (`src/lib/company.ts`), `meta.description`, `aboutP1`, `footer.company` (pt/en/es/fr) — gramática corrigida por idioma (`An…`, `d'Angola…`, `Uma plataforma de…`).
+- **"Faria Film" removido** de: 12 strings nos 4 dicionários, logo alt, navbar aria-label, comentário de `company.ts`, cabeçalhos de `seed.sql`/`schema.sql`, `README.md`, `STATUS-ENTREGA.md`, `SEO-PLANO.md`, `PLANO-HOME.md`, `PEDIDO-CLIENTE.md` e deste ficheiro. **Mantidos** (factuais/nomes próprios): nomes de autores (Faria F. Valdemir, Valdemiro de Faria), caminhos/repo/Vercel `faria-film`, nome remoto Supabase `Fariasfilms`, histórico em `FilmesConteudo/`.
+- `package.json`/`package-lock.json`: `name` → `cinebooktunnel`.
+- Logo/OG-cover (`public/logo.png`, `public/og-cover.png`) já mostram **ANGOLA MBANZA FILMES** — sem alteração.
+
 ### Pendente / bloqueado (excluindo DOCX→PDF)
 
 1. ~~**DOCX `Fast and Pray (1) (1).docx`**~~ — **FEITO 18/12** (local + bucket `media`).
@@ -154,7 +164,7 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 13. ~~**`scripts/baixar/baixar-fast-and-pray.js`**~~ — **N/A** (DOCX já obtido por outra via).
 14. ~~**QUESTIONÁRIO DE CONTEÚDO — terminar**~~ — **FEITO 27/12** (ver «Trabalho 27/12» ponto 4; testes 112/112 ✓ lint ✓ tsc ✓).
 15. ~~**Commit + push da 6.ª ronda**~~ — **FEITO 27/12** (questionário + Cinebook + capa trailer + playwright + SEO + dicionários; excluídos `FATURAS/` e `i.md`).
-16. **Decidir**: troca total de "Faria Film" → "Cinebook" no site (logo, navbar, termos, etc.) ou só o título do separador (feito).
+16. ~~**Decidir**: troca total de "Faria Film" → "Cinebook" no site (logo, navbar, termos, etc.) ou só o título do separador (feito).~~ — **DECIDIDO + FEITO 27/12 (7.ª ronda)**: troca total para **Cinebooktunnel** (marca) e **Angola Mbanza Filmes** (empresa).
 17. ~~**Decidir**: perguntas 1–6 com "Sim" no questionário — bloqueiam submissão ou só alertam o admin?~~ — **DECIDIDO 27/12**: só alertam o admin (não bloqueiam); bloqueiam só q7 ≠ "Sim" e declaração por aceitar.
 
 ## Decisões importantes
@@ -229,7 +239,7 @@ Aplicar ao site Faria Film tudo o que foi pedido na conversa WhatsApp com **Fide
 
 ## Como retomar noutro chat
 
-> Continua o projecto Faria Film a partir de `CONTINUACAO.md`. **Estado 27/12 (6.ª ronda, COMMITADA + PUSH)**: título do separador já é **Cinebook** (layout + 4 idiomas); **capa por cima do trailer** implementada (filmes, série, modal do hero); `playwright` instalado e extract WhatsApp de 27/12 feito (15 msgs em `mensagens-2026-12-27-00-42.md`); **questionário de avaliação de conteúdo TERMINADO** (UI radios Sim/Não + declaração no `submit-form.tsx`, `payload.questionnaire` validado no servidor via `src/lib/questionnaire.ts` só no CREATE, detalhe do admin com badges de alerta). Testes **112/112** ✓ lint ✓ tsc ✓. Pendentes anteriores mantêm-se: capa `fixing-women`, autores (2), preços, séries, chaves de pagamento, nota de voz, «Romance na sanzala». DOCX→PDF excluído. `supabase/storage/` e `FilmesConteudo/` gitignored. **Não commitar**: `FATURAS/`, `i.md`.
+> Continua o projecto Cinebooktunnel a partir de `CONTINUACAO.md`. **Estado 27/12 (7.ª ronda, por commitar)**: rebranding total — marca **Cinebooktunnel** e empresa **Angola Mbanza Filmes** em todo o `src/` (4 idiomas) + docs; "Faria Film" e "Luar Company" eliminados do site (excepto nomes de autores e identificadores infra). Antes disto: título do separador já era Cinebook (6.ª ronda); **capa por cima do trailer** implementada; extract WhatsApp 27/12 feito; **questionário de avaliação de conteúdo TERMINADO**. Pendentes anteriores mantêm-se: capa `fixing-women`, autores (2), preços, séries, chaves de pagamento, nota de voz, «Romance na sanzala». DOCX→PDF excluído. `supabase/storage/` e `FilmesConteudo/` gitignored. **Não commitar**: `FATURAS/`, `i.md`.
 
 Passos rápidos: (1) ~~terminar o questionário~~ **FEITO**, (2) ~~commit + push~~ **FEITO**, (3) deploy `npx vercel --prod`, (4) pedir ao Fidel pendentes (ver `PEDIDO-CLIENTE.md`), (5) actualizar esta nota.
 

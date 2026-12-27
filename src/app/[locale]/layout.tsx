@@ -42,7 +42,7 @@ export async function generateMetadata({
     metadataBase: new URL(siteBaseUrl()),
     title: {
       default: dict.meta.title,
-      template: `%s · Cinebook`,
+      template: `%s · Cinebooktunnel`,
     },
     description: dict.meta.description,
     verification: {
