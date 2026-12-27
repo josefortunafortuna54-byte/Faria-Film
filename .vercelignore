@@ -1,0 +1,42 @@
+# Espelho do .gitignore para o deploy (o CLI da Vercel não lê o .gitignore)
+
+# dependencies
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/versions
+!.yarn/releases
+
+# testing
+coverage/
+
+# next.js
+.next/
+out/
+
+# production
+build/
+
+# env files
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# local working material / supabase CLI artifacts
+FATURAS/
+i.md
+FilmesConteudo/
+supabase/.temp/
+supabase/storage/
+
+# WhatsApp Playwright profile
+.wa-profile/
